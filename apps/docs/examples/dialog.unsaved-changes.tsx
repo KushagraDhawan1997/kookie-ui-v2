@@ -8,14 +8,12 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
   Field,
   FieldDescription,
   FieldLabel,
   Flex,
-  Stack,
   TextArea,
   Toolbar,
   ToolbarButton,
@@ -48,14 +46,11 @@ export default function Example() {
             }
           />
         </Toolbar>
-        <Stack gap="6">
-          <DialogDescription>Escape does not close this dialog while it holds a draft.</DialogDescription>
-          <Field>
-            <FieldLabel>Your feedback</FieldLabel>
-            <TextArea rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} />
-            <FieldDescription>Shruti Bhatia on the product team reads every message.</FieldDescription>
-          </Field>
-        </Stack>
+        <Field>
+          <FieldLabel>Your feedback</FieldLabel>
+          <TextArea rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <FieldDescription>Shruti Bhatia on the product team reads every message.</FieldDescription>
+        </Field>
         <Toolbar aria-label="Actions">
           <Flex flexGrow="1" justify="flex-end" gap="3">
             <DialogClose

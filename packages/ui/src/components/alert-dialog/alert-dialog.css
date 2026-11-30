@@ -35,7 +35,14 @@
    An alert's content is closed, so its box is too: the component states the width and the
    words wrap to it; the action labels do not, and stack instead (below). The viewport's
    gutter still wins on a narrow window through the max. No width prop exists. */
+/* Three classes, to outrank the surface's size join, which sets the inset. */
+.kui-surface.kui-overlay.kui-alert-popup {
+  --kui-sf-in: initial;
+}
 .kui-alert-popup {
+  /* ONE LINE (2026-11-30, Kushagra: "anatomy is fixed ... make it all clip to outer surface
+     area"). The alert owns its layout and holds no field, so it has no inner content for a
+     second line: title, text and actions all sit on the outer line, as a menu or notice does. */
   margin: auto;
   inline-size: var(--kui-overlay-w);
   max-inline-size: 100%;

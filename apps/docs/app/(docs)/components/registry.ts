@@ -852,17 +852,47 @@ const DECLARED: Entry[] = [
     abstract: "Dialog shows a panel over a dimmed page for a short task that needs a person's full attention.",
     overview: ["Use a Dialog for a short task that must be finished or cancelled before a person goes back to the page, such as editing settings or renaming a project. To ask a yes-or-no question before a risky action, use `AlertDialog`. For a small panel that leaves the page usable, use `Popover`. For a panel attached to an edge of the window, use `Sheet`.","The panel looks like a `Card` with a slightly rounder corner, and the page behind it is dimmed. In a theme with `depth=\"elevated\"` it has the same shadow as a `Card`, and nothing more, because the dimmed page already shows that the dialog is on top. On a narrow window the panel is attached to the bottom edge of the screen instead of being centred.","Write the layout inside the panel yourself with `Stack` and `Flex`. `size` sets the panel's maximum width, padding and corner, and the text size of `DialogTitle` and `DialogDescription`. Any other text you add keeps its own size. There is no close button in the corner, so put a `DialogClose` button where your layout needs one.","Put the title in the panel's `Toolbar` beside Close, or write the `DialogTitle` as the next row under a `Toolbar` that holds only Close. Under the toolbar, the dialog gives the title the room its size needs, the same room a `Page` gives its title, and places a `DialogDescription` one small step below the title, so you add no space between them.","The panel grows with its content. To limit its height, set `maxHeight` in the `style` of `DialogContent` and put a `ScrollArea` inside, so the long content scrolls while the title and the buttons stay in view.","Open a dialog with `DialogTrigger`, or control it with `open` and `onOpenChange`. `onOpenChange` receives the reason for closing, such as `escape-key` or `outside-press`, and you can call `cancel()` to keep the dialog open, for example while a person has unsaved text.","When the dialog opens, focus moves into the panel and Tab stays inside it. Escape or a press outside the panel closes it, and focus then returns to the trigger. A screen reader announces the dialog by its `DialogTitle` and reads the `DialogDescription` with it, so always include a title.","The part names follow shadcn/ui's dialog (MIT), and the behaviour comes from Base UI's Dialog."],
     declaration: `<Dialog>
-  <DialogTrigger render={<Button>Rename project</Button>} />
+  <DialogTrigger render={<Button>Project settings</Button>} />
   <DialogContent>
-    <DialogTitle>Rename project</DialogTitle>
-    <DialogDescription>\n      Everyone with access sees the new name.\n    </DialogDescription>
-    <DialogClose render={<Button emphasis="loud">Save</Button>} />
+    <Toolbar>
+      <ToolbarTitle />
+      <DialogClose
+        render={<ToolbarButton iconOnly aria-label="Close" />}
+      />
+    </Toolbar>
+    <DialogTitle>Project settings</DialogTitle>
+    <DialogDescription>
+      Changes apply to everyone in the workspace.
+    </DialogDescription>
+    <Stack gap="6">
+      <Field>
+        <FieldLabel>Name</FieldLabel>
+        <TextField defaultValue="Kookie" />
+        <FieldDescription>Up to 40 characters.</FieldDescription>
+      </Field>
+      <Field>
+        <FieldLabel>Visibility</FieldLabel>
+        <SegmentedControl defaultValue="team">
+          <SegmentedItem value="private">Private</SegmentedItem>
+          <SegmentedItem value="team">Team</SegmentedItem>
+        </SegmentedControl>
+      </Field>
+    </Stack>
+    <Toolbar aria-label="Actions">
+      <Flex flexGrow="1" justify="flex-end">
+        <DialogClose
+          render={
+            <ToolbarButton emphasis="loud">Save</ToolbarButton>
+          }
+        />
+      </Flex>
+    </Toolbar>
   </DialogContent>
 </Dialog>`,
     variants: [
-      {"name":"in-a-form","title":"In a form","why":"Project settings in a form inside the panel, with `open` held in state. Enter submits the form, and the dialog closes only after the submit handler runs."},
+      {"name":"in-a-form","title":"In a form","why":"A new label in a form inside the panel, with `open` held in state. Enter submits the form, and the dialog closes only after the submit handler runs."},
       {"name":"controlled","title":"Controlled","why":"A dialog with no `DialogTrigger`, opened from state when an export finishes. Use this when something other than a button opens the dialog."},
-      {"name":"scrolling-content","title":"Scrolling content","why":"A `maxHeight` on `DialogContent` with a `ScrollArea` around a long list. The list scrolls, and the title and the button stay in view."},
+      {"name":"scrolling-content","title":"Scrolling content","why":"Updated terms in a `ScrollArea` under the toolbar, with a `maxHeight` on `DialogContent`. The terms scroll, Accept stays in view, and the toolbar shows the title once it scrolls away."},
       {"name":"unsaved-changes","title":"Protect unsaved text","why":"`onOpenChange` calls `cancel()` when Escape or an outside press would close a dialog that holds a draft. The Discard and Send buttons still close it."},
       {"name":"from-a-menu","title":"Open from a menu row","why":"A `Menu` row that opens a rename dialog. The dialog sits outside the menu and is opened from state, because the menu closes as soon as the row is chosen."},
     ],
@@ -2310,6 +2340,22 @@ const DECLARED: Entry[] = [
         abstract: "Stack places its children in a column, one under the other, with a gap between them.",
     overview: ["Use a Stack for most vertical layouts, such as a form, a list of settings, the inside of a card or a group of paragraphs. When the children sit side by side, use a `Flex`, and when they sit in rows and columns, use a `Grid`. A Stack is a `Box` with a column layout already set, so it takes the same props.","Set the space between children with `gap`. The value is a step on the space scale rather than a length, and the theme and its density setting decide how much space each step is. Components never set their own outer margin, so the Stack controls all of the space between them.","Because a column has one direction, a Stack has no `direction`, `wrap`, `gapX` or `gapY`. If you need a row, use `Flex`. To draw a line between items, place a `Separator` where you want it.","Most props accept a responsive value, such as `{ initial: \"3\", md: \"5\" }`. The breakpoints measure the nearest `Box` marked with `container`, or the whole app when there is none. Use `render` to make the Stack a different element, such as a `section` or a `form`, while the layout stays the same."],
     refusals: [{ name: "`dividers`", why: "A prop that adds a line between every child can't know where you want an exception. Place a `Separator` exactly where each line belongs." }],
+  },
+  {
+    slug: "column",
+    name: "Column",
+    job: "Arrange",
+    level: "leaf",
+    spec: "§3",
+    declaration: `<Column size="2">
+  …
+</Column>`,
+    variants: [
+      {"name":"side-by-side","title":"Side by side","why":"Put columns in a `Flex` to lay out a page in columns. They share the row evenly, and each one keeps its own edge. They don't stack on a narrow screen yet."},
+    ],
+    abstract: "Column holds part of a page at a readable width, centred in the space around it.",
+    overview: ["Use a Column for a page's main content, such as a form, an article or a settings page. It is as wide as its pane until the pane is wider than its `size`, then it stops growing and sits in the middle. Inside it, it works like a `Stack`.","`size` sets the widest it gets: 560, 704, 896 or 1152px for 1 to 4. Size 2 is a comfortable reading width.","A Column is its own safe area. A page title, its text and the boxes below it all start on the column's edge, wherever the column sits in the pane."],
+    refusals: [{ name: "`maxWidth`", why: "The width is a step on a scale, so columns across an app line up. Use `size`." }],
   },
   {
     slug: "segmented-control",

@@ -33,6 +33,7 @@ import {
   Chip,
   Blockquote,
   Box,
+  Column,
   Breadcrumb,
   BreadcrumbEllipsis,
   BreadcrumbItem,
@@ -2553,6 +2554,21 @@ function LayoutSection() {
             <Tile>Second</Tile>
           </Stack>
         </Box>
+      </Demo>
+      <Demo label="Column — capped and centred alone; side by side, the columns of a layout">
+        <Stack gap="3">
+          <Column size="1">
+            <Tile>One column, size 1</Tile>
+          </Column>
+          <Flex gap="3">
+            <Column size="1">
+              <Tile>Left</Tile>
+            </Column>
+            <Column size="1">
+              <Tile>Right</Tile>
+            </Column>
+          </Flex>
+        </Stack>
       </Demo>
       <Demo label="Grid — definite tracks, gapX and gapY apart">
         <Grid columns="repeat(3, minmax(0, 1fr))" gapX="3" gapY="2">

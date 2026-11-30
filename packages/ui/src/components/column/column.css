@@ -1,0 +1,26 @@
+/* COLUMN (2026-11-30, Kushagra, the safe-areas thread). A region inside a pane: capped, centred,
+   and its own safe area. A pane has two lines, and parts stretch out to the outer one by the
+   pane's inset (`--kui-sf-in`). That only means something where the column meets the pane's
+   edges; a capped, centred column does not, so it hands its contents no inset, and a page's
+   title, its prose and its boxes share the column's one edge. A field's box still sticks out
+   by its own padding: that rule is the field's. */
+.kui-column {
+  --kui-sf-in: initial;
+  inline-size: 100%;
+  max-inline-size: var(--kui-column-w);
+  margin-inline: auto;
+  min-inline-size: 0;
+}
+
+.kui-column-1 {
+  --kui-column-w: var(--column-w-1);
+}
+.kui-column-2 {
+  --kui-column-w: var(--column-w-2);
+}
+.kui-column-3 {
+  --kui-column-w: var(--column-w-3);
+}
+.kui-column-4 {
+  --kui-column-w: var(--column-w-4);
+}

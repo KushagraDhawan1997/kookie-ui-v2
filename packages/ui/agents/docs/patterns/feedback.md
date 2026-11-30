@@ -55,7 +55,7 @@ a connected heading, because a bare percentage tells a screen reader user nothin
 "use client";
 
 import * as React from "react";
-import { Button, Card, Flex, Heading, Progress, Stack, Text } from "@kushagradhawan/kookie-ui-react";
+import { Card, Flex, Progress, Stack, Text, Toolbar, ToolbarButton, ToolbarTitle } from "@kushagradhawan/kookie-ui-react";
 
 const TOTAL = 24;
 
@@ -83,7 +83,9 @@ export default function Example() {
   return (
     <Card size="3" style={{ maxWidth: "24rem" }}>
       <Stack gap="4">
-        <Heading size="6">Import files</Heading>
+        <Toolbar>
+          <ToolbarTitle>Import files</ToolbarTitle>
+        </Toolbar>
 
         {done ? (
           <Text size="3" tone="success">Imported {TOTAL} files.</Text>
@@ -96,11 +98,13 @@ export default function Example() {
           </Stack>
         )}
 
-        <Flex justify="flex-end">
-          <Button emphasis="loud" loading={uploading} onClick={start}>
-            {done ? "Import again" : "Import"}
-          </Button>
-        </Flex>
+        <Toolbar aria-label="Actions">
+          <Flex flexGrow="1" justify="flex-end">
+            <ToolbarButton emphasis="loud" loading={uploading} onClick={start}>
+              {done ? "Import again" : "Import"}
+            </ToolbarButton>
+          </Flex>
+        </Toolbar>
       </Stack>
     </Card>
   );

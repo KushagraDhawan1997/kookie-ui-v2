@@ -51,12 +51,12 @@ export const REFUSAL_SETS: Readonly<Record<string, readonly TypeRefusal[]>> = {
 };
 
 /**
- * The four layouts, which own the margin row.
+ * The layouts, which own the margin row (Column joined 2026-11-30).
  *
  * Named rather than detected: a layout is a component whose whole job is to place other
  * things, and there is no property of a props type that says so.
  */
-export const LAYOUT_SYMBOLS: readonly string[] = ["Box", "Flex", "Stack", "Grid"];
+export const LAYOUT_SYMBOLS: readonly string[] = ["Box", "Flex", "Stack", "Grid", "Column"];
 
 /** Which sets a symbol's props type takes. */
 export function refusalSetsFor(symbol: string): string[] {

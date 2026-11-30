@@ -1556,6 +1556,15 @@ export const floatingTrim = { light: 1, dark: 0.4 } as const;
 export const overlayWidth = [360, 440, 560, 720] as const;
 
 /**
+ * A COLUMN's maximum width (2026-11-30, Kushagra, the safe-areas thread): a region inside a
+ * pane, capped and centred, that holds anything and is its own safe area. Raw px through
+ * --scale, the overlayWidth genus: a width is a question about content and reading measure,
+ * which neither density nor the pointer is asking. Size 2 is the docs' own reading column
+ * (704px); 1 a narrow form, 3 a wide page, 4 a dashboard's main column.
+ */
+export const columnWidth = [560, 704, 896, 1152] as const;
+
+/**
  * §25 — the ALERT's width, one designed raw-px ladder on the size index, and a FIXED width
  * rather than a maximum: an alert's content is closed (title, description, two actions), so
  * its box does not stretch to content the way a dialog's may — the component states the

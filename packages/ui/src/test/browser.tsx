@@ -50,6 +50,7 @@ import codeBlockCss from "../components/code-block/code-block.css?raw";
 import comboboxCss from "../components/combobox/combobox.css?raw";
 import commandCss from "../components/command/command.css?raw";
 import dialogCss from "../components/dialog/dialog.css?raw";
+import columnCss from "../components/column/column.css?raw";
 import fieldCss from "../components/field/field.css?raw";
 import kbdCss from "../components/kbd/kbd.css?raw";
 import linkCss from "../components/link/link.css?raw";
@@ -121,6 +122,7 @@ export function installStyles(): void {
     dialogCss,
     comboboxCss,
     commandCss,
+    columnCss,
     fieldCss,
     kbdCss,
     linkCss,

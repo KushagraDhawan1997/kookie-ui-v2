@@ -169,7 +169,8 @@
  * bar's copy button sits outside the well, so a well-keyed rule could never reach it.
  */
 .kd-figure {
-  --kd-chrome-p: var(--layout-space-4);
+  /* The package's own expression: the pane's outer line, as every band. */
+  --kd-chrome-p: var(--kui-cb-host-p, var(--kui-sf-out, 0px));
   position: relative;
 }
 
@@ -193,6 +194,6 @@
   padding: var(--kd-chrome-p);
   /* In flow above the paper: reaches the ground's top and side walls,
      keeps its own padding as the gap to the card below. */
-  margin-block-start: calc(-1 * var(--kui-sf-p));
+  margin-block-start: calc(-1 * var(--kui-sf-out, var(--kui-sf-p)));
   margin-inline: calc(-1 * var(--kui-sf-p));
 }

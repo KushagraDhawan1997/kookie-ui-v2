@@ -6,13 +6,41 @@ Job: Focus. Deal with one thing before going on. A leaf: it does one thing.
 
 ```tsx
 <Dialog>
-  <DialogTrigger render={<Button>Rename project</Button>} />
+  <DialogTrigger render={<Button>Project settings</Button>} />
   <DialogContent>
-    <DialogTitle>Rename project</DialogTitle>
+    <Toolbar>
+      <ToolbarTitle />
+      <DialogClose
+        render={<ToolbarButton iconOnly aria-label="Close" />}
+      />
+    </Toolbar>
+    <DialogTitle>Project settings</DialogTitle>
     <DialogDescription>
-      Everyone with access sees the new name.
+      Changes apply to everyone in the workspace.
     </DialogDescription>
-    <DialogClose render={<Button emphasis="loud">Save</Button>} />
+    <Stack gap="6">
+      <Field>
+        <FieldLabel>Name</FieldLabel>
+        <TextField defaultValue="Kookie" />
+        <FieldDescription>Up to 40 characters.</FieldDescription>
+      </Field>
+      <Field>
+        <FieldLabel>Visibility</FieldLabel>
+        <SegmentedControl defaultValue="team">
+          <SegmentedItem value="private">Private</SegmentedItem>
+          <SegmentedItem value="team">Team</SegmentedItem>
+        </SegmentedControl>
+      </Field>
+    </Stack>
+    <Toolbar aria-label="Actions">
+      <Flex flexGrow="1" justify="flex-end">
+        <DialogClose
+          render={
+            <ToolbarButton emphasis="loud">Save</ToolbarButton>
+          }
+        />
+      </Flex>
+    </Toolbar>
   </DialogContent>
 </Dialog>
 ```
@@ -64,7 +92,13 @@ import {
   DialogTitle,
   DialogTrigger,
   Flex,
+  Field,
+  FieldDescription,
+  FieldLabel,
+  SegmentedControl,
+  SegmentedItem,
   Stack,
+  TextField,
   Toolbar,
   ToolbarButton,
   ToolbarTitle,
@@ -72,13 +106,15 @@ import {
 } from "@kushagradhawan/kookie-ui-react";
 import type { Size } from "@kushagradhawan/kookie-ui-react";
 
+// The parts in the order the anatomy drawing shows them: a band with Close, the title and
+// description, the fields, and the action row.
 export default function Example({ size = "2" }: { size?: Size }) {
   return (
     <Dialog size={size}>
-      <DialogTrigger render={<Button emphasis="medium">Rename project</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">Project settings</Button>} />
       <DialogContent>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>Rename project</ToolbarTitle>
+          <ToolbarTitle />
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -87,11 +123,24 @@ export default function Example({ size = "2" }: { size?: Size }) {
             }
           />
         </Toolbar>
+        <DialogTitle>Project settings</DialogTitle>
+        <DialogDescription>Changes apply to everyone in the workspace.</DialogDescription>
         <Stack gap="6">
-          <DialogDescription>Everyone with access will see the new name.</DialogDescription>
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <TextField defaultValue="Kookie" />
+            <FieldDescription>Up to 40 characters.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Visibility</FieldLabel>
+            <SegmentedControl defaultValue="team" aria-label="Visibility">
+              <SegmentedItem value="private">Private</SegmentedItem>
+              <SegmentedItem value="team">Team</SegmentedItem>
+            </SegmentedControl>
+          </Field>
         </Stack>
         <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="3">
+          <Flex flexGrow="1" justify="flex-end">
             <DialogClose render={<ToolbarButton emphasis="loud">Save</ToolbarButton>} />
           </Flex>
         </Toolbar>
@@ -103,7 +152,7 @@ export default function Example({ size = "2" }: { size?: Size }) {
 
 ### In a form
 
-Project settings in a form inside the panel, with `open` held in state. Enter submits the form, and the dialog closes only after the submit handler runs.
+A new label in a form inside the panel, with `open` held in state. Enter submits the form, and the dialog closes only after the submit handler runs.
 
 ```tsx
 "use client";
@@ -116,7 +165,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
   Field,
@@ -131,19 +179,20 @@ import {
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-// Control `open` so the dialog closes only after the form is saved. The
-// form element wraps the fields and the actions, so Enter submits it.
+// A new label for an issue tracker, after GitHub's New label form. Control `open` so the
+// dialog closes only after the form is submitted; the form wraps the fields, so Enter
+// submits it, and the action in the bottom toolbar names the form it submits.
 export default function Example() {
   const [open, setOpen] = React.useState(false);
   const formId = React.useId();
-  const [name, setName] = React.useState("Marketing site");
+  const [color, setColor] = React.useState("#d73a4a");
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button emphasis="medium">Project settings</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">New label</Button>} />
       <DialogContent>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>Project settings</ToolbarTitle>
+          <ToolbarTitle />
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -152,8 +201,9 @@ export default function Example() {
             }
           />
         </Toolbar>
+        <DialogTitle>New label</DialogTitle>
         <Stack
-          gap="6"
+          gap="5"
           render={
             <form
               id={formId}
@@ -164,25 +214,39 @@ export default function Example() {
             />
           }
         >
-          <DialogDescription>Changes apply to everyone in the workspace.</DialogDescription>
-          <Stack gap="5">
-            <Field>
-              <FieldLabel>Project name</FieldLabel>
-              <TextField value={name} onChange={(event) => setName(event.target.value)} required />
-            </Field>
-            <Field>
-              <FieldLabel>Custom domain</FieldLabel>
-              <TextField placeholder="www.example.com" />
-              <FieldDescription>Point a CNAME record at our servers first.</FieldDescription>
-            </Field>
-          </Stack>
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <TextField defaultValue="bug" required />
+          </Field>
+          <Field>
+            <FieldLabel>Description</FieldLabel>
+            <TextField defaultValue="Something isn’t working" />
+            <FieldDescription>Shown when someone hovers the label.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Colour</FieldLabel>
+            <TextField
+              value={color}
+              onChange={(event) => setColor(event.target.value)}
+              leading={
+                <span
+                  aria-hidden
+                  style={{
+                    display: "block",
+                    inlineSize: "var(--icon-size-2)",
+                    blockSize: "var(--icon-size-2)",
+                    borderRadius: "var(--radius-full)",
+                    background: color,
+                  }}
+                />
+              }
+            />
+          </Field>
         </Stack>
-        {/* The action is outside the form element, in the dialog's bottom toolbar, so it names
-            the form it submits. */}
         <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="3">
+          <Flex flexGrow="1" justify="flex-end">
             <ToolbarButton type="submit" form={formId} emphasis="loud">
-              Save changes
+              Create label
             </ToolbarButton>
           </Flex>
         </Toolbar>
@@ -243,11 +307,9 @@ export default function Example() {
               }
             />
           </Toolbar>
-          <Stack gap="6">
-            <DialogDescription>
-              Your data is ready as a 4.2 MB ZIP file. The link works for 24 hours.
-            </DialogDescription>
-          </Stack>
+          <DialogDescription>
+            Your data is ready as a 4.2 MB ZIP file. The link works for 24 hours.
+          </DialogDescription>
           <Toolbar aria-label="Actions">
             <Flex flexGrow="1" justify="flex-end" gap="3">
               <DialogClose render={<ToolbarButton emphasis="loud">Download</ToolbarButton>} />
@@ -262,13 +324,12 @@ export default function Example() {
 
 ### Scrolling content
 
-A `maxHeight` on `DialogContent` with a `ScrollArea` around a long list. The list scrolls, and the title and the button stay in view.
+Updated terms in a `ScrollArea` under the toolbar, with a `maxHeight` on `DialogContent`. The terms scroll, Accept stays in view, and the toolbar shows the title once it scrolls away.
 
 ```tsx
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
-  Box,
   Button,
   Dialog,
   DialogClose,
@@ -286,30 +347,43 @@ import {
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-const CHANGES = [
-  "Projects can now have a custom domain.",
-  "Invoices download as PDF from the billing page.",
-  "Search finds archived projects.",
-  "Teams can require single sign-on.",
-  "The activity log keeps 90 days of history.",
-  "API keys can expire on a date you choose.",
-  "Comments support mentions of whole teams.",
-  "Exports include file attachments.",
-  "Workspace owners can transfer ownership.",
-  "Notifications can be paused for a week.",
-  "Deploy previews get their own URL.",
-  "Dark mode follows your system setting.",
+const SECTIONS = [
+  {
+    title: "Your content",
+    body: "You own what you upload. We store it to run the service and never use it to train models.",
+  },
+  {
+    title: "Billing",
+    body: "Plans renew each month. Cancel at any time; you keep access until the end of the paid period.",
+  },
+  {
+    title: "Data retention",
+    body: "Deleted projects stay in the trash for 30 days, then they are removed for good.",
+  },
+  {
+    title: "Acceptable use",
+    body: "Don’t use the service to send spam, break the law or get around usage limits.",
+  },
+  {
+    title: "Termination",
+    body: "We can suspend an account that breaks these terms. We tell you why and give you time to export your data.",
+  },
+  {
+    title: "Changes",
+    body: "We email you 30 days before any change to these terms takes effect.",
+  },
 ];
 
-// Set a `maxHeight` on DialogContent and put a ScrollArea inside it. The
-// list scrolls, and the title and the button stay in view.
+// Updated terms that a person reads before going on. Set a `maxHeight` on DialogContent and
+// put a ScrollArea under the toolbar, with the title inside it: the terms scroll, the action
+// stays in view, and the band shows the title once it scrolls away.
 export default function Example() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button emphasis="medium">What’s new</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">Review terms</Button>} />
       <DialogContent style={{ maxHeight: "28rem" }}>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>What’s new</ToolbarTitle>
+          <ToolbarTitle />
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -318,19 +392,25 @@ export default function Example() {
             }
           />
         </Toolbar>
-        <Box mb="4">
-          <DialogDescription>Twelve changes shipped this month.</DialogDescription>
-        </Box>
         <ScrollArea fade>
-          <Stack gap="3">
-            {CHANGES.map((change) => (
-              <Text key={change}>{change}</Text>
+          <DialogTitle>Updated terms of service</DialogTitle>
+          <DialogDescription>These take effect on 1 January.</DialogDescription>
+          <Stack gap="5">
+            {SECTIONS.map((section) => (
+              <Stack key={section.title} gap="2">
+                <Text size="3" weight="medium">
+                  {section.title}
+                </Text>
+                <Text size="3" emphasis="medium">
+                  {section.body}
+                </Text>
+              </Stack>
             ))}
           </Stack>
         </ScrollArea>
         <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="3">
-            <DialogClose render={<ToolbarButton emphasis="loud">Got it</ToolbarButton>} />
+          <Flex flexGrow="1" justify="flex-end">
+            <DialogClose render={<ToolbarButton emphasis="loud">Accept</ToolbarButton>} />
           </Flex>
         </Toolbar>
       </DialogContent>
@@ -354,14 +434,12 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
   Field,
   FieldDescription,
   FieldLabel,
   Flex,
-  Stack,
   TextArea,
   Toolbar,
   ToolbarButton,
@@ -394,14 +472,11 @@ export default function Example() {
             }
           />
         </Toolbar>
-        <Stack gap="6">
-          <DialogDescription>Escape does not close this dialog while it holds a draft.</DialogDescription>
-          <Field>
-            <FieldLabel>Your feedback</FieldLabel>
-            <TextArea rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} />
-            <FieldDescription>Shruti Bhatia on the product team reads every message.</FieldDescription>
-          </Field>
-        </Stack>
+        <Field>
+          <FieldLabel>Your feedback</FieldLabel>
+          <TextArea rows={4} value={draft} onChange={(event) => setDraft(event.target.value)} />
+          <FieldDescription>Shruti Bhatia on the product team reads every message.</FieldDescription>
+        </Field>
         <Toolbar aria-label="Actions">
           <Flex flexGrow="1" justify="flex-end" gap="3">
             <DialogClose
@@ -441,7 +516,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   Field,
   FieldLabel,
@@ -450,7 +524,6 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
-  Stack,
   TextField,
   Toolbar,
   ToolbarButton,
@@ -485,13 +558,10 @@ export default function Example() {
               }
             />
           </Toolbar>
-          <Stack gap="6">
-            <DialogDescription>Everyone with access will see the new name.</DialogDescription>
-            <Field>
-              <FieldLabel>Project name</FieldLabel>
-              <TextField defaultValue="Marketing site" />
-            </Field>
-          </Stack>
+          <Field>
+            <FieldLabel>Project name</FieldLabel>
+            <TextField defaultValue="Marketing site" />
+          </Field>
           <Toolbar aria-label="Actions">
             <Flex flexGrow="1" justify="flex-end" gap="3">
               <DialogClose render={<ToolbarButton emphasis="loud">Rename</ToolbarButton>} />

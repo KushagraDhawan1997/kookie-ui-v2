@@ -153,6 +153,13 @@ export const CATALOG: Record<string, CatalogEntry> = {
     children: "any",
     make: () => node("Stack", { gap: "3" }, { children: [] }),
   },
+  Column: {
+    family: "Layout",
+    blurb: "A capped, centred region: a page's main column, or one of several side by side.",
+    props: { size: size(), gap: space, align: { kind: "options", values: ALIGN, optional: true, responsive: true }, backdrop: bool, ...layoutChildProps },
+    children: "any",
+    make: () => node("Column", { gap: "3" }, { children: [] }),
+  },
   Flex: {
     family: "Layout",
     blurb: "A row (or column) with the flex vocabulary, distances through tokens.",

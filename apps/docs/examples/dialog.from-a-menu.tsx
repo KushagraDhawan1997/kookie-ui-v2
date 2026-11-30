@@ -8,7 +8,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   Field,
   FieldLabel,
@@ -17,7 +16,6 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
-  Stack,
   TextField,
   Toolbar,
   ToolbarButton,
@@ -52,13 +50,10 @@ export default function Example() {
               }
             />
           </Toolbar>
-          <Stack gap="6">
-            <DialogDescription>Everyone with access will see the new name.</DialogDescription>
-            <Field>
-              <FieldLabel>Project name</FieldLabel>
-              <TextField defaultValue="Marketing site" />
-            </Field>
-          </Stack>
+          <Field>
+            <FieldLabel>Project name</FieldLabel>
+            <TextField defaultValue="Marketing site" />
+          </Field>
           <Toolbar aria-label="Actions">
             <Flex flexGrow="1" justify="flex-end" gap="3">
               <DialogClose render={<ToolbarButton emphasis="loud">Rename</ToolbarButton>} />

@@ -1,4 +1,4 @@
-import { Box, Stack } from "@kushagradhawan/kookie-ui-react";
+import { Column, Stack } from "@kushagradhawan/kookie-ui-react";
 
 import { SiteFooter } from "./site-footer";
 
@@ -34,7 +34,7 @@ export function PageFrame({
   children: React.ReactNode;
 }) {
   return (
-    <Box pb="9" style={{ maxInlineSize: width, marginInline: "auto" }}>
+    <Column pb="9" style={{ maxInlineSize: width }}>
       {/* THE FOOTER IS THE FRAME'S, NOT THE CHROME'S (2026-09-01). It was hung in the content
           pane first, which put one full-window block under a 40rem reading column — the exact
           mismatch that had just been fixed one route over. Here it takes whatever measure the
@@ -48,6 +48,6 @@ export function PageFrame({
         {children}
         <SiteFooter />
       </Stack>
-    </Box>
+    </Column>
   );
 }

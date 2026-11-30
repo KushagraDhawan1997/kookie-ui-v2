@@ -50,7 +50,7 @@ import { Heading } from "../heading/heading.tsx";
 import { Text } from "../text/text.tsx";
 import type { Size, Tone } from "../../system/axes.ts";
 import { useLensRef } from "../../system/refraction.tsx";
-import { GlassScope, useMaterial, themeDefaults } from "../../theme/theme.tsx";
+import { GlassScope, PanelBandScope, useMaterial, themeDefaults } from "../../theme/theme.tsx";
 import { useAppSize } from "../../system/size.ts";
 
 /* ── The closed content is what lets size price the type (§15, §25) ─────────────────────────
@@ -260,7 +260,7 @@ function AlertPopup({
       ref={setPopup}
     >
       <OverlayBody>
-        <GlassScope material={material}>{children}</GlassScope>
+        <GlassScope material={material} panel>{children}</GlassScope>
       </OverlayBody>
     </BaseAlertDialog.Popup>
   );
@@ -360,14 +360,18 @@ export type AlertDialogCancelProps = ComponentRefusals & Omit<
  */
 export function AlertDialogCancel({ children, ...props }: AlertDialogCancelProps) {
   const size = React.use(AlertSizeContext);
+  // Glass, as a band's buttons are in a glass panel (2026-11-30, Kushagra: "both buttons
+  // should be glass"): the alert's actions are its action row.
   return (
-    <BaseAlertDialog.Close
-      render={<Button size={size} emphasis="medium" />}
-      nativeButton
-      {...props}
-    >
-      {children}
-    </BaseAlertDialog.Close>
+    <PanelBandScope>
+      <BaseAlertDialog.Close
+        render={<Button size={size} emphasis="medium" />}
+        nativeButton
+        {...props}
+      >
+        {children}
+      </BaseAlertDialog.Close>
+    </PanelBandScope>
   );
 }
 
@@ -408,13 +412,17 @@ export type AlertDialogActionProps = ComponentRefusals & Omit<
  */
 export function AlertDialogAction({ tone, children, ...props }: AlertDialogActionProps) {
   const size = React.use(AlertSizeContext);
+  // Glass, as a band's buttons are in a glass panel (2026-11-30, Kushagra: "both buttons
+  // should be glass"): the alert's actions are its action row.
   return (
-    <BaseAlertDialog.Close
-      render={<Button size={size} emphasis="loud" {...(tone ? { tone } : {})} />}
-      nativeButton
-      {...props}
-    >
-      {children}
-    </BaseAlertDialog.Close>
+    <PanelBandScope>
+      <BaseAlertDialog.Close
+        render={<Button size={size} emphasis="loud" {...(tone ? { tone } : {})} />}
+        nativeButton
+        {...props}
+      >
+        {children}
+      </BaseAlertDialog.Close>
+    </PanelBandScope>
   );
 }

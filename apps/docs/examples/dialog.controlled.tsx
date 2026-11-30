@@ -44,11 +44,9 @@ export default function Example() {
               }
             />
           </Toolbar>
-          <Stack gap="6">
-            <DialogDescription>
-              Your data is ready as a 4.2 MB ZIP file. The link works for 24 hours.
-            </DialogDescription>
-          </Stack>
+          <DialogDescription>
+            Your data is ready as a 4.2 MB ZIP file. The link works for 24 hours.
+          </DialogDescription>
           <Toolbar aria-label="Actions">
             <Flex flexGrow="1" justify="flex-end" gap="3">
               <DialogClose render={<ToolbarButton emphasis="loud">Download</ToolbarButton>} />

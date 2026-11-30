@@ -112,6 +112,8 @@ import ShellTimelineExample from "./shell.timeline";
 import SliderExample from "./slider";
 import SpinnerExample from "./spinner";
 import StackExample from "./stack";
+import ColumnExample from "./column";
+import ColumnSideBySideExample from "./column.side-by-side";
 import SurfaceExample from "./surface";
 import SwitchExample from "./switch";
 import TableExample from "./table";
@@ -562,6 +564,8 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "slider": SliderExample,
   "spinner": SpinnerExample,
   "stack": StackExample,
+  "column": ColumnExample,
+  "column.side-by-side": ColumnSideBySideExample,
   "surface": SurfaceExample,
   "switch": SwitchExample,
   "table": TableExample,

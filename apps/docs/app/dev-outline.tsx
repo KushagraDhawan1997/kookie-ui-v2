@@ -34,12 +34,35 @@ const TOOLS: Record<
     read: () => document.documentElement.hasAttribute("data-outline"),
     write: (on) => document.documentElement.toggleAttribute("data-outline", on),
   },
+  /* Bare `l`: each pane's two lines (2026-11-29, the safe areas). Red is the outer line, where
+     boxes, bands and titles sit; blue the inner one, where words sit. Also on with `?lines`. */
+  l: {
+    store: "kd-lines",
+    read: () => document.documentElement.hasAttribute("data-lines"),
+    write: (on) => document.documentElement.toggleAttribute("data-lines", on),
+  },
 };
 
 /* The outline reads the accent's alpha ramp, so it composites over whatever it is measuring
    and flips with the appearance for free. Hairline at the token width, so it scales with the
    theme like every other line on the page. */
-const CSS = `html[data-outline] * { outline: var(--border-width) solid var(--accent-a7); }`;
+const LINE = (x: string, color: string, side: "right" | "left" | "top" | "bottom") =>
+  `linear-gradient(to ${side}, transparent calc(${x} - 1px), ${color} calc(${x} - 1px), ${color} ${x}, transparent ${x})`;
+const OUTER = "#b9787b";
+const INNER = "#6f90b2";
+const CSS = `html[data-outline] * { outline: var(--border-width) solid var(--accent-a7); }
+html[data-lines] :is(.kui-shell-pane, .kui-card, .kui-overlay, .kui-popover-popup):not(.kui-plate) {
+  background-image:
+    ${LINE("var(--kui-sf-out, 0px)", OUTER, "right")},
+    ${LINE("var(--kui-sf-out, 0px)", OUTER, "left")},
+    ${LINE("var(--kui-sf-p, 0px)", INNER, "right")},
+    ${LINE("var(--kui-sf-p, 0px)", INNER, "left")},
+    ${LINE("var(--kui-sf-out, 0px)", OUTER, "bottom")},
+    ${LINE("var(--kui-sf-out, 0px)", OUTER, "top")} !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  background-origin: padding-box !important;
+}`;
 
 function readStored(key: string): boolean {
   try {
@@ -60,6 +83,13 @@ function writeStored(key: string, on: boolean) {
 export function DevOutline() {
   useEffect(() => {
     for (const tool of Object.values(TOOLS)) tool.write(readStored(tool.store));
+    // `?lines` or `?lines=1` turns them on, `?lines=0` or `?lines=false` off; either is kept.
+    const asked = new URLSearchParams(location.search).get("lines");
+    if (asked !== null) {
+      const on = asked !== "0" && asked !== "false";
+      TOOLS.l!.write(on);
+      writeStored("kd-lines", on);
+    }
 
     const typing = (t: EventTarget | null) =>
       t instanceof HTMLElement &&

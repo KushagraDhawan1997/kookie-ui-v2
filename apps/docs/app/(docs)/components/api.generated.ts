@@ -1331,6 +1331,41 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "Column": {
+    "element": "div",
+    "props": [
+      {
+        "name": "backdrop",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Marks an area where the components sit over other content, such as a toolbar over a canvas or a panel over an image. Buttons, fields, cards and selects inside it then use the theme's material. Set it once here, not on each control. Set `backdrop={false}` to make an area inside it plain again. It doesn't change the layout."
+      },
+      {
+        "name": "container",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Make this Box measurable. Responsive values such as `{ initial, sm, md, lg }` on anything inside it then resolve against this Box's width instead of against the nearest measurable ancestor, which is the Theme root when there is nothing nearer. CSS imposes a trade here: a measurable box can never size itself around its contents, so its width has to come from outside. Put `container` on things the layout already sizes, such as a sidebar with a width, a main column that grows, or a grid cell. Or state `width`, `flexGrow` or `flexBasis` yourself. A container Box left to shrink-wrap, for example as a plain flex-row item, renders zero pixels wide, and a development build warns you when that happens."
+      },
+      {
+        "name": "render",
+        "type": "RenderElement",
+        "optional": true,
+        "doc": "Renders the box as a different element, so you don't add a wrapper."
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "optional": true,
+        "doc": "The column's maximum width: 560, 704, 896 or 1152px for sizes 1 to 4. Defaults to the app's size, so a whole app's columns move together."
+      }
+    ]
+  },
   "ComboboxCollection": {
     "element": null,
     "props": [

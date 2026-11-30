@@ -48,6 +48,14 @@ When Kushagra settles something new, add its line here in the same change.
   the pane's size: labels, notes, row text, body text, checkboxes, radios, switches and sliders
   sit on it. A pane that pads its own way (a menu, a notice, a grouped list's box, a code
   block, a rail, the app header) keeps one line.
+- A `Column` is a region inside a pane: it caps at its size's width (560, 704, 896, 1152px),
+  centres itself, fills a narrower pane, and is its own safe area, so a page's title, text and
+  boxes share its one edge. Columns side by side share a row; they don't stack on a narrow
+  pane yet. (2026-11-30)
+- An alert dialog keeps one line: its title, text and actions sit on the pane's padding. Its
+  actions are glass in a glass theme, as a panel's toolbar is. (2026-11-30)
+- A code block's Copy and Show all rest on the pane's outer line, where the code starts, not
+  tighter. (2026-11-30)
 - A scroll edge fades on a curve, not evenly: content stays faint for most of the fade and
   comes back near the end. One value sets it for every fade (`--scrollbar-fade-curve`, 0.8).
 - The bottom fade of a box that scrolls up and down is static: one length, always there, the
@@ -98,6 +106,11 @@ When Kushagra settles something new, add its line here in the same change.
 - A dialog's top can be written three ways, and all three stay: the title in the toolbar with
   the description under it, the title in the toolbar with content under it, and a toolbar that
   holds only Close and tools (and Back) with the title under it.
+- A simple dialog writes its title in the toolbar beside Close. A dialog that holds more, or
+  scrolls, writes it under the toolbar. A description only when it says something the title
+  doesn't; most titles need none. (2026-11-30)
+- A component page opens its Documentation tab with an anatomy drawing (boxes, the two lines,
+  and who sets each gap), before the code and with no heading of its own. (2026-11-30)
 - A title's size sets the room above it. A title under a row of controls sits `--title-space-N`
   below that row, where N is the title's type step: 16px for a default dialog title, 48px for a
   Page title, less when a short line shrinks the title. Dialog and Page both read it. There is

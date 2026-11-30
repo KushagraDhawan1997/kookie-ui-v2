@@ -44,7 +44,7 @@ The site in `apps/docs` is the documentation. It has four parts.
 | route | what it holds |
 |---|---|
 | `/` | 26 guideline chapters: getting started, patterns and foundations |
-| `/components` | the reference for 64 components, with generated props tables and the refusals |
+| `/components` | the reference for 65 components, with generated props tables and the refusals |
 | `/builder` | a composition editor that exports React code and reviews the result |
 | `/preview` and `/matrix` | the judging surfaces: real screens, and the axis grid |
 | any path + `.md`, or `Accept: text/markdown` | the same page as markdown, for an agent |

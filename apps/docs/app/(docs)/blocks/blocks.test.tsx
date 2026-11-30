@@ -1341,7 +1341,9 @@ describe("the figure's chrome sits above the code and is always there", () => {
     // on the top and both sides, and keeps its own padding as the gap to the card below.
     const rule = /\.kd-figure-chrome\s*\{([^}]*)\}/.exec(css())?.[1] ?? "";
     expect(rule, "the chrome is in flow").not.toMatch(/position:\s*absolute/);
-    expect(rule).toMatch(/margin-block-start:\s*calc\(-1 \* var\(--kui-sf-p\)\)/);
+    // The top reaches the wall through the OUTER line, the pane's top padding (two lines per
+    // pane); the sides through the inner one, which is the sides' padding.
+    expect(rule).toMatch(/margin-block-start:\s*calc\(-1 \* var\(--kui-sf-out, var\(--kui-sf-p\)\)\)/);
     expect(rule).toMatch(/margin-inline:\s*calc\(-1 \* var\(--kui-sf-p\)\)/);
   });
 

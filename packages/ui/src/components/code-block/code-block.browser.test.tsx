@@ -167,7 +167,7 @@ describe("the floating chrome does not block the scroller's bleed", () => {
     }
   });
 
-  it("both chrome rows rest at ONE inset, and it is tighter than the code's", () => {
+  it("both chrome rows rest at ONE inset, and it is the pane's own line", () => {
     /* TWO CLAIMS, made a day apart and both worth their own assertion.
      *
      * The rows AGREE: they rested at 12 and 16 — two chrome insets in one pane — because each
@@ -180,6 +180,10 @@ describe("the floating chrome does not block the scroller's bleed", () => {
      * decision and needs the inequality that the first one could not carry alone. Both, or the
      * law is half of itself: equal-but-equal-to-the-pane and tighter-but-disagreeing each pass
      * one of these.
+     *
+     * REVERSED 2026-11-30 (Kushagra: "sth is making these items attach to edges"): the shared
+     * number is now the pane's own line, the outer line every band's buttons sit on (RULES 3),
+     * so the second claim is an equality with the code's inset. A tighter literal fails it.
      *
      * READ AT TWO INDEXES, because one cannot tell a derived inset from a literal that happens
      * to match it there. */
@@ -195,7 +199,7 @@ describe("the floating chrome does not block the scroller's bleed", () => {
         px(computed(within(el, `.kui-code-block-float[data-edge="${edge}"]`), "padding-top")),
       );
       expect(rows[0], `size ${size}: the two rows agree`).toBe(rows[1]);
-      expect(rows[0], `size ${size}: and sit tighter than the code`).toBeLessThan(inset);
+      expect(rows[0], `size ${size}: and sit on the pane's line`).toBeCloseTo(inset, 1);
     }
   });
 });

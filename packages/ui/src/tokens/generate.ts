@@ -78,6 +78,7 @@ import {
   tooltipPadding,
   tooltipMaxWidth,
   overlayWidth,
+  columnWidth,
   alertWidth,
   dialogInset,
   scrim,
@@ -321,6 +322,7 @@ export function generateTokens(): string {
   lines.push("     edge. The widths ride --scale and answer neither density nor pointer: how wide a");
   lines.push("     modal should be is a question about reading measure, not about air. */");
   lines.push(...overlayWidth.map((px, i) => decl(`overlay-w-${i + 1}`, zoom(px))));
+  lines.push(...columnWidth.map((px, i) => decl(`column-w-${i + 1}`, zoom(px))));
   lines.push("  /* and the ALERT's width (§25) — FIXED, not a maximum: closed content, closed box */");
   lines.push(...alertWidth.map((px, i) => decl(`alert-w-${i + 1}`, zoom(px))));
   lines.push(...dialogFamily());

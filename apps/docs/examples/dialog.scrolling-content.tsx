@@ -1,7 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
-  Box,
   Button,
   Dialog,
   DialogClose,
@@ -19,30 +18,43 @@ import {
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-const CHANGES = [
-  "Projects can now have a custom domain.",
-  "Invoices download as PDF from the billing page.",
-  "Search finds archived projects.",
-  "Teams can require single sign-on.",
-  "The activity log keeps 90 days of history.",
-  "API keys can expire on a date you choose.",
-  "Comments support mentions of whole teams.",
-  "Exports include file attachments.",
-  "Workspace owners can transfer ownership.",
-  "Notifications can be paused for a week.",
-  "Deploy previews get their own URL.",
-  "Dark mode follows your system setting.",
+const SECTIONS = [
+  {
+    title: "Your content",
+    body: "You own what you upload. We store it to run the service and never use it to train models.",
+  },
+  {
+    title: "Billing",
+    body: "Plans renew each month. Cancel at any time; you keep access until the end of the paid period.",
+  },
+  {
+    title: "Data retention",
+    body: "Deleted projects stay in the trash for 30 days, then they are removed for good.",
+  },
+  {
+    title: "Acceptable use",
+    body: "Don’t use the service to send spam, break the law or get around usage limits.",
+  },
+  {
+    title: "Termination",
+    body: "We can suspend an account that breaks these terms. We tell you why and give you time to export your data.",
+  },
+  {
+    title: "Changes",
+    body: "We email you 30 days before any change to these terms takes effect.",
+  },
 ];
 
-// Set a `maxHeight` on DialogContent and put a ScrollArea inside it. The
-// list scrolls, and the title and the button stay in view.
+// Updated terms that a person reads before going on. Set a `maxHeight` on DialogContent and
+// put a ScrollArea under the toolbar, with the title inside it: the terms scroll, the action
+// stays in view, and the band shows the title once it scrolls away.
 export default function Example() {
   return (
     <Dialog>
-      <DialogTrigger render={<Button emphasis="medium">What’s new</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">Review terms</Button>} />
       <DialogContent style={{ maxHeight: "28rem" }}>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>What’s new</ToolbarTitle>
+          <ToolbarTitle />
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -51,19 +63,25 @@ export default function Example() {
             }
           />
         </Toolbar>
-        <Box mb="4">
-          <DialogDescription>Twelve changes shipped this month.</DialogDescription>
-        </Box>
         <ScrollArea fade>
-          <Stack gap="3">
-            {CHANGES.map((change) => (
-              <Text key={change}>{change}</Text>
+          <DialogTitle>Updated terms of service</DialogTitle>
+          <DialogDescription>These take effect on 1 January.</DialogDescription>
+          <Stack gap="5">
+            {SECTIONS.map((section) => (
+              <Stack key={section.title} gap="2">
+                <Text size="3" weight="medium">
+                  {section.title}
+                </Text>
+                <Text size="3" emphasis="medium">
+                  {section.body}
+                </Text>
+              </Stack>
             ))}
           </Stack>
         </ScrollArea>
         <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="3">
-            <DialogClose render={<ToolbarButton emphasis="loud">Got it</ToolbarButton>} />
+          <Flex flexGrow="1" justify="flex-end">
+            <DialogClose render={<ToolbarButton emphasis="loud">Accept</ToolbarButton>} />
           </Flex>
         </Toolbar>
       </DialogContent>

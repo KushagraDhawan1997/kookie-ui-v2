@@ -62,6 +62,7 @@ import { BY_SLUG, ENTRIES, alternativesFor, type Entry } from "../registry";
 import { humanLabel } from "../../label";
 import { slugify } from "../../slug";
 import type { TocEntry } from "../../toc";
+import { AlertDialogAnatomy, DialogAnatomy } from "../anatomy/dialog-anatomy";
 
 export function generateStaticParams() {
   return ENTRIES.map((entry) => ({ slug: entry.slug }));
@@ -91,6 +92,12 @@ export async function generateMetadata({
  * `referenceToc` emitted `#overview` while the `h2` rendering "Overview" carried no `id` at
  * all, and 1,019 laws were green over six dead links because none of them read an anchor.
  */
+/** Components with an anatomy drawing, by slug. */
+const ANATOMY: Record<string, React.ComponentType | undefined> = {
+  dialog: DialogAnatomy,
+  "alert-dialog": AlertDialogAnatomy,
+};
+
 const SECTIONS = {
   declaration: "Declaration",
   overview: "Overview",
@@ -343,6 +350,8 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
     </Stack>
   );
 
+  const Anatomy = ANATOMY[entry.slug];
+
   return (
     /* THE CHAPTER'S FRAME, EXACTLY (2026-09-04, Kushagra: "but we fixed it on other pages,
        should be the same, and it needs ToC too").
@@ -371,6 +380,9 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
               examples={examples}
               docs={
                 <Stack gap="8">
+                  {/* THE PAGE'S DIAGRAM (2026-11-30, Kushagra): the anatomy is the first thing in
+                      the tab, before the code, with no heading of its own. */}
+                  {Anatomy ? <Anatomy /> : null}
                   <Section title={SECTIONS.declaration}>
                     {await CodeSample({
                       code: entry.declaration,

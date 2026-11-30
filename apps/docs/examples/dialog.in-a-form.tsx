@@ -8,7 +8,6 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
   Field,
@@ -23,19 +22,20 @@ import {
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-// Control `open` so the dialog closes only after the form is saved. The
-// form element wraps the fields and the actions, so Enter submits it.
+// A new label for an issue tracker, after GitHub's New label form. Control `open` so the
+// dialog closes only after the form is submitted; the form wraps the fields, so Enter
+// submits it, and the action in the bottom toolbar names the form it submits.
 export default function Example() {
   const [open, setOpen] = React.useState(false);
   const formId = React.useId();
-  const [name, setName] = React.useState("Marketing site");
+  const [color, setColor] = React.useState("#d73a4a");
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button emphasis="medium">Project settings</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">New label</Button>} />
       <DialogContent>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>Project settings</ToolbarTitle>
+          <ToolbarTitle />
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -44,8 +44,9 @@ export default function Example() {
             }
           />
         </Toolbar>
+        <DialogTitle>New label</DialogTitle>
         <Stack
-          gap="6"
+          gap="5"
           render={
             <form
               id={formId}
@@ -56,25 +57,39 @@ export default function Example() {
             />
           }
         >
-          <DialogDescription>Changes apply to everyone in the workspace.</DialogDescription>
-          <Stack gap="5">
-            <Field>
-              <FieldLabel>Project name</FieldLabel>
-              <TextField value={name} onChange={(event) => setName(event.target.value)} required />
-            </Field>
-            <Field>
-              <FieldLabel>Custom domain</FieldLabel>
-              <TextField placeholder="www.example.com" />
-              <FieldDescription>Point a CNAME record at our servers first.</FieldDescription>
-            </Field>
-          </Stack>
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <TextField defaultValue="bug" required />
+          </Field>
+          <Field>
+            <FieldLabel>Description</FieldLabel>
+            <TextField defaultValue="Something isn’t working" />
+            <FieldDescription>Shown when someone hovers the label.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Colour</FieldLabel>
+            <TextField
+              value={color}
+              onChange={(event) => setColor(event.target.value)}
+              leading={
+                <span
+                  aria-hidden
+                  style={{
+                    display: "block",
+                    inlineSize: "var(--icon-size-2)",
+                    blockSize: "var(--icon-size-2)",
+                    borderRadius: "var(--radius-full)",
+                    background: color,
+                  }}
+                />
+              }
+            />
+          </Field>
         </Stack>
-        {/* The action is outside the form element, in the dialog's bottom toolbar, so it names
-            the form it submits. */}
         <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="3">
+          <Flex flexGrow="1" justify="flex-end">
             <ToolbarButton type="submit" form={formId} emphasis="loud">
-              Save changes
+              Create label
             </ToolbarButton>
           </Flex>
         </Toolbar>

@@ -463,11 +463,11 @@ describe("every prop the type declares reaches the table", () => {
     // dropped. The guard below is what keeps that from quietly becoming "this law checks four
     // components": the four types the walk really did drop are all in the checked set, and the
     // set has to stay large.
-    // The four layouts are out for a stated reason of their own: their props are the SHARED
+    // The layouts (Column joined 2026-11-30) are out for a stated reason of their own: their props are the SHARED
     // table (`system/props.ts`), which the reference renders once rather than repeating on
     // four pages — the same reason `api.generated.ts` carries no rows for them, and a fact the
     // legal-values law one screen up already leans on.
-    const SHARED_TABLE = new Set(["Box", "Flex", "Stack", "Grid"]);
+    const SHARED_TABLE = new Set(["Box", "Flex", "Stack", "Grid", "Column"]);
     const checkable = [...resolved].filter(
       ([component]) => API[component]?.element && !SHARED_TABLE.has(component),
     );

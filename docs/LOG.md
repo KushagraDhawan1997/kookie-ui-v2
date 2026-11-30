@@ -8,6 +8,12 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 ---
 
+## 2026-11-30 A Column is its own safe area; the alert and the code block move to the outer line
+
+Kushagra drew the lines on the docs' own content pane and saw the Page header pulled out past the prose: "if the prose isn't hitting the safe area, why is this applied". The first answer, a page-level switch, he turned down ("we need a more elegant way so that consumers get it for free"). The fix is a region primitive that resets the inset for what it holds. He rejected `Container` and `Contain` as names ("a container can have anything") and took `Column` because it says columns can sit side by side. Stacking on a narrow pane is left for a `Columns` parent.
+
+The same day, on the docs' component pages: the alert dialog dropped its inner line ("anatomy is fixed ... make it all clip to outer surface area") and its buttons became glass; the code block's chrome, which rested at 12px on purpose to read as the pane's rather than the text's, moved to the outer line ("sth is making these items attach to edges"), and the law that pinned it tighter was reversed. **Rejected: keeping the code block's tighter chrome** under the two-lines rule, which puts every band's buttons on the outer line.
+
 ## 2026-11-29 Every pane has two lines, and the parent sets the gaps
 
 Kushagra stopped the "two edges per surface" experiment on 2026-11-28 ("anytime something is this complex, I have a feeling its wrong"): every part was being pushed to a box edge one at a time. The direction he set instead was iOS's: a region owns two safe areas, an outer one for titles, toolbar buttons and boxes and an inner one for words, and some parts stretch to the outer one by default. It was worked out on a test page of gray-box mocks next to real dialogs, a card, a popover and a Shell page, each rebuilt from a real screen (Apple's sheets, GitHub's Clone popover, macOS System Settings), and shipped as the surface layer's `--kui-sf-out` / `--kui-sf-in` (DECISIONS §3).

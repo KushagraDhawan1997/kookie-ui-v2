@@ -657,3 +657,38 @@ describe("an alert and a dialog at the same index are the same typography", () =
     expect(computed(desc, "font-size")).toBe(computed(cardBody, "font-size"));
   });
 });
+
+/* ── One line, and glass actions (2026-11-30, Kushagra) ─────────────────────────────────────
+   "anatomy is fixed, so no toolbar etc is needed explicitly, we can make it all clip to outer
+   surface area": the alert holds no field, so it keeps one line, and its title, text and
+   actions all stand on the pane's padding. "And both buttons should be glass": the actions are
+   the alert's action row, so in a glass theme they are real glass, as a panel's band is.
+   Falsified: drop the alert's `--kui-sf-in: initial` and every part moves in by the inset;
+   drop `panel` from its GlassScope and the actions resolve on-glass. */
+describe("the alert keeps one line, and its actions are glass", () => {
+  it("title, text and both actions start and end on the pane's padding", () => {
+    for (const size of SIZES) {
+      const { popup, buttons } = openAlert({}, { size });
+      const r = popup.getBoundingClientRect();
+      const border = parseFloat(computed(popup, "border-left-width"));
+      const pad = parseFloat(tokenOn(popup, `--surface-p-${size}`));
+      const textLeft = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().left - r.left - border;
+      };
+      expect(textLeft(popup.querySelector(".kui-alert-title, h2")!), `size ${size}: the title`).toBeCloseTo(pad, 0);
+      expect(buttons[0]!.getBoundingClientRect().left - r.left - border, `size ${size}: Cancel`).toBeCloseTo(pad, 0);
+      expect(r.right - buttons[buttons.length - 1]!.getBoundingClientRect().right - border, `size ${size}: the action`).toBeCloseTo(pad, 0);
+    }
+  });
+
+  it("in a glass theme both actions are real glass", () => {
+    const { popup, buttons } = openAlert({ material: "3" });
+    expect(popup.getAttribute("data-material")).toMatch(/^g\d$/);
+    for (const button of buttons) {
+      expect(button.getAttribute("data-material"), button.textContent ?? "").toMatch(/^g\d$/);
+      expect(getComputedStyle(button).backdropFilter).not.toBe("none");
+    }
+  });
+});

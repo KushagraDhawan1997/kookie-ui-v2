@@ -21,6 +21,7 @@
 @import "../components/dialog/dialog.css";
 @import "../components/combobox/combobox.css";
 @import "../components/command/command.css";
+@import "../components/column/column.css";
 @import "../components/field/field.css";
 @import "../components/kbd/kbd.css";
 @import "../components/link/link.css";

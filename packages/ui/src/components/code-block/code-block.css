@@ -11,7 +11,11 @@
 /* The floating chrome's containing block. A fact about the WELL, so it lives with the rest of
    the well's geometry rather than inline. */
 .kui-code-block {
-  --kui-cb-chrome-p: var(--layout-space-4);
+  /* ON THE PANE'S LINE (2026-11-30, Kushagra: "sth is making these items attach to edges").
+     The chrome rested a step tighter than the code, at --layout-space-4; under the two-lines
+     rule every band's buttons sit on the pane's outer line, so Copy and Show all now rest where
+     the code starts: the outer line. A hosted well reads its host's inset. */
+  --kui-cb-chrome-p: var(--kui-cb-host-p, var(--kui-sf-out, 0px));
   position: relative;
 }
 
