@@ -49,14 +49,14 @@ the disagreement is a bug to report.
    `ToolbarTitle`, which brings the title's air. Grouping band items in a `Flex` cluster is
    fine; that's how a band is written. Enforced by: default (Navigator), check (screen
    `hand-built-band`, `band-wrapper`).
-3. **A band sits one step inside the content edge.** The toolbar's inset is one step closer to
-   the panel's edge than the content's padding, measured from the panel's own padding, so it
-   moves with the panel's size. Applies to every band: dialogs, sheets, popovers, and Shell
-   pane headers and footers, pinned or floating. A panel places its first toolbar and its last
-   one, the action row, the same way, and over a scroll area both float. A text field's box and
-   a grouped list's box stick out past the words on purpose, so they may sit closer to the
-   edge than the band's button; the words are what the band is measured against. Enforced by: default (panels, Navigator; pane bands:
-   coming), check (screen `band-inset`).
+3. **A band sits on the pane's outer line.** A pane has two lines (2026-11-29): the outer one,
+   its padding, where the band's buttons, a title in the band and every box sit, and an inner
+   one, where words sit. The toolbar's edge buttons stand on the outer line, so they line up
+   with the boxes below them. Applies to every band: dialogs, sheets, popovers, cards (a
+   toolbar written first or last), and Shell pane headers and footers, pinned or floating. A
+   panel places its first toolbar and its last one, the action row, the same way, and over a
+   scroll area both float. Enforced by: default (panels, cards, Navigator, pane bands), check
+   (screen `band-inset`).
 4. **Toolbar buttons are glass.** Controls in a band use the band's material, not an opaque
    fill. In a glass dialog, sheet or popover they are real glass, not the flatter on-glass
    look the panel's content gets. Enforced by: default inside `Toolbar`, review.
@@ -104,7 +104,8 @@ the disagreement is a bug to report.
 15. **One axis.** Everything aligns to the container's edge unless it has a reason. Values in
     label/value rows align on the baseline. In a list, sidebar or group, the group's label (or
     the band's title above it), every row's text or icon, and the separators start on one left
-    edge. A selection or hover fill hangs outside that edge; it never pushes the text in.
+    edge. A selection or hover fill hangs outside that edge; it never pushes the text in. In a
+    pane that edge is the inner line, and boxes and bands sit on the outer one (rule 3).
     Enforced by: default (Row, RowGroup, Sidebar: coming), check (screen `text-axis`).
 16. **Nothing floats.** Every icon, arrow and badge belongs to a row or a control. An arrow next
     to a title with no job is a break. Enforced by: review.

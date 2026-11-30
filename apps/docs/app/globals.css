@@ -896,7 +896,7 @@ body {
 
 .kd-album {
   inline-size: 100%;
-  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-p)) calc(4 * var(--space-7));
+  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out)) calc(4 * var(--space-7));
 }
 
 .kd-album-cover {
@@ -940,7 +940,7 @@ body {
   inline-size: 100%;
   max-inline-size: 60rem;
   margin-inline: auto;
-  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-p) + var(--space-5)) var(--space-8);
+  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out) + var(--space-5)) var(--space-8);
 }
 
 .kd-bag-body {
@@ -1110,7 +1110,7 @@ body {
 /* The simplified export: the photo fills the content area edge to edge. */
 .kd-export-bleed {
   position: relative;
-  block-size: calc(100% + 2 * var(--kui-sf-p));
+  block-size: calc(100% + 2 * var(--kui-sf-out));
 }
 
 .kd-export-cover {

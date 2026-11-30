@@ -104,8 +104,8 @@
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
-  margin: calc(-1 * var(--kui-sf-p));
-  padding: var(--kui-sf-p);
+  margin: calc(-1 * var(--kui-sf-out)) calc(-1 * var(--kui-sf-p));
+  padding: var(--kui-sf-out) var(--kui-sf-p);
 }
 
 /* The safe areas, on the edges the window owns. Keyed on Base UI's PHYSICAL swipe direction
@@ -113,12 +113,12 @@
    language, and a notch is on the left or the right of the glass. The env() values are zero
    wherever they do not apply, so each max() is the pane's own padding everywhere else. */
 .kui-sheet-popup[data-swipe-direction="down"] .kui-sheet-body {
-  padding-block-end: max(var(--kui-sf-p), env(safe-area-inset-bottom));
+  padding-block-end: max(var(--kui-sf-out), env(safe-area-inset-bottom));
 }
 .kui-sheet-popup[data-swipe-direction="right"] .kui-sheet-body,
 .kui-sheet-popup[data-swipe-direction="left"] .kui-sheet-body {
-  padding-block-start: max(var(--kui-sf-p), env(safe-area-inset-top));
-  padding-block-end: max(var(--kui-sf-p), env(safe-area-inset-bottom));
+  padding-block-start: max(var(--kui-sf-out), env(safe-area-inset-top));
+  padding-block-end: max(var(--kui-sf-out), env(safe-area-inset-bottom));
 }
 .kui-sheet-popup[data-swipe-direction="right"] .kui-sheet-body {
   padding-right: max(var(--kui-sf-p), env(safe-area-inset-right));

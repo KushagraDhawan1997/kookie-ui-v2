@@ -1321,7 +1321,13 @@ export const layoutSpace = {
    15px outside the text column at the default size, and 24px of padding left it 10px from the
    pane's edge. Every surface still pads at its OWN size (2026-11-25); the steps themselves
    moved, so a card, a pane and a dialog of one size agree as before. */
-export const surfacePadding = [6, 7, 8, 9] as const;
+/* BACK DOWN, AND NOW IT IS THE OUTER LINE (2026-11-29, Kushagra, the safe-areas thread). A
+   surface has two lines: this step is the OUTER one, where boxes, toolbar buttons and titles
+   sit, and the padding the words see is this plus a text control's own inset (the size join's
+   `--kui-sf-in`). The step went up on 2026-11-26 only so a field's box could stick out without
+   crowding the edge; with the boxes on the outer line by rule, that reason is gone. 16, 24,
+   32, 40px. */
+export const surfacePadding = [5, 6, 7, 8] as const;
 
 /**
  * §10, §22, §23 — the PANEL band: the interior padding of a surface SMALLER than a card, as

@@ -111,11 +111,12 @@ describe("the table of contents spends the page's own clearance (§46)", () => {
   it("the page states the reach, the pane inset it has already been given, and the interval", () => {
     const clearance = declaration(pageCss, ".kui-page {", "padding-block-start");
     // The interval is the title's own room since 2026-11-25 (`--title-space-9`): the band's
-    // bottom padding is taken off and the title step's room put in its place.
+    // bottom padding is taken off and the title step's room put in its place. The pane's top
+    // pads to its OUTER line since 2026-11-29 (two lines per pane).
     expect(terms(clearance), "the page's clearance changed shape").toEqual([
       "var(--kui-pane-inset-block-start)",
-      "var(--kui-sf-p)",
-      "var(--kui-sf-p)",
+      "var(--kui-sf-out)",
+      "var(--kui-sf-out)",
       "var(--title-space-9)",
       "var(--layout-space-7)",
     ]);

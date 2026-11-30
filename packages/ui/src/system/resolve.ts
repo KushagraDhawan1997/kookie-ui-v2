@@ -57,6 +57,15 @@ const DIGITS = /^\d+$/;
  */
 const BLEED = "bleed";
 const BLEED_VALUE = "calc(-1 * var(--kui-sf-p, 0px))";
+/* A pane has TWO lines since 2026-11-29 (the safe-areas thread): its sides pad to the inner
+   line (`--kui-sf-p`) and its top and bottom to the outer one (`--kui-sf-out`). So `bleed`
+   reads the hook for its axis, and a row that names both axes (`m`, `p`) is written as its two
+   axis rows. */
+const BLEED_BLOCK_VALUE = "calc(-1 * var(--kui-sf-out, 0px))";
+const PAD_BLOCK_VALUE = "var(--kui-sf-out, 0px)";
+const isBlockOnly = (def: PropDef): boolean => def.css.every((property) => property.includes("-block"));
+const isMixedAxes = (def: PropDef): boolean =>
+  def.css.some((property) => property.includes("-block")) && def.css.some((property) => property.includes("-inline"));
 /* The padding half (2026-08-29): the same hook, positive. `mx="bleed"` takes a box to the
    pane's edge; `px="bleed"` inside it puts the pane's inset back under the content. The
    fallback carries the same weight as the margin's — outside any surface both halves are an
@@ -70,7 +79,11 @@ const resolveValue = (value: string | number, def: PropDef): string => {
   // inset — the word passes through as written, which CSS rejects visibly: a gap has no
   // relation to the pane's inset, so a silent number there would be a value nobody chose
   // (the same choice the out-of-range digit rule above makes).
-  if (v === BLEED) return isMarginProp(def) ? BLEED_VALUE : isPaddingProp(def) ? PAD_VALUE : v;
+  if (v === BLEED) {
+    if (isMarginProp(def)) return isBlockOnly(def) ? BLEED_BLOCK_VALUE : BLEED_VALUE;
+    if (isPaddingProp(def)) return isBlockOnly(def) ? PAD_BLOCK_VALUE : PAD_VALUE;
+    return v;
+  }
   if (!DIGITS.test(v)) return v;
   const step = Number(v);
   // LAYOUT space, not the raw palette (§3, §12): a layout prop names a distance between
@@ -118,6 +131,18 @@ export function resolveBoxProps<P extends BoxStyleProps & Record<string, unknown
     const def = boxProps[key as BoxPropName];
     if (!def || value === undefined || value === null) {
       if (!def) rest[key] = value;
+      continue;
+    }
+
+    /* `m="bleed"` / `p="bleed"`: the two axes bleed to different lines, so the row is written
+       as its axis rows, each of which an explicit axis prop at the call site still overrides. */
+    if (value === BLEED && isMixedAxes(def)) {
+      const [block, inline] = isMarginProp(def) ? (["my", "mx"] as const) : (["py", "px"] as const);
+      for (const axis of [block, inline]) {
+        if (props[axis] !== undefined) continue;
+        const axisDef = boxProps[axis];
+        style[`--kui-${axisDef.var}`] = resolveValue(BLEED, axisDef);
+      }
       continue;
     }
 

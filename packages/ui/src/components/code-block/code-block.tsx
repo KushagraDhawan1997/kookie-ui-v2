@@ -189,7 +189,7 @@ export function CodeBlock({
           className="kui-code-block"
           data-hosted=""
           data-size={size}
-          style={{ "--kui-sf-p": "0px", ...style } as React.CSSProperties}
+          style={{ "--kui-sf-p": "0px", "--kui-sf-in": "initial", ...style } as React.CSSProperties}
         >
           {body}
         </div>

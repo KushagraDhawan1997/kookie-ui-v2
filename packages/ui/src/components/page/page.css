@@ -73,7 +73,7 @@
      what changes is that the number now follows the TITLE: it falls with the title on a short
      line, and no longer grows with the pane's size. */
   padding-block-start: max(
-    var(--kui-pane-inset-block-start) - var(--kui-sf-p, 0px) - var(--kui-sf-p, 0px) + var(--title-space-9),
+    var(--kui-pane-inset-block-start) - var(--kui-sf-out, 0px) - var(--kui-sf-out, 0px) + var(--title-space-9),
     var(--layout-space-7)
   );
   /* CLEARANCE ONLY at the other end, and the asymmetry is the argument rather than an
@@ -90,7 +90,7 @@
      that way it is the same sentence twice rather than a literal — and a literal is what the
      tokens-only law forbids, correctly: `max(…, 0px)` is a raw length wherever it appears. */
   padding-block-end: calc(
-    max(var(--kui-pane-inset-block-end), var(--kui-sf-p, 0px)) - var(--kui-sf-p, 0px)
+    max(var(--kui-pane-inset-block-end), var(--kui-sf-out, 0px)) - var(--kui-sf-out, 0px)
   );
 }
 

@@ -60,23 +60,40 @@ describe("a value becomes a custom property, and nothing becomes a rule (§2)", 
 
 describe("`bleed` — the one named value on the space scale (§3, §10, 2026-08-20)", () => {
   const BLEED = "calc(-1 * var(--kui-sf-p, 0px))";
+  /* Two lines per pane since 2026-11-29 (the safe-areas thread): the sides bleed through the
+     inner line, the top and bottom through the outer one, and a row naming both axes is
+     written as its two axis rows. */
+  const BLEED_BLOCK = "calc(-1 * var(--kui-sf-out, 0px))";
+  const PAD = "var(--kui-sf-p, 0px)";
+  const PAD_BLOCK = "var(--kui-sf-out, 0px)";
+  const expectedFor = (name: string, margin: boolean): Record<string, string> => {
+    const def = boxProps[name as keyof typeof boxProps];
+    const block = def.css.every((property) => property.includes("-block"));
+    const mixed = !block && def.css.some((property) => property.includes("-block"));
+    if (mixed)
+      return margin
+        ? { "--kui-my": BLEED_BLOCK, "--kui-mx": BLEED }
+        : { "--kui-py": PAD_BLOCK, "--kui-px": PAD };
+    if (margin) return { [`--kui-${def.var}`]: block ? BLEED_BLOCK : BLEED };
+    return { [`--kui-${def.var}`]: block ? PAD_BLOCK : PAD };
+  };
 
   it("a margin prop resolves it against the enclosing surface's own padding hook", () => {
     // The fallback is the load-bearing half and is asserted as part of the string: outside any
     // surface the declaration must compute a real zero rather than go invalid at
     // computed-value time and reset the margin to its initial value.
-    expect(resolveBoxProps({ mt: "bleed" }).style).toEqual({ "--kui-mt": BLEED });
+    expect(resolveBoxProps({ mt: "bleed" }).style).toEqual({ "--kui-mt": BLEED_BLOCK });
+    expect(resolveBoxProps({ ml: "bleed" }).style).toEqual({ "--kui-ml": BLEED });
   });
 
   it("every margin spelling takes it — which is the reason it is a value and not a prop", () => {
     // A picture across the top of a card is `mt="bleed" mx="bleed"`. Nothing here was designed
     // for bleeding: the per-side rows already existed, so the sides question answers itself.
     for (const name of marginPropNames) {
-      const { var: stem } = boxProps[name];
       expect(
         resolveBoxProps({ [name]: "bleed" } as Record<string, string>).style,
         `${name} does not take bleed`,
-      ).toEqual({ [`--kui-${stem}`]: BLEED });
+      ).toEqual(expectedFor(name, true));
     }
   });
 
@@ -95,16 +112,16 @@ describe("`bleed` — the one named value on the space scale (§3, §10, 2026-08
     // law that stood here asserted the pass-through — "padding rejects a negative length",
     // true of the calc this row never gets — and it failed on the fix, as a law encoding a
     // superseded decision should.
-    expect(resolveBoxProps({ p: "bleed" }).style).toEqual({ "--kui-p": "var(--kui-sf-p, 0px)" });
+    expect(resolveBoxProps({ p: "bleed" }).style).toEqual({ "--kui-py": PAD_BLOCK, "--kui-px": PAD });
+    expect(resolveBoxProps({ pl: "bleed" }).style).toEqual({ "--kui-pl": PAD });
   });
 
   it("every padding spelling takes it, and every tier", () => {
     for (const name of paddingPropNames) {
-      const { var: stem } = boxProps[name];
       expect(
         resolveBoxProps({ [name]: "bleed" } as Record<string, string>).style,
         `${name} does not take bleed`,
-      ).toEqual({ [`--kui-${stem}`]: "var(--kui-sf-p, 0px)" });
+      ).toEqual(expectedFor(name, false));
     }
     expect(resolveBoxProps({ px: { initial: "bleed", md: "4" } }).style).toEqual({
       "--kui-px": "var(--kui-sf-p, 0px)",

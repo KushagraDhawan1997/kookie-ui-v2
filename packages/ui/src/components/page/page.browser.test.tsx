@@ -164,7 +164,8 @@ describe("a page clears the band floating over it (§27, §46)", () => {
       // carries, read from the token, so this law and the dialog's are one sentence. Until then
       // it was the pane's padding plus a section, which grew with the pane and not the title.
       const room = parseFloat(tokenOn(root, "--title-space-9"));
-      const inset = parseFloat(tokenOn(pane, "--kui-sf-p"));
+      // The pane's top and bottom pad to its OUTER line (2026-11-29, two lines per pane).
+      const inset = parseFloat(tokenOn(pane, "--kui-sf-out"));
       expect(band.height).toBeGreaterThan(0);
       /* A PAGE BEGINS AN INTERVAL BELOW THE BAND (2026-09-06). This asserted `>= band.bottom`
          while the padding double-counted the pane's own inset, so it passed with the title
@@ -238,7 +239,8 @@ describe("a page clears the band floating over it (§27, §46)", () => {
        reported the mechanism broken. An instrument gets calibrated before its output is
        evidence. */
     const row = ownLength(pane, "--kui-pane-band-row-end");
-    const inset = parseFloat(tokenOn(pane, "--kui-sf-p"));
+    // The pane's top and bottom pad to its OUTER line (2026-11-29, two lines per pane).
+    const inset = parseFloat(tokenOn(pane, "--kui-sf-out"));
     const reach = parseFloat(tokenOn(pane, "--kui-pane-inset-block-end"));
 
     // The band published the TOOLBAR's row, not the shell's — which is the whole point, and

@@ -1705,7 +1705,9 @@ describe("a scroll region inside a pane (§3, §10, 2026-08-20)", () => {
       expect(i.scrolls, `size ${size}: it must actually scroll, or this proves nothing`).toBe(true);
       // …and the content is still inset by exactly the pane's padding, which is the half that
       // makes this different from simply deleting the padding.
-      const pad = parseFloat(lengthOn(card, `--surface-p-${size}`));
+      // Two lines since 2026-11-29: the sides re-pad to the INNER line (the outer step plus a
+      // text control's own inset at this size), the top to the outer one.
+      const pad = parseFloat(lengthOn(card, `--surface-p-${size}`)) + parseFloat(lengthOn(card, `--control-px-pill-${size}`)) + parseFloat(lengthOn(card, "--border-width"));
       expect(pad, "the pane must have padding to move").toBeGreaterThan(0);
       const first = within(card, "[data-row='Row 1']").getBoundingClientRect();
       const c = card.getBoundingClientRect();
@@ -1936,7 +1938,8 @@ describe("a scroll region inside a pane (§3, §10, 2026-08-20)", () => {
     expect(pad).toBeGreaterThan(0);
     const i = insets(card);
     expect(i.left, "a nested scroller answers to its own container").toBeCloseTo(pad, 1);
-    expect(i.top).toBeCloseTo(pad, 1);
+    // The top pads to the outer line (2026-11-29), the sides to the inner one.
+    expect(i.top).toBeCloseTo(parseFloat(computed(card, "padding-top")), 1);
   });
 });
 

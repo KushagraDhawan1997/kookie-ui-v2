@@ -138,7 +138,16 @@
      corner rather than re-deriving it from the band. */
   --kui-sf-r: calc(var(--kui-sf-radius, var(--radius-surface-3)) * var(--kui-corner-k, 1));
   border-radius: var(--kui-sf-r);
-  padding: calc(var(--kui-sf-p) + var(--kui-sf-band, 0px));
+  /* TWO LINES (2026-11-29, Kushagra, the safe-areas thread). `--kui-sf-p` is the INNER line,
+     where words sit; `--kui-sf-out` is the OUTER one, where boxes, toolbar buttons and titles
+     sit, and the top and bottom of the pane. The difference is `--kui-sf-in`, a text control's
+     own inset at the pane's size, so a box that stretches out by its own inset lands exactly
+     on the outer line. A pane that pads its own way (a menu, a notice, a plate) states
+     `--kui-sf-in: initial` (no inset) and keeps one line. Declared here, not inherited: a pane with no size
+     index must not borrow its parent's inset. */
+  --kui-sf-in: initial;
+  --kui-sf-out: calc(var(--kui-sf-p) - var(--kui-sf-in, 0px));
+  padding: calc(var(--kui-sf-out) + var(--kui-sf-band, 0px)) calc(var(--kui-sf-p) + var(--kui-sf-band, 0px));
   /* A pane's corner is its SHAPE, so what it holds obeys it (2026-08-20). Without this a
      surface drew a rounded — since 2026-08-17, a squircled — boundary that nothing was made
      to respect: a picture reaching the edge squared off the corner it sat in, and the pane
@@ -298,11 +307,11 @@
 }
 :is(.kui-surface, .kui-dialog-body)
   > .kui-scroll-area:nth-child(1 of :where(:not([data-float]))) {
-  margin-block-start: calc(-1 * var(--kui-sf-p));
+  margin-block-start: calc(-1 * var(--kui-sf-out));
 }
 :is(.kui-surface, .kui-dialog-body)
   > .kui-scroll-area:nth-last-child(1 of :where(:not([data-float]))) {
-  margin-block-end: calc(-1 * var(--kui-sf-p));
+  margin-block-end: calc(-1 * var(--kui-sf-out));
 }
 :is(.kui-surface, .kui-dialog-body) > .kui-scroll-area > .kui-scroll-viewport {
   padding-inline: var(--kui-sf-p);
@@ -310,12 +319,12 @@
 :is(.kui-surface, .kui-dialog-body)
   > .kui-scroll-area:nth-child(1 of :where(:not([data-float])))
   > .kui-scroll-viewport {
-  padding-block-start: var(--kui-sf-p);
+  padding-block-start: var(--kui-sf-out);
 }
 :is(.kui-surface, .kui-dialog-body)
   > .kui-scroll-area:nth-last-child(1 of :where(:not([data-float])))
   > .kui-scroll-viewport {
-  padding-block-end: var(--kui-sf-p);
+  padding-block-end: var(--kui-sf-out);
 }
 
 
@@ -440,28 +449,32 @@
    is also a toolbar's gap between two buttons. `--kui-sf-gap` is the distance between two such
    groups, two steps above it, the proportion the rule asks for. Notice reads both. */
 .kui-surface[data-size="1"] {
-  --kui-sf-p: var(--surface-p-1);
+  --kui-sf-in: calc(var(--control-px-pill-1) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-1) + var(--kui-sf-in, 0px));
   --kui-sf-radius: var(--radius-surface-1);
   --kui-sf-icon: var(--icon-size-1);
   --kui-sf-inner: var(--control-gap-1);
   --kui-sf-gap: var(--layout-space-4);
 }
 .kui-surface[data-size="2"] {
-  --kui-sf-p: var(--surface-p-2);
+  --kui-sf-in: calc(var(--control-px-pill-2) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-2) + var(--kui-sf-in, 0px));
   --kui-sf-radius: var(--radius-surface-2);
   --kui-sf-icon: var(--icon-size-2);
   --kui-sf-inner: var(--control-gap-2);
   --kui-sf-gap: var(--layout-space-5);
 }
 .kui-surface[data-size="3"] {
-  --kui-sf-p: var(--surface-p-3);
+  --kui-sf-in: calc(var(--control-px-pill-3) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-3) + var(--kui-sf-in, 0px));
   --kui-sf-radius: var(--radius-surface-3);
   --kui-sf-icon: var(--icon-size-3);
   --kui-sf-inner: var(--control-gap-3);
   --kui-sf-gap: var(--layout-space-5);
 }
 .kui-surface[data-size="4"] {
-  --kui-sf-p: var(--surface-p-4);
+  --kui-sf-in: calc(var(--control-px-pill-4) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-4) + var(--kui-sf-in, 0px));
   --kui-sf-radius: var(--radius-surface-4);
   --kui-sf-icon: var(--icon-size-4);
   --kui-sf-inner: var(--control-gap-4);
@@ -532,6 +545,7 @@
   /* What it holds wears its corner: a grouped row's edge-to-edge fill (recipes.css). */
   overflow: clip;
   --kui-sf-p: var(--kui-plate-p, var(--control-px-pill-2));
+  --kui-sf-in: initial;
   --kui-sf-radius: var(--kui-plate-p, var(--control-px-pill-2));
 }
 .kui-plate[data-size="1"] { --kui-plate-p: var(--control-px-pill-1); }
@@ -644,21 +658,25 @@
 
 .kui-surface.kui-floating-rows[data-size="1"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
+  --kui-sf-in: initial;
   --kui-sf-radius: calc(var(--radius-row-1) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-1);
 }
 .kui-surface.kui-floating-rows[data-size="2"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
+  --kui-sf-in: initial;
   --kui-sf-radius: calc(var(--radius-row-2) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-2);
 }
 .kui-surface.kui-floating-rows[data-size="3"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
+  --kui-sf-in: initial;
   --kui-sf-radius: calc(var(--radius-row-3) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-3);
 }
 .kui-surface.kui-floating-rows[data-size="4"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
+  --kui-sf-in: initial;
   --kui-sf-radius: calc(var(--radius-row-4) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-4);
 }
@@ -989,25 +1007,29 @@
   --kui-sf-radius: var(--radius-overlay-1);
   --kui-overlay-w: var(--overlay-w-1);
   --kui-title-space: var(--title-space-4);
-  --kui-sf-p: var(--surface-p-1);
+  --kui-sf-in: calc(var(--control-px-pill-1) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-1) + var(--kui-sf-in, 0px));
 }
 .kui-surface.kui-overlay[data-size="2"] {
   --kui-sf-radius: var(--radius-overlay-2);
   --kui-overlay-w: var(--overlay-w-2);
   --kui-title-space: var(--title-space-5);
-  --kui-sf-p: var(--surface-p-2);
+  --kui-sf-in: calc(var(--control-px-pill-2) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-2) + var(--kui-sf-in, 0px));
 }
 .kui-surface.kui-overlay[data-size="3"] {
   --kui-sf-radius: var(--radius-overlay-3);
   --kui-overlay-w: var(--overlay-w-3);
   --kui-title-space: var(--title-space-6);
-  --kui-sf-p: var(--surface-p-3);
+  --kui-sf-in: calc(var(--control-px-pill-3) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-3) + var(--kui-sf-in, 0px));
 }
 .kui-surface.kui-overlay[data-size="4"] {
   --kui-sf-radius: var(--radius-overlay-4);
   --kui-overlay-w: var(--overlay-w-4);
   --kui-title-space: var(--title-space-7);
-  --kui-sf-p: var(--surface-p-4);
+  --kui-sf-in: calc(var(--control-px-pill-4) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-4) + var(--kui-sf-in, 0px));
 }
 
 /* The ALERT's width re-point (§25, 2026-08-16) — the switch join's shape one layer up: the
@@ -1210,6 +1232,7 @@
    resolves at the element, where the tone lives, so an error tile's edge is destructive too. */
 .kui-surface.kui-attachment {
   --kui-sf-p: var(--kui-panel-p);
+  --kui-sf-in: initial;
   --surface-edge: initial;
 }
 
@@ -1221,6 +1244,7 @@
 .kui-surface.kui-composer,
 .kui-surface.kui-notice {
   --kui-sf-p: var(--kui-panel-p);
+  --kui-sf-in: initial;
 }
 /* And its corner is CONCENTRIC with the controls it holds — the tile join's arithmetic, one pane
    up. The card band's corner (40 at size 3) around a 16px inset put every button and tile inside
@@ -2601,8 +2625,8 @@
    Navigator's band did, and a Toolbar written by hand sat a step further in. */
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > :is(.kui-toolbar, .kui-navigator-bar):first-child {
-  margin-block-start: calc(-1 * var(--layout-space-2));
-  margin-inline: calc(-1 * var(--layout-space-2));
+  margin-block-start: 0;
+  margin-inline: calc(-1 * var(--kui-sf-in, 0px));
   /* A Toolbar grows to fill a band row (toolbar.css); a sheet's body is a flex column, where
      that growth went downward and pushed the content half a panel away (review 2026-11-03). */
   flex: none;
@@ -2617,8 +2641,8 @@
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-toolbar:last-child:not(:first-child) {
   margin-block-start: var(--layout-space-6);
-  margin-block-end: calc(-1 * var(--layout-space-2));
-  margin-inline: calc(-1 * var(--layout-space-2));
+  margin-block-end: 0;
+  margin-inline: calc(-1 * var(--kui-sf-in, 0px));
   flex: none;
 }
 
@@ -2633,15 +2657,15 @@
   + .kui-toolbar:last-child {
   position: relative;
   z-index: 1;
-  margin-block-start: calc(var(--layout-space-2) - var(--kui-tb-row));
+  margin-block-start: calc(-1 * var(--kui-tb-row));
 }
 
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-scroll-area:has(+ .kui-toolbar:last-child) {
-  --kui-band-reach-end: calc(var(--kui-sf-p) - var(--layout-space-2) + var(--kui-band-row-end));
+  --kui-band-reach-end: calc(var(--kui-sf-out) + var(--kui-band-row-end));
   --kui-sa-fade-end: calc(var(--kui-band-reach-end) + var(--layout-space-2));
   --kui-sa-room: 0;
-  margin-block-end: calc(-1 * var(--kui-sf-p));
+  margin-block-end: calc(-1 * var(--kui-sf-out));
 }
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-scroll-area:has(+ .kui-toolbar[data-size="1"]:last-child) {
@@ -2675,7 +2699,7 @@
 /* A NAVIGATOR'S ROW FLOATS (2026-11-25): it takes no room, so the step the panel pulls it up by
    is given back below it and the scroller after it starts where the content would. */
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body) > .kui-navigator-bar:first-child {
-  margin-block-end: var(--layout-space-2);
+  margin-block-end: 0;
 }
 
 /* That step, told to the scroller after the row, which works out the row's reach from it.
@@ -2683,7 +2707,7 @@
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-navigator-bar:first-child
   + .kui-navigator-scroll {
-  --kui-navigator-lift: var(--layout-space-2);
+  --kui-navigator-lift: initial;
 }
 
 
@@ -2694,16 +2718,16 @@
 .kui-popover-popup .kui-floating-body:has(> .kui-navigator-bar) {
   display: flex;
   flex-direction: column;
-  max-block-size: calc(var(--available-height, 100vh) - 2 * var(--border-width) - 2 * var(--kui-sf-p));
+  max-block-size: calc(var(--available-height, 100vh) - 2 * var(--border-width) - 2 * var(--kui-sf-out));
 }
 
 .kui-popover-popup .kui-floating-body > .kui-navigator-scroll {
   flex: 1;
-  margin: calc(-1 * var(--kui-sf-p));
+  margin: calc(-1 * var(--kui-sf-out)) calc(-1 * var(--kui-sf-p));
 }
 
 .kui-popover-popup .kui-floating-body > .kui-navigator-scroll > .kui-scroll-viewport {
-  padding: var(--kui-sf-p);
+  padding: var(--kui-sf-out) var(--kui-sf-p);
 }
 
 /* A TOOLBAR OVER A SCROLLER FLOATS, AND THE TITLE UNDER IT CONDENSES INTO IT (2026-11-25,
@@ -2721,7 +2745,7 @@
   > .kui-toolbar:first-child:has(+ .kui-scroll-area) {
   position: relative;
   z-index: 1;
-  margin-block-end: calc(var(--layout-space-2) - var(--kui-tb-row));
+  margin-block-end: calc(-1 * var(--kui-tb-row));
 }
 
 /* How far the row reaches down the scroller: the panel's padding, less that step, plus one
@@ -2730,10 +2754,10 @@
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-toolbar:first-child
   + .kui-scroll-area {
-  --kui-band-reach: calc(var(--kui-sf-p) - var(--layout-space-2) + var(--kui-band-row));
+  --kui-band-reach: calc(var(--kui-sf-out) + var(--kui-band-row));
   --kui-band-gap: var(--layout-space-6);
   --kui-sa-fade-start: calc(var(--kui-band-reach) + var(--layout-space-2));
-  margin-block-start: calc(-1 * var(--kui-sf-p));
+  margin-block-start: calc(-1 * var(--kui-sf-out));
 }
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-toolbar[data-size="1"]:first-child
@@ -2814,16 +2838,16 @@
 .kui-popover-popup .kui-floating-body:has(> .kui-toolbar:first-child + .kui-scroll-area) {
   display: flex;
   flex-direction: column;
-  max-block-size: calc(var(--available-height, 100vh) - 2 * var(--border-width) - 2 * var(--kui-sf-p));
+  max-block-size: calc(var(--available-height, 100vh) - 2 * var(--border-width) - 2 * var(--kui-sf-out));
 }
 .kui-popover-popup .kui-floating-body > .kui-toolbar:first-child + .kui-scroll-area {
   flex: 1;
   margin-inline: calc(-1 * var(--kui-sf-p));
-  margin-block-end: calc(-1 * var(--kui-sf-p));
+  margin-block-end: calc(-1 * var(--kui-sf-out));
 }
 .kui-popover-popup .kui-floating-body > .kui-toolbar:first-child + .kui-scroll-area > .kui-scroll-viewport {
   padding-inline: var(--kui-sf-p);
-  padding-block-end: var(--kui-sf-p);
+  padding-block-end: var(--kui-sf-out);
 }
 
 /* And the content starts a section's distance under it, as it does under a Navigator's band. */
@@ -2879,5 +2903,52 @@
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-toolbar:first-child
   > .kui-toolbar-title:first-child {
-  padding-inline-start: var(--layout-space-2);
+  padding-inline-start: 0;
+}
+
+/* ── THE TWO LINES, PART BY PART (2026-11-29, Kushagra, the safe-areas thread) ─────────────
+   A pane pads its sides to the INNER line (`--kui-sf-p`), where words sit. What belongs on the
+   OUTER line stretches out to it by the pane's inset (`--kui-sf-in`), the way a field's box
+   does by its own: a panel's title and description (the header), a Navigator's heading, a
+   Page's header, and a toolbar written first or last in a card or a pane's column. A title
+   written IN a toolbar is already on the band's line and is left alone. Outside a pane with
+   two lines the inset is zero and every rule here is a no-op. */
+/* Two classes each, to out-rank the type layer's `margin: 0` on a heading or a paragraph. */
+.kui-dialog-title:not(.kui-toolbar-title, .kui-navigator-heading *),
+.kui-dialog-description:not(.kui-toolbar-title, .kui-navigator-heading *),
+.kui-navigator-heading:not(.kui-toolbar-title),
+.kui-page > .kui-page-header > * {
+  margin-inline-start: calc(-1 * var(--kui-sf-in, 0px));
+}
+
+/* The panel sets the distance from its header to its body: a section, as a Navigator's row
+   does (it was the caller's until 2026-11-29). The header is the title and the description
+   written straight in the panel or its scroller; whatever follows them starts a section down. */
+:is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body, .kui-scroll-content)
+  > :is(.kui-dialog-title:not(.kui-toolbar-title), .kui-dialog-description):not(:last-child):not(:has(+ .kui-dialog-description)) {
+  margin-block-end: var(--layout-space-6);
+}
+
+/* A toolbar written first or last in a card (or straight inside a layout box that is the
+   card's column) is its band or its action row, and sits on the outer line. */
+.kui-surface > .kui-toolbar:is(:first-child, :last-child),
+.kui-surface > .kui-box > .kui-toolbar:is(:first-child, :last-child) {
+  margin-inline: calc(-1 * var(--kui-sf-in, 0px));
+}
+
+/* The command palette's search field pads by its own ladder (command.css): one line. */
+.kui-surface.kui-overlay.kui-command-search {
+  --kui-sf-in: initial;
+}
+
+/* A code block is a well of code, not a column of fields: one line. */
+.kui-surface.kui-code-block[data-size] {
+  --kui-sf-in: initial;
+}
+
+/* A rail is a column of squares and the app's header is a row of controls: neither holds
+   words to inset, so each keeps one line. */
+.kui-surface.kui-shell-rail[data-size],
+.kui-surface.kui-shell-header[data-size] {
+  --kui-sf-in: initial;
 }

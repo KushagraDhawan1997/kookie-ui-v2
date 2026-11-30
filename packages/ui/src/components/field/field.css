@@ -113,6 +113,14 @@
   margin-inline: calc(-1 * (var(--kui-ct-px-pill) + var(--border-width)));
 }
 
+/* A SEGMENTED CONTROL IN A FIELD IS A BOX TOO (2026-11-29, Kushagra, the safe-areas thread:
+   "segmented control + slider need to be aligned to red", then the slider back). It reaches the
+   pane's outer line, the pane's own inset rather than its own, since its labels are centred and
+   meet nothing. A slider stays with the words: its thumb hangs past its track at both ends. */
+.kui-field-group > .kui-segmented {
+  margin-inline: calc(-1 * var(--kui-sf-in, 0px));
+}
+
 /* A ROW OF FIELDS (FieldRow). A Grid sets the columns; this sets the two distances. Between
    columns, a gap that holds both overflows and then the distance one field keeps from the next
    (`--layout-space-5`, the step a form puts between two fields), so that distance is what shows

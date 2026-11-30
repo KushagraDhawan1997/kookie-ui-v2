@@ -37,7 +37,7 @@
 .kui-message-scroller-dock {
   position: sticky;
   inset-block-end: calc(
-    max(var(--kui-pane-inset-block-end), var(--kui-sf-p, 0px)) - var(--kui-sf-p, 0px) + var(--layout-space-3)
+    max(var(--kui-pane-inset-block-end), var(--kui-sf-out, 0px)) - var(--kui-sf-out, 0px) + var(--layout-space-3)
   );
   block-size: 0;
   display: flex;

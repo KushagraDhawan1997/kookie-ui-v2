@@ -886,10 +886,11 @@ describe("the body is the box that scrolls", () => {
     );
     const first = popup.querySelector<HTMLElement>("h2")!.getBoundingClientRect();
     const border = parseFloat(computed(popup, "border-left-width"));
+    // The title is the header, and the header sits on the OUTER line (2026-11-29).
     expect(
       first.left - popup.getBoundingClientRect().left - border,
       "so the content still sits in from the panel's edge",
-    ).toBeCloseTo(parseFloat(inset), 1);
+    ).toBeCloseTo(parseFloat(tokenOn(popup, "--kui-sf-out")), 1);
   });
 });
 
@@ -966,7 +967,8 @@ describe("the reserve is the unsafe band PLUS a target", () => {
     // physical — a home indicator is at the bottom whatever the language.
     await withInsets({ top: 59, bottom: 34, left: 0, right: 0 }, () => {
       const plain = openSheet({}, { size: "2", side: "inline-end" });
-      const pane = parseFloat(tokenOn(plain.popup, "--kui-sf-p"));
+      // Top and bottom pad to the OUTER line (2026-11-29), the sides to the inner one.
+      const pane = parseFloat(tokenOn(plain.popup, "--kui-sf-out"));
       expect(pane, "the pane's own inset must exist for max() to have two arms").toBeGreaterThan(0);
       expect(plain.popup.getAttribute("data-swipe-direction")).toBe("right");
       // 59 > the pane's inset, so the top takes the band; 34 is near it, so the bottom takes the

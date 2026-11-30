@@ -313,9 +313,8 @@ describe("outside a pane, the title sits under the row and the row shows it on s
     const room = px(panel, "var(--kui-title-space)");
     expect(room).toBeGreaterThan(0);
     expect(title().getBoundingClientRect().top - row().getBoundingClientRect().bottom).toBeCloseTo(room, 0);
-    // The row sits one step closer to the panel's edges than the content, as any band does.
-    const step = px(panel, "var(--layout-space-2)");
-    expect(title().getBoundingClientRect().left - row().getBoundingClientRect().left).toBeCloseTo(step, 0);
+    // The row and the title both sit on the panel's OUTER line (2026-11-29, two lines per pane).
+    expect(title().getBoundingClientRect().left - row().getBoundingClientRect().left).toBeCloseTo(0, 0);
 
     // While the title is on screen the row does not say it again.
     expect(getComputedStyle(mirror()).opacity).toBe("0");

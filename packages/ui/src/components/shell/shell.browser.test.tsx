@@ -476,7 +476,8 @@ describe("pinned siblings and the scroller are separated by the pane's own paddi
   it("a pinned block and the scroller sit one safe-area apart, both sides", () => {
     const shell = app(true);
     const pane = within(shell, ".kui-shell-sidebar");
-    const want = parseFloat(tokenOn(pane, "--kui-sf-p"));
+    // The gap between a pane's regions is its OUTER line (2026-11-29, two lines per pane).
+    const want = parseFloat(tokenOn(pane, "--kui-sf-out"));
     expect(want, "the pane states no padding").toBeGreaterThan(0);
     const head = within(pane, "[data-testid='head']").getBoundingClientRect();
     const foot = within(pane, "[data-testid='foot']").getBoundingClientRect();
@@ -552,9 +553,19 @@ describe("a pane pads like any other surface (§27)", () => {
       // The header takes its own block padding (2026-11-05), and a flush header's hairline
       // is part of the bottom one: the sides are the ladder's, the block axis is not.
       const header = sel === ".kui-shell-header";
-      const sides = header ? (["right", "left"] as const) : (["top", "right", "bottom", "left"] as const);
-      for (const side of sides) {
-        expect(computed(pane, `padding-${side}`), `${sel} ${side}`).toBe(want);
+      // TWO LINES (2026-11-29): the top and bottom pad to the OUTER line, the ladder's value;
+      // the sides to the INNER one, that plus a text control's inset. The header and the rail
+      // hold controls and no words, so they keep one line.
+      const oneLine = header || sel === ".kui-shell-rail";
+      const inner = oneLine ? want : tokenOn(pane, "--kui-sf-p");
+      if (!oneLine) expect(parseFloat(inner), `${sel}: the inner line is past the outer one`).toBeGreaterThan(parseFloat(want));
+      for (const side of ["right", "left"] as const) {
+        expect(computed(pane, `padding-${side}`), `${sel} ${side}`).toBe(inner);
+      }
+      if (!header) {
+        for (const side of ["top", "bottom"] as const) {
+          expect(computed(pane, `padding-${side}`), `${sel} ${side}`).toBe(want);
+        }
       }
       if (header) {
         const pb = parseFloat(tokenOn(pane, "--kui-shell-header-pb"));
@@ -567,7 +578,7 @@ describe("a pane pads like any other surface (§27)", () => {
       // And the HOOK agrees with the paint, which is what every reader of it depends on —
       // the bleed, the scroller, the nav expander. A pane that pads while claiming not to is
       // the 2026-08-20 defect in the other direction.
-      expect(tokenOn(pane, "--kui-sf-p"), `${sel}: the hook contradicts the paint`).toBe(want);
+      expect(tokenOn(pane, "--kui-sf-p"), `${sel}: the hook contradicts the paint`).toBe(inner);
     }
   });
 
@@ -580,7 +591,9 @@ describe("a pane pads like any other surface (§27)", () => {
         const shell = app(size);
         const pane = within(shell, sel);
         expect(pane.dataset.size, `${sel} at ${size}: the index never reached the pane`).toBe(size);
-        expect(computed(pane, "padding-left"), `${sel} at ${size}`).toBe(
+        // The outer line is the ladder's value at this index (the sides add the inset).
+        const outer = sel === ".kui-shell-header" ? "padding-left" : "padding-top";
+        expect(computed(pane, outer), `${sel} at ${size}`).toBe(
           tokenOn(pane, `--surface-p-${size}`),
         );
         seen.add(computed(pane, "padding-left"));
@@ -664,7 +677,11 @@ describe("a child may bleed to a pane's wall (§3, §27)", () => {
         { theme: {}, select: ".kui-shell" },
       );
       const pane = within(shell, ".kui-shell-content");
+      // The sides bleed through the pane's INNER line (2026-11-29).
       expect(computed(within(shell, '[data-testid="bled"]'), "margin-left"), size).toBe(
+        `-${tokenOn(pane, "--kui-sf-p")}`,
+      );
+      expect(computed(within(shell, '[data-testid="bled"]'), "margin-top"), size).toBe(
         `-${tokenOn(pane, `--surface-p-${size}`)}`,
       );
       shell.remove();
@@ -3782,7 +3799,8 @@ describe("the sidebar's own anatomy: the scrolling region and the nav row (§21,
     // The pane's own safe area sits between them — the footer pins to the padding's inner
     // edge, not to the pane's wall (2026-08-21: panes pad). The padding box is read off the
     // browser, because which sides of a flush pane carry a seam is its neighbours' business.
-    const pad = parseFloat(tokenOn(sidebar, "--kui-sf-p"));
+    // The bottom pads to the pane's OUTER line (2026-11-29).
+    const pad = parseFloat(tokenOn(sidebar, "--kui-sf-out"));
     const wallBottom = pane.top + sidebar.clientTop + sidebar.clientHeight;
     expect(footer.bottom, "the footer floated up under the list instead of pinning").toBeCloseTo(
       wallBottom - pad,
@@ -4608,13 +4626,12 @@ describe("a floating band in the work area clears the frame's safe area (§27, �
     const flush = mounted(<Frame flush />, { theme: {}, select: ".kui-shell" });
     const padOf = (root: HTMLElement) =>
       parseFloat(computed(root.querySelector(".kui-pane-header")!, "padding-inline-start"));
-    const surfacePad = parseFloat(
-      tokenOn(flush.querySelector(".kui-shell-content")!, "--kui-sf-p"),
+    // On the pane's OUTER line since 2026-11-29 (it was one layout step outside the content's
+    // edge from 2026-11-02), with no reach added when the panes tile.
+    const outer = parseFloat(
+      tokenOn(flush.querySelector(".kui-shell-content")!, "--kui-sf-out"),
     );
-    // One step outside the content's edge since RULES.md 3 (2026-11-02): the band's inset is the
-    // surface padding less one layout step, with no reach added when the panes tile.
-    const step = parseFloat(tokenOn(flush.querySelector(".kui-shell-content")!, "--layout-space-2"));
-    expect(padOf(flush)).toBeCloseTo(surfacePad - step, 1);
+    expect(padOf(flush)).toBeCloseTo(outer, 1);
     expect(padOf(floating)).toBeGreaterThan(padOf(flush));
   });
 

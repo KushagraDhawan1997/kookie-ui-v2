@@ -39,8 +39,15 @@ When Kushagra settles something new, add its line here in the same change.
   (§10)
 - Glass has one anatomy, locked. The app decides where glass goes; the default is solid. (§10)
 - Every surface pads at its own size: a card, a shell pane and a dialog of size 2 all use
-  padding step 2. A dialog does not pad one size up. The steps are 24, 32, 40 and 48px for
-  sizes 1 to 4 (they were 16, 24, 32, 40 until 2026-11-26).
+  padding step 2. A dialog does not pad one size up. The steps are 16, 24, 32 and 40px for
+  sizes 1 to 4 (24, 32, 40, 48 from 2026-11-26 to 2026-11-29).
+- Every pane has two lines (2026-11-29). The OUTER line is the padding step: the top and bottom
+  of the pane, toolbar buttons, a title written in a toolbar, a panel's title and description,
+  and every box (text field, select, text area, number field, grouped list, a segmented control
+  in a field) sit on it. The INNER line is the outer line plus a text control's own inset at
+  the pane's size: labels, notes, row text, body text, checkboxes, radios, switches and sliders
+  sit on it. A pane that pads its own way (a menu, a notice, a grouped list's box, a code
+  block, a rail, the app header) keeps one line.
 - A scroll edge fades on a curve, not evenly: content stays faint for most of the fade and
   comes back near the end. One value sets it for every fade (`--scrollbar-fade-curve`, 0.8).
 - The bottom fade of a box that scrolls up and down is static: one length, always there, the
@@ -118,14 +125,27 @@ When Kushagra settles something new, add its line here in the same change.
 - A new Navigator screen opens at the top. The title does not slide between screens.
 - The scroll fade stays at 0.8 even where text shows faintly behind a row's title.
 - In a Field, the label, the value inside the text field, the description and the error share
-  one left edge. The text field's box sticks out past that edge on both sides, by its own
-  inner padding. Don't inset the label instead, and don't add padding to line things up.
-- In a dialog with a field, the field's box, the buttons and the text end on three different
-  right edges (18, 29 and 33px at the default size). That is accepted. Don't flag it or even
-  them out.
-- Every box in a Field sticks out the same way: text field, select, text area and number field.
-  Boxes stacked in a form are the same width. Checkboxes, radios, switches, sliders and
-  segmented controls stay on the text edge.
+  one left edge, the pane's inner line. The text field's box sticks out past that edge on both
+  sides, by its own inner padding, onto the outer line. Don't inset the label instead, and
+  don't add padding to line things up.
+- In a dialog with a field, the field's box and the toolbar's buttons end on one right edge,
+  the outer line, and the words on the inner one (2026-11-29; three right edges were accepted
+  until then).
+- Every box in a Field sticks out the same way: text field, select, text area, number field and
+  segmented control (2026-11-29). Boxes stacked in a form are the same width. Checkboxes,
+  radios, switches and sliders stay on the text edge: a slider's thumb hangs past its track.
+- The parent sets every gap; no part carries a margin for its neighbour (§3). A dialog, sheet
+  or popover sets toolbar to title (the title's own room), header to body (a section) and body
+  to action toolbar (a section). The header sets title to description. A field or group sets
+  label, box and note. (2026-11-29)
+- A dialog's words have homes: the description covers the dialog, a field's or a group's note
+  covers that part. No loose paragraph between them, and a description only when it is needed.
+  (2026-11-29)
+- A card's title goes in a toolbar written first, and its actions in a toolbar written last.
+  The card puts both on its outer line. A Close only when the card can be dismissed.
+  (2026-11-29)
+- A dialog's title steps stay 4, 5, 6 and 7 for sizes 1 to 4. One step up was tried and turned
+  down (2026-11-29).
 - Two or more fields side by side go in a `FieldRow`. It sets the space between them. Never lay
   fields out in a `Grid` or `Flex` with a gap of your own: their boxes will collide.
   In development the console warns once when it finds two fields side by side outside one.

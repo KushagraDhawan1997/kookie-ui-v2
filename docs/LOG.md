@@ -8,6 +8,16 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 ---
 
+## 2026-11-29 Every pane has two lines, and the parent sets the gaps
+
+Kushagra stopped the "two edges per surface" experiment on 2026-11-28 ("anytime something is this complex, I have a feeling its wrong"): every part was being pushed to a box edge one at a time. The direction he set instead was iOS's: a region owns two safe areas, an outer one for titles, toolbar buttons and boxes and an inner one for words, and some parts stretch to the outer one by default. It was worked out on a test page of gray-box mocks next to real dialogs, a card, a popover and a Shell page, each rebuilt from a real screen (Apple's sheets, GitHub's Clone popover, macOS System Settings), and shipped as the surface layer's `--kui-sf-out` / `--kui-sf-in` (DECISIONS §3).
+
+**What moved.** The padding ladder came back to 16/24/32/40 and is now the outer line; it went up on 2026-11-26 only so a field's box could stick out without crowding the edge, and with boxes on the outer line by rule that reason is gone. Toolbars lost their one-step offset and sit on the outer line ("Toolbars shouldn't sit 4px anymore, right?"). A segmented control in a field joined the boxes. A panel's title and description sit on the outer line. A card's title and action go in toolbars written first and last. The panel owns the gap from its header to its body, which was the caller's: "My main idea is that parent sets gaps, not the individual children".
+
+**Tried and turned down.** A loose paragraph on either line: it has no job in a dialog, so the pattern is gone rather than placed. The header on the inner line (he preferred it once, then put it back on the outer line). The outer line at `--space-5` (16px at size 2), one step tighter, then back to `--space-6`. A slider on the outer line ("looks off"): its thumb hangs past its track. The dialog title one step up, and the description one step up: "Keep current ladder". Hatching every body gap in the mock: only spacing the system sets is drawn.
+
+**The cost, measured.** Words sit 7px further in than before at size 2 (39 against 32) and boxes 7px further in (24 against 17). A docs example that was already tight gets tighter: the Shell page's main example's content pane is 176px wide in the docs column and its "New project" button runs past the pane's edge, which the screen check now reports.
+
 ## 2026-11-28 A page's title is sized by where the page is, not by measuring the page
 
 The 2026-11-27 entry below shipped a Page as an inline-size container so its title could follow its own width. It was on main for under an hour. A container contributes no width to its parent, so the page collapsed to zero wherever a frame sized itself by the page: the Page chapter's own examples drew their titles one letter per line (Kushagra: "What is this demo"). Moving the container to the header kept the page's width but broke a short title mid-word. Neither was covered by a law, because the laws mounted a page in a box with a stated width.

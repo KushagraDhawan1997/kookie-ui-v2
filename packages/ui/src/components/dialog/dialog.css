@@ -198,13 +198,13 @@
     flex: 1;
     min-block-size: 0;
     overflow-y: auto;
-    margin: calc(-1 * var(--kui-sf-p));
-    padding: var(--kui-sf-p);
+    margin: calc(-1 * var(--kui-sf-out)) calc(-1 * var(--kui-sf-p));
+    padding: var(--kui-sf-out) var(--kui-sf-p);
     /* A phone's home indicator sits over the bottom of the screen, and a sheet pinned there
        would put its last control under it. The env() value is 0 everywhere it does not apply,
        so the max() resolves to the pane's own padding on every other device. First use of an
        environment value in the package, and it is here because without it the component is
        wrong on exactly the device it exists for. */
-    padding-block-end: max(var(--kui-sf-p), env(safe-area-inset-bottom));
+    padding-block-end: max(var(--kui-sf-out), env(safe-area-inset-bottom));
   }
 }
