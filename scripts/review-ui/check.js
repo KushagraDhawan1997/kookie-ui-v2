@@ -161,18 +161,17 @@
       id: "band-inset",
       run(scope, out) {
         // The band's edge buttons (Back at the leading edge, Close or actions at the trailing
-        // one), each measured from the edge it stands against, against the content's inset.
-        // A text field's box sticks out past the words by its own inset, on purpose, and so does
-        // a grouped list's box (Kushagra, 26 and 27 Nov 2026: "three right edges" accepted, then
-        // "ok" for a Shell pane). The content's inset is where its WORDS start, so a box that
-        // overflows them is not what the band is measured against.
-        const sticksOut = (el) => el.matches(".kui-field-group > .kui-field, .kui-field-group > .kui-textarea, .kui-plate");
-        const measure = (container, bar, all) => {
-          const body = all.filter((el) => !sticksOut(el));
-          if (!body.length) return;
+        // one), each measured from the edge it stands against. Since 29 Nov 2026 (Kushagra, the
+        // safe-areas thread) a pane has two lines: its top and bottom pad to the OUTER line,
+        // where the band's buttons, boxes and titles sit, and its sides to an inner one, where
+        // words sit. So the band's edge items stand on the outer line, read off the pane's own
+        // block padding (the outer line, by construction), and the words are not what it is
+        // measured against any more. Until then the band sat one step outside the words.
+        const measure = (container, bar) => {
           const panel = container.getBoundingClientRect();
-          const edge = (el) => (el.matches(".kui-row") ? start(el) : el.getBoundingClientRect().left);
-          const bodyInset = Math.min(...body.map((el) => edge(el) - panel.left).filter(Number.isFinite));
+          const cs = getComputedStyle(container);
+          const outerStart = parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingTop);
+          const outerEnd = parseFloat(cs.borderRightWidth) + parseFloat(cs.paddingTop);
           // The band's outermost items: a button, or a ToolbarGroup holding several, whose own
           // edge is what stands against the panel's. Only the item nearest each edge is
           // measured, and only against the edge it stands beside.
@@ -184,16 +183,15 @@
           const lead = rects.reduce((a, b) => (b.r.left < a.r.left ? b : a));
           const trail = rects.reduce((a, b) => (b.r.right > a.r.right ? b : a));
           const edges = [];
-          if (lead.r.left < middle) edges.push({ el: lead.el, inset: lead.r.left - panel.left });
-          if (trail.r.right > middle) edges.push({ el: trail.el, inset: panel.right - trail.r.right });
-          for (const { el, inset } of edges)
-            if (inset >= bodyInset - 1)
-              out(el, `${describe(el)} stands ${Math.round(inset)}px from the edge, the content ${Math.round(bodyInset)}px. The band sits one step closer to the edge.`);
+          if (lead.r.left < middle) edges.push({ el: lead.el, inset: lead.r.left - panel.left, want: outerStart });
+          if (trail.r.right > middle) edges.push({ el: trail.el, inset: panel.right - trail.r.right, want: outerEnd });
+          for (const { el, inset, want } of edges)
+            if (Math.abs(inset - want) > 1)
+              out(el, `${describe(el)} stands ${Math.round(inset)}px from the edge, the pane's outer line ${Math.round(want)}px. The band sits on the outer line, with the boxes.`);
         };
         if (scope.matches(PANELS)) {
           const bar = own(scope, ".kui-toolbar")[0];
-          const body = own(scope, ".kui-type, .kui-control").filter((el) => !el.closest(".kui-toolbar"));
-          if (bar && body.length) measure(scope, bar, body.filter((el) => !sticksOut(el)).slice(0, 1));
+          if (bar) measure(scope, bar);
         }
         // A pane's band: ShellPaneHeader and ShellPaneFooter, pinned or floating (2 Nov 2026:
         // the reviewer caught a pinned header level with its content; this rule only read
@@ -201,10 +199,7 @@
         for (const bar of own(scope, ".kui-pane-header, .kui-pane-footer")) {
           const pane = bar.closest(".kui-shell-pane");
           if (!pane) continue;
-          const body = [...pane.querySelectorAll(".kui-type, .kui-control")].filter(
-            (el) => visible(el) && !el.closest(".kui-pane-header, .kui-pane-footer") && el.closest(".kui-shell-pane") === pane,
-          );
-          if (body.length) measure(pane, bar, body);
+          measure(pane, bar);
         }
       },
     },

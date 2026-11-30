@@ -61,7 +61,7 @@ const pane = (pull) => {
   pane.style.cssText = "padding: 24px; inline-size: 400px";
   const header = document.createElement("div");
   header.className = "kui-pane-header";
-  header.style.cssText = `display: flex; justify-content: space-between; margin-inline: -${pull}px`;
+  header.style.cssText = `display: flex; justify-content: space-between; margin-inline: ${-pull}px`;
   for (const name of ["Toggle navigation", "Share"]) {
     const b = document.createElement("button");
     b.className = "kui-control kui-button";
@@ -91,8 +91,9 @@ const cases = {
     bar.removeAttribute("role");
     Object.assign(bar.style, row);
   },
-  // A pinned pane band level with its content (the reviewer's catch on Typography).
-  "band-inset ": paneWith(0),
+  // A pane band pulled IN to its words, off the pane's outer line (two lines per pane since
+  // 29 Nov 2026; it was "level with its content" until then, which is now the inner line).
+  "band-inset ": paneWith(-15),
   // The X too close to the content: the band pushed in past the content's padding.
   "band-inset": () => {
     document.querySelector('[data-under-test] .kui-toolbar').style.paddingInline = "64px";
@@ -245,7 +246,7 @@ const allowed = {
     pane.style.cssText = "padding: 32px; inline-size: 400px";
     const header = document.createElement("div");
     header.className = "kui-pane-header";
-    header.style.cssText = "display: flex; justify-content: flex-end; margin-inline: -8px";
+    header.style.cssText = "display: flex; justify-content: flex-end";
     const close = document.createElement("button");
     close.className = "kui-control kui-button";
     close.textContent = "Close";
@@ -314,8 +315,8 @@ const allowed = {
     }
     document.querySelector("[data-under-test]").append(bar);
   },
-  // A pane band one step outside its content.
-  "band-inset: a pane band one step out": paneWith(8),
+  // A pane band on the pane's outer line (29 Nov 2026: the band sits with the boxes).
+  "band-inset: a pane band on the outer line": paneWith(0),
   // Pressable rows between dividers that don't light up on hover (RowGroup, 2 Nov 2026).
   "hover-with-separators: pressable rows with no hover fill": () => {
     const list = document.createElement("div");
@@ -358,7 +359,7 @@ const allowed = {
     text.textContent = "Lisbon trip";
     pane.append(header, text);
     document.querySelector("[data-under-test]").append(pane);
-  }).toString()})(4)`,
+  }).toString()})(0)`,
   // Two bordered buttons side by side are a pair of controls, not a list with lines.
   "hover-with-separators: two bordered buttons side by side": () => {
     const row = document.createElement("div");
