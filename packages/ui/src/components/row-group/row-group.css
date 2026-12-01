@@ -36,3 +36,78 @@
   align-self: stretch;
   margin-inline-end: calc(-1 * var(--kui-rg-pad, var(--control-px-pill-2)));
 }
+
+/* ── CONTROLS IN A GROUPED ROW (2026-12-01, the four patterns behind Apple's grouped forms) ──
+   1. The row is the box: a control in it drops its own box, unless the box is what you press
+      (a number field's − and +).
+   2. One-line values sit at the trailing edge: select, stepper, switch, checkmark, arrow.
+   3. Typed text starts right after the label and fills the row.
+   4. Anything that needs width takes the whole row: slider, segmented control, text area. */
+
+/* The slot is sized for an icon, and the shared hosted-control rule (recipes.css) shrinks a
+   control inside a control to fit it, which is right for a clear button in a field and wrong
+   here: a control in a grouped row keeps its own height. A mark keeps its family's size. */
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] {
+  block-size: auto;
+}
+.kui-row-group-rows > .kui-row > [data-slot] > .kui-control:not(.kui-mark):not(.kui-textarea) {
+  min-height: var(--kui-ct-h);
+  height: var(--kui-ct-h);
+}
+
+/* 1. Boxless: a text field, a select and a text area paint no fill and no edge. Said through
+   the dress roles, so a state remap (invalid, disabled) still reaches the box. */
+.kui-row-group-rows > .kui-row > [data-slot] > .kui-field:not(.kui-number-field),
+.kui-row-group-rows > .kui-row > [data-slot] > .kui-textarea {
+  --dress-field-fill: transparent;
+  --dress-field-fill-hover: transparent;
+  --dress-field-fill-active: transparent;
+  --dress-field-fill-solid: transparent;
+  --dress-field-fill-hover-solid: transparent;
+  --dress-field-fill-active-solid: transparent;
+  --dress-field-edge: transparent;
+}
+
+/* 2. A select's value is quiet and ends on the row's trailing edge, like a switch or a chevron. */
+.kui-row-group-rows > .kui-row > [data-slot] > .kui-select-trigger {
+  padding-inline-end: 0;
+  color: var(--color-text-muted);
+}
+
+/* 3 and 4. A typed field, a slider and a segmented control fill what the label leaves. */
+.kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-field:not(.kui-number-field):not(.kui-select-trigger)),
+.kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-slider),
+.kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-segmented) {
+  flex: 1;
+  min-inline-size: 0;
+}
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-field:not(.kui-number-field):not(.kui-select-trigger),
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-slider,
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-segmented {
+  inline-size: 100%;
+}
+
+/* 4. A boxed control alone in its row sits as far from the box's top and bottom as from its
+   sides. */
+.kui-row-group-rows > .kui-row:has(> [data-slot="trailing"] > .kui-segmented) {
+  padding-block: var(--kui-rg-pad, var(--control-px-pill-2));
+}
+
+/* 4. A text area takes the whole row and has no inset of its own: the row's insets are the only
+   padding, so its first line sits where a one-line row's text sits. */
+.kui-row-group-rows > .kui-row:has(> [data-slot="trailing"] > .kui-textarea) {
+  flex-direction: column;
+  align-items: stretch;
+  block-size: auto;
+  min-block-size: 0;
+}
+.kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-textarea) {
+  display: block;
+  inline-size: 100%;
+}
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-textarea {
+  inline-size: 100%;
+  block-size: auto;
+  padding-inline: 0;
+  padding-block: calc((var(--kui-ct-h) - 1lh) / 2);
+}

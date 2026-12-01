@@ -37,31 +37,6 @@ function rgba(v: string): { r: number; g: number; b: number; a: number } {
 
 const luma = (c: { r: number; g: number; b: number }) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
-/** What a wash paints once it is composited over the fill behind it. */
-const over = (s: { r: number; g: number; b: number; a: number }, b: { r: number; g: number; b: number }) => ({
-  r: s.r * s.a + b.r * (1 - s.a),
-  g: s.g * s.a + b.g * (1 - s.a),
-  b: s.b * s.a + b.b * (1 - s.a),
-});
-
-/**
- * The ground's lighting, read as the engine paints it: the stop sitting against the TOP edge
- * and the stop the ramp settles at below it.
- *
- * Both are returned even though the top one is transparent by design — that transparency is
- * the claim (nothing is laid over the wall), so a law that could not see it could not check
- * it. A recipe that stopped emitting a ramp would otherwise read as a ground with no dent and
- * quietly pass the direction law against `undefined`.
- */
-function washes(el: Element): { top: ReturnType<typeof rgba>; floor: ReturnType<typeof rgba> } {
-  const img = computed(el, "background-image");
-  const stops = [...img.matchAll(/(?:rgba?|color)\([^)]*\)/g)].map((m) => rgba(m[0]));
-  if (stops.length !== 2) {
-    throw new Error(`expected one ramp with two stops in the ground's lighting, got ${stops.length}: ${img}`);
-  }
-  return { top: stops[0]!, floor: stops[1]! };
-}
-
 describe("a ground, not an object (§10, 2026-08-20)", () => {
   it("rests at 2 — the index every 1-4 family rests at (2026-09-05)", () => {
     // A default is a fact and it needs exactly one reader, or moving it is invisible. The
@@ -76,18 +51,16 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
     expect(computed(el, "padding-top")).not.toBe(computed(three, "padding-top"));
   });
 
-  it("paints the ground role and the family-less hairline, in both appearances", () => {
+  it("paints the ground role and NO hairline, in both appearances (2026-11-30)", () => {
+    // Kushagra, 2026-11-30: "the box edge I wanted gone should be gone from ground". The ground
+    // now stands a full step off its page, so its fill is the boundary (RULES 13). The hairline
+    // it wore from 2026-08-20 is retired, and the border reads transparent, not a faint line.
     for (const appearance of APPEARANCES) {
       const el = mounted(<Surface>Region</Surface>, { theme: { appearance }, select: ".kui-surface" });
       expect(computed(el, "background-color"), `${appearance}: the ground`).toBe(
         tokenOn(el, "--color-ground"),
       );
-      // --color-border, not the tone fallback: a ground has no family. Read as a resolved
-      // colour rather than a token name, and asserted equal to what a Separator paints — the
-      // claim is that they are ONE hairline, which a name comparison could not establish.
-      expect(computed(el, "border-top-color"), `${appearance}: the hairline`).toBe(
-        tokenOn(el, "--color-border"),
-      );
+      expect(computed(el, "border-top-color"), `${appearance}: no hairline`).toBe("rgba(0, 0, 0, 0)");
     }
   });
 
@@ -159,16 +132,9 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
     }
   });
 
-  it("carries its OWN lighting, never the pane's — and the cards on it keep theirs", () => {
-    // REWRITTEN 2026-08-26. The law this replaces asserted `background-image: none`, which was
-    // the 2026-08-21 decision stated as a guarantee — and that decision was right about the
-    // ingredient and one recipe too wide. The grain is a fixed white overlay, so it lifts a
-    // light ground by 0.002 and a dark one by 0.042 — 28x the same token — against tonal steps
-    // the ladder actually spends. Standing the WHOLE recipe down to fix the grain left the one
-    // opaque box in the library with no light on it at all.
-    //
-    // Three claims, and the middle one is the reason the ring cannot simply be re-pointed here:
-    // a ground is lit, it is not lit like a pane, and it still contains its lighting to itself.
+  it("carries no lighting of its own — and the cards on it keep theirs (2026-11-30)", () => {
+    // The recess wash (2026-08-26) is retired: judged on the grouped-list page, where a group's
+    // box is a ground, the wash read as a second gradient. A ground is a flat bed.
     for (const appearance of APPEARANCES) {
       const ground = mounted(
         <Surface>
@@ -176,83 +142,23 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
         </Surface>,
         { theme: { appearance }, select: ".kui-ground" },
       );
-      const bed = computed(ground, "background-image");
-      expect(bed, `${appearance}: a bed is lit`).not.toBe("none");
-      // NOT the pane's recipe. A ground borrowing the seal's sheen is the mistake this whole
-      // entry exists to avoid — it would light a dent from the top, as if it stuck out.
+      expect(computed(ground, "background-image"), `${appearance}: a bed is flat`).toBe("none");
+      // `--kui-sf-light` is not registered `inherits: false`, so the ground states the PROPERTY,
+      // never the hook — or the card on it would go bare too. The bare card is the control.
       const bare = mounted(<Card>Body</Card>, { theme: { appearance }, select: ".kui-card" });
-      const paneRim = computed(bare, "background-image");
-      expect(bed, `${appearance}: a ground is not lit like an object`).not.toBe(paneRim);
-      // …and specifically it keeps NO grain: that is the 2026-08-21 measurement kept, not
-      // re-argued. A bed has no tooth to catch.
-      expect(bed.toLowerCase(), `${appearance}: a bed has no tooth`).not.toContain("turbulence");
-      expect(paneRim.toLowerCase(), `${appearance}: …and the pane still does`).toContain("turbulence");
-
-      // THE HALF THAT MATTERS, unchanged from the law this replaces. `--kui-sf-light` is not
-      // registered `inherits: false`, so touching it here reaches every pane INSIDE the ground
-      // — measured, the held card went bare. Stating the property directly is what keeps the
-      // ground's lighting to the one box, and the bare card is the control that makes the claim
-      // mean something.
       const held = computed(within(ground, "[data-testid='held']"), "background-image");
-      expect(held, `${appearance}: the card on it must keep its own`).not.toBe("none");
-      expect(held.toLowerCase()).toContain("turbulence");
-      expect(held).toContain("gradient");
-      expect(held, `${appearance}: identical to a card that never met a ground`).toBe(paneRim);
+      expect(held.toLowerCase(), `${appearance}: the card on it keeps its grain`).toContain("turbulence");
+      expect(held, `${appearance}: identical to a card that never met a ground`).toBe(
+        computed(bare, "background-image"),
+      );
     }
   });
 
-  it("is lit as a RECESS, and it LIGHTENS — never darkens (2026-08-26)", () => {
-    // The principle, not the numbers — the grip law's own shape one family over, so the values
-    // stay taste and the direction stays law. A pane is an object: light lands on its top. A
-    // ground is a hole in a plane (which is why it casts nothing, two laws up), so the same
-    // light is blocked by the wall above it and reaches the floor below.
-    //
-    // TWO claims, and the second is Kushagra's correction of the first shipping cut ("not by
-    // adding a darker tone ... keep that darker tone as what it is right now, but lighten up
-    // the rest"): the dent's direction is top-darker-than-floor, AND it is achieved by lifting
-    // the floor rather than by laying shade on the wall. A black wash reads as a band painted
-    // ON the box instead of as the box being recessed.
-    //
-    // This is also the law a re-pointed conic ring would fail twice: the ring's bright arc is
-    // its TOP, and its shade arc is pigment laid over the fill.
-    for (const appearance of APPEARANCES) {
-      const ground = mounted(<Surface>Region</Surface>, { theme: { appearance }, select: ".kui-ground" });
-      const { top, floor } = washes(ground);
-      const fill = rgba(computed(ground, "background-color"));
-      // Nothing is laid over the wall: the top edge is the ground's own colour, full stop.
-      expect(top.a, `${appearance}: the wall is the ground's own colour, not a wash over it`).toBeLessThan(0.001);
-      // …and every stop that DOES paint, lightens. Read as luminance against the fill rather
-      // than as "is it white", so a future edit reaching for a dark pigment fails here.
-      expect(
-        luma(over(floor, fill)),
-        `${appearance}: the floor of a dent catches the light`,
-      ).toBeGreaterThan(luma(fill));
-      // The dent's direction, stated as the relationship rather than as two colours.
-      expect(
-        luma(over(top, fill)),
-        `${appearance}: the top wall must stay darker than the floor`,
-      ).toBeLessThan(luma(over(floor, fill)));
-    }
-  });
-
-  it("its lit floor stays CLEAR of the page and of the card it holds", () => {
-    // The constraint that bounds the lift, and it needed both beds — a sabotage pass proved a
-    // one-bed version could not fail where it mattered. Lifting a floor has two ways to go
-    // wrong and they are in different modes:
-    //
-    //   LIGHT — the page is pure white and the ground sits 0.033 under it, so a lift big enough
-    //   dissolves the region into the page and only its hairline says it is there. The first
-    //   spelling of the ladder law below could not catch that, because in light the ladder step
-    //   IS the distance to the page: "moved < step" happily permits arriving AT the page. A 95%
-    //   lift (floor 0.9984 against a 1.0 page) passed all fourteen laws.
-    //
-    //   DARK — the ground sits only ~0.011 UNDER the card standing on it, so a lift past that
-    //   puts the cards darker than the ground holding them. That is the nesting inverted, which
-    //   §10 records as the reason the ground is an absolute pair rather than a relative step.
-    //
-    // A strict inequality is not enough for either: 0.9984 < 1.0 is true and useless. The
-    // margin is half the tonal step on the side being defended, which is the smallest gap the
-    // ladder itself treats as a real difference.
+  it("lifts what it holds in dark, and leaves light alone (2026-11-30)", () => {
+    // In light a card separates by cast or hairline, never by fill, so a ground never competes
+    // with it. In dark a card separates by being lighter, and the ground at step 4 sits above a
+    // step-2 card — so the ground re-scopes the seal for what it holds (Kushagra: "the conflict
+    // resolution should have the smallest blast radius"). Read as luminance off painted colours.
     for (const appearance of APPEARANCES) {
       const ground = mounted(
         <Surface>
@@ -260,24 +166,15 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
         </Surface>,
         { theme: { appearance }, select: ".kui-ground" },
       );
-      const fill = rgba(computed(ground, "background-color"));
-      const page = rgba(colorOn(ground, "var(--color-page)"));
-      const card = rgba(computed(within(ground, "[data-testid='held']"), "background-color"));
-      const lit = luma(over(washes(ground).floor, fill));
-      // Read as the FRACTION of each gap still unspent, signed — never as a distance. The first
-      // spelling used Math.abs() and a sabotage walked straight through it: a floor lifted
-      // clean PAST the card is a long way from it, so "far from the card" was satisfied by the
-      // exact failure the law exists to catch. A ratio catches crossing (it goes negative) and
-      // closing too far (it drops below a half) with one number, and it needs no per-mode
-      // arithmetic — the page sits above the ground in light and below it in dark, and the sign
-      // carries that by itself.
-      for (const [bed, value] of [["page", page], ["card", card]] as const) {
-        const gap = luma(value) - luma(fill);
-        const left = (luma(value) - lit) / gap;
-        expect(
-          left,
-          `${appearance}: the lit floor (${lit.toFixed(4)}) has spent ${((1 - left) * 100).toFixed(0)}% of its gap to the ${bed} (${luma(value).toFixed(4)}) — a ground must not ${left < 0 ? "cross" : "dissolve into"} what it is not`,
-        ).toBeGreaterThan(0.5);
+      const bare = mounted(<Card>Body</Card>, { theme: { appearance }, select: ".kui-card" });
+      const bed = luma(rgba(computed(ground, "background-color")));
+      const held = luma(rgba(computed(within(ground, "[data-testid='held']"), "background-color")));
+      const page = luma(rgba(computed(bare, "background-color")));
+      if (appearance === "dark") {
+        expect(held, "dark: a card on a ground stands ABOVE it").toBeGreaterThan(bed);
+        expect(held, "dark: …which is a lift from a card on the page").toBeGreaterThan(page);
+      } else {
+        expect(held, "light: the seal is unchanged on a ground").toBeCloseTo(page, 4);
       }
     }
   });

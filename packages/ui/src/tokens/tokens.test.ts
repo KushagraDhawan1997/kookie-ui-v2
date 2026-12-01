@@ -2406,6 +2406,12 @@ describe("the wash is neutral for everyone; accent gives up more (§7, §9, §11
     "raised",            // a control's soft fill ON the tone-forward surface (2026-11-25): it
     "raised-hover",      // travels with the bed it stands on, so a neutral bed gets a
     "raised-active",     // neutral control and a tinted one a tinted control
+    "tint-raised",       // and the share and colour those controls are painted with
+    "tint-raised-ink",   // (tint over base, 2026-12-01)
+    "tint-raised-hover",
+    "tint-raised-hover-ink",
+    "tint-raised-active",
+    "tint-raised-active-ink",
   ] as const;
   /** What no tone ever gives up: the pigment, the line, and the inks that sit on a fill. */
   const KEPT = [

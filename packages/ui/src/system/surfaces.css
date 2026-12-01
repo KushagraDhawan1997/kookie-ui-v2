@@ -541,7 +541,13 @@
   /* The text field's own edge (2026-11-27, Kushagra: "add dress field edge to plate"), in every
      depth: in flat a card's edge is --tone-border, and a plate is not a card. The fallback is
      the field's own: contrast="high" stands the dress edge down, and the tone hairline answers. */
-  --kui-border-color: var(--color-border);
+  /* THE PLATE IS A GROUND (2026-11-30, Kushagra, from macOS System Settings: the group's box is
+     a shade off the region, not a card on a ground). Its fill is the ground's, with no sheen and
+     no edge; a GroupedList paints nothing behind it. It keeps the card class for the glass
+     path, so inside a glass panel it reads the glass (RULES 5). */
+  --kui-sf-fill-src: var(--color-ground);
+  --kui-sf-light: none;
+  --kui-border-color: transparent;
   /* What it holds wears its corner: a grouped row's edge-to-edge fill (recipes.css). */
   overflow: clip;
   --kui-sf-p: var(--kui-plate-p, var(--control-px-pill-2));
@@ -1084,9 +1090,35 @@
    family-less hairline (Separator's own role, §7, §11). Blockquote's spelling and its
    reason — a `var(--tone-border, …)` here would silently take the family of any stamped
    ancestor, because custom properties inherit. */
+/* THE BED'S GLOW (2026-12-01, tint over base): a solid pane is its fill with the seal's even
+   glow over it, and that is the colour what it holds tints from (generate.ts). A ground and a
+   grouped list's box carry no glow. Stated on each pane, never inherited from the one around it. */
+.kui-surface {
+  --kui-sf-glow: var(--seal-glow);
+  --kui-bed-self: color-mix(in srgb, #fff var(--kui-sf-glow), var(--kui-sf-fill, var(--kui-sf-fill-src)));
+}
+.kui-surface.kui-ground,
+.kui-surface.kui-card.kui-plate {
+  --kui-sf-glow: 0%;
+}
+
+/* A GROUND AND A GROUPED LIST'S BOX hold things the same way (2026-11-30): both are grounds. */
+:is(.kui-surface.kui-ground, .kui-surface.kui-plate) {
+  /* AND IT LIFTS WHAT IT HOLDS, in dark only (config's surfaceOnGroundColor): a card, a field or
+     a mark on a ground stands above it rather than sinking into it. Re-scoped here, read by
+     everything inside, the way a tinted surface re-scopes its text. */
+  --color-surface: var(--color-surface-on-ground);
+  --color-surface-hover: var(--color-surface-on-ground-hover);
+  --color-surface-active: var(--color-surface-on-ground-active);
+}
+
+
 .kui-surface.kui-ground {
   --kui-sf-fill-src: var(--color-ground);
-  --kui-border-color: var(--color-border);
+  /* NO HAIRLINE (2026-11-30, Kushagra: "the box edge I wanted gone should be gone from ground").
+     The ground now stands a full step off its page in both modes, so its fill separates it
+     (RULES 13: a border only when space and fill can't). */
+  --kui-border-color: transparent;
   /* A ground carries the PANE's lighting nowhere, and its OWN everywhere (2026-08-26).
 
      The 2026-08-21 stand-down was right about the ingredient and too wide by a recipe. The
@@ -1127,8 +1159,11 @@
      of, not what the app says about it, so `flat` does not rest it. It survives contrast="high"
      for the 2026-08-20 reason the rim's own stand-down died of: a wash INSIDE a box cannot lower
      the contrast of the boundary around it, and emptying it only removes the cue that the region
-     is physically there. */
-  background-image: var(--material-ground-rim);
+     is physically there.
+
+     RETIRED 2026-11-30: judged without it on the grouped-list page, where the ground is a
+     group's box. A flat bed reads as the box; the wash read as a second gradient. */
+  background-image: none;
   /* A ground does not cast, and the stand-down is stated on BOTH hops for the reason the
      2026-08-07 audit recorded: the world's chrome arrives by inheritance and the pane's own
      cast is a separate non-inheriting name consulted first. A hole in a plane throws no
@@ -1357,9 +1392,12 @@
      controls inside it its family's 4, 5 and 6, resolved HERE against its own tone, and the
      ladder reads them before its own trio (recipes.css). Solid, never alpha: a control is an
      object (2026-09-08). */
-  --kui-bed-soft: var(--tone-raised);
-  --kui-bed-soft-hover: var(--tone-raised-hover);
-  --kui-bed-soft-active: var(--tone-raised-active);
+  /* TINT OVER BASE (2026-12-01): its own colour plus the family's raised tint, read off this
+     surface's own bed. Its raised ROLES are re-derived for its children, not for itself, so a
+     rule on the surface tints from --kui-bed-self (generate.ts). */
+  --kui-bed-soft: color-mix(in srgb, var(--tone-tint-raised-ink) var(--tone-tint-raised), var(--kui-bed-self));
+  --kui-bed-soft-hover: color-mix(in srgb, var(--tone-tint-raised-hover-ink) var(--tone-tint-raised-hover), var(--kui-bed-self));
+  --kui-bed-soft-active: color-mix(in srgb, var(--tone-tint-raised-active-ink) var(--tone-tint-raised-active), var(--kui-bed-self));
 }
 
 .kui-surface[data-emphasis="loud"] {

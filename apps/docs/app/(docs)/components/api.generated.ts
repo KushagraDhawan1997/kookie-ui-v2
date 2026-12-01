@@ -2579,6 +2579,47 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "GroupedList": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "doc": "The accessible name of the list, when nothing on screen names it."
+      },
+      {
+        "name": "aria-labelledby",
+        "type": "string",
+        "optional": true,
+        "doc": "The id of an element that names the list, usually the region's title."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The groups, usually `RowGroup`s, and a title above them if the region has one."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": "Adds a class to the outer element."
+      },
+      {
+        "name": "fade",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Fades the content at each edge that has more content beyond it. The default is `true`, because a grouped list fills its region and rows scroll behind its bands."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties",
+        "optional": true,
+        "doc": "Inline styles for the outer element, not for the viewport that scrolls."
+      }
+    ]
+  },
   "Heading": {
     "element": "h2",
     "props": [

@@ -1134,6 +1134,24 @@ Material is only *situationally* correct — over a solid surface it blurs nothi
 
 **Retracted (2026-08-04): the default surface fill is not alpha — it is the opaque seal.** The paragraph that stood here argued nested surfaces should default to alpha backgrounds so levels auto-differentiate by compositing. Built and judged, it failed twice at once: at the neutral end of the ramp the per-level difference (~1.2%) is invisible — nested surfaces visibly separate by **border**, not fill — and over media the "surface" was a border floating on a photo. The category error, named by Kushagra: translucency is **material's** job, and an alpha default was material's responsibility leaking into the shell. The default fill is now `--color-surface` (opaque, page-coloured, mode-aware). The alpha ramp keeps its real surface job in the tone-forward rungs (`--tone-a3` for Notice's dressing), where the fill carries chroma and is actually visible.
 
+### A grouped list's box is a ground, and GroupedList owns the region (2026-11-30, Kushagra)
+
+**Grouped rows live in a `GroupedList`, the region's scroller.** It is a ScrollArea in a dialog, sheet or popover and the pane's ShellScroll in a Shell pane; the region says which through the page scope, and the list only reads it. It paints nothing. A `RowGroup` warns in development outside one, and a screen is grouped rows or loose fields, never both. Apple's shape: the grouping belongs to the list.
+
+**Each group's box is the ground** (§10's own "a bed inside a card that holds something quieter — a settings group"): the ground's fill, no sheen, no edge, still the plate's geometry and still the card's glass path, so inside a glass panel it reads the glass (RULES 5).
+
+**The ground stands a full step off its page** — light step 3, dark step 4 — with no hairline and no lighting; the fill is the boundary (RULES 13). The 2026-08-21 "absolute pair" survives in its direction (away from the page in each mode) and loses its size: half a rung read as nothing once the ground was a box people had to find.
+
+**In dark a ground lifts the cards it holds** (`--color-surface-on-ground`, config's `surfaceOnGroundColor`): a card on a ground is step 5. Light is the seal unchanged, because a light card separates by cast or hairline. **The seal's light is even** in both modes, top to bottom (`--seal-glow`), so a box's colour is one colour.
+
+### Tint over base: a fill is relative to the surface under it (2026-12-01, Kushagra, light)
+
+**A control's fill is an opaque tint painted over the surface it sits on**, never a fixed step: `color-mix(in srgb, ink share, bed)`. Every surface names the colour it shows, its fill under its even light (`--kui-bed-self`, surfaces.css); a glass surface names its parent's. The generator carries it down by depth (`--kui-bed-0` the page, `--kui-bed-1..4` nested surfaces) and re-declares every fill role on a surface's children against it: each family's `soft-solid`, `a3-solid`, `raised` trio and `border`; neutral's soft trio; the field and mark dress trios; `--color-track` and `--color-border`. The re-declaration sits on the children because a custom property is substituted where it is declared.
+
+**The share is solved, the ink is the ramp's.** On the page the tint lands exactly on the step it replaced. In light the ink and share ARE the ramp's alpha step (`--{tone}-tint-{role}-ink` and `--{tone}-tint-{role}`), solved over white, so the hue is the step's own; in dark the share is solved toward step 12 (neutral) or 9. A tinted surface's controls (a notice's button) take `--tone-tint-raised*`, solved from step 3 to steps 4/5/6, over the surface's own colour. It replaces every "darker on a ground" step (`dressOnGroundShift`, `cardOnGroundShift`, the on-ground role re-points), which fixed one case each.
+
+**Laws.** `system/separation.browser.test.tsx`: every fill and hover keeps 0.6 of its page gap (at least one step) on a page, a card, a ground and a card on a ground; lines keep two steps. Both modes pass. **Dark is not yet judged by eye** and is the next branch.
+
 ### Interactive surfaces
 
 A clickable card, table row, list/menu item is a **control wearing a container**: it reuses the control state machine rather than inventing a surface one. One machine, two dressings.

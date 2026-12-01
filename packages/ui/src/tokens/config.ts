@@ -1210,6 +1210,15 @@ export const material = {
       the solid-over-thick-glass relation light already has: light solid 30 over thick's
       25.5 is ~1.18×, and dark thick's 4.95 × 1.18 ≈ 6. One line to tune. */
   sealSheen: { light: 30, dark: 6 },
+  /* THE DARK SEAL'S EVEN GLOW (2026-12-01, Kushagra: "try a softer glow"). At the old top value
+     (6%) an even glow lifted a dark card onto the grey its contents use, and a medium button,
+     a chip, a track and a line vanished on it (separation.browser.test.tsx). This is the old
+     fade's average brightness, 6% over a ramp that ended at 55%: 6 x 0.275. */
+  sealGlowDark: 1.65,
+  /* …and light's, the same rule (2026-12-01, Kushagra: "We need to make light even too"): the
+     old fade's average, 30 x 0.275. On a white card it paints nothing; on a tinted box it is the
+     even lift the fade used to give only at the top. */
+  sealGlowLight: 8.25,
   /** §10 — the GROUND's own lighting (2026-08-26). A ground stood down its lighting WHOLE on
       2026-08-21 because one ingredient was wrong: the grain is a fixed white overlay, so it
       lifted a dark ground by 0.042 against tonal steps of ~0.011 — four times the whole
@@ -2041,12 +2050,25 @@ export const groundColor = {
      a BED in the high-contrast edge solve, so `color.test.ts` re-measures the solved control
      and field edges against it. That is the reason to state the move here rather than paint
      around it in a stylesheet — the solve gets to see it. */
-  light: "var(--neutral-2)",
-  /* Midway between --neutral-1 (#0f0f10) and --neutral-2 (#141516) — a literal because there is
-     no rung there, which is the whole finding. Judged at a quarter of the way (#101112) first
-     and it read too dark; the midpoint only became judgeable once the ground stopped wearing
-     the pane lighting, because grain and sheen were swamping a 0.011 step (see surfaces.css). */
-  dark: "#121213",
+  /* A VISIBLE STEP OFF THE PAGE (2026-11-30, Kushagra, judged on the grouped-list test page with
+     macOS System Settings and Apple Health beside it). A grouped list's box IS a ground now, and
+     at one rung (light) or half a rung (dark) the box vanished; Apple's ground stands a full
+     visible step off its page in both modes. So light takes step 3 and dark step 4, each away
+     from its page, and the ground drops its hairline: the fill separates it (RULES 13). */
+  light: "var(--neutral-3)",
+  dark: "var(--neutral-4)",
+} as const;
+
+/**
+ * A CARD ON A GROUND (2026-11-30, Kushagra: "the conflict resolution should have the smallest
+ * blast radius"). In light a card separates by cast or hairline, never by fill, so a ground
+ * never competes with it. In dark a card separates by being LIGHTER, and the ground at step 4
+ * would sit above a step-2 card. So a ground re-scopes the seal for what it holds, in dark
+ * only: cards, fields and marks inside it stand one step above it. Light is the seal unchanged.
+ */
+export const surfaceOnGroundColor = {
+  light: surfaceColor.light,
+  dark: { rest: "var(--neutral-5)", hover: "var(--neutral-6)", active: "var(--neutral-7)" },
 } as const;
 
 /**

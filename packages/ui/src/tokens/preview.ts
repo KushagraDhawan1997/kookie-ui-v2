@@ -198,6 +198,10 @@ function roleValue(s: Scale, role: (typeof ROLES)[number], mode: Mode): string {
     case "raised": return s.steps[3]!;
     case "raised-hover": return s.steps[4]!;
     case "raised-active": return s.steps[5]!;
+    // Tint over base (2026-12-01): the ink is a step, the shares are not colours.
+    case "tint-raised": case "tint-raised-ink": return s.steps[3]!;
+    case "tint-raised-hover": case "tint-raised-hover-ink": return s.steps[4]!;
+    case "tint-raised-active": case "tint-raised-active-ink": return s.steps[5]!;
     default: {
       const unmapped: never = role;
       throw new Error(`accentSwap cannot express role: ${String(unmapped)}`);
@@ -905,6 +909,12 @@ const ROLE_NOTES: Record<(typeof ROLES)[number], [string, string]> = {
   raised: ["step 4, solid", "a control's soft fill ON the tone-forward surface"],
   "raised-hover": ["step 5, solid", "that control under the pointer"],
   "raised-active": ["step 6, solid", "that control pressed"],
+  "tint-raised": ["a share, solved", "a tinted surface's controls, from its own colour"],
+  "tint-raised-ink": ["the alpha step's colour (light) or the ink (dark)", "what that share mixes"],
+  "tint-raised-hover": ["a share, solved", "those controls under the pointer"],
+  "tint-raised-hover-ink": ["as above", "its colour"],
+  "tint-raised-active": ["a share, solved", "those controls pressed"],
+  "tint-raised-active-ink": ["as above", "its colour"],
 };
 
 const ROLE_MAP: Array<[string, string, string]> = [

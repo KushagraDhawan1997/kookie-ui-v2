@@ -6,9 +6,13 @@ import * as React from "react";
 import type { Size } from "../../system/axes.ts";
 import { useSize } from "../../system/size.ts";
 import { Card } from "../card/card.tsx";
+import { GroupedListContext } from "../grouped-list/grouped-list.tsx";
+import { DEV } from "../../system/dev.ts";
 import { RowDividedContext } from "../row/row.tsx";
 import { Separator } from "../separator/separator.tsx";
 import { Text } from "../text/text.tsx";
+
+let groundWarned = false;
 
 export type RowGroupProps = ComponentRefusals & {
   /**
@@ -47,6 +51,16 @@ export type RowGroupProps = ComponentRefusals & {
 export function RowGroup({ label, note, children, size: sizeProp, className, style }: RowGroupProps) {
   const size = useSize(sizeProp);
   const id = React.useId();
+  const grouped = React.use(GroupedListContext);
+  React.useEffect(() => {
+    if (!DEV || grouped || groundWarned) return;
+    groundWarned = true;
+    console.warn(
+      "[kookie-ui] A <RowGroup> sits outside a <GroupedList>. Its box is only seen on a " +
+        "grouped list's ground. Put the region's content in a <GroupedList>, where its " +
+        "ScrollArea (or ShellScroll) goes.",
+    );
+  }, [grouped]);
   const rows = React.Children.toArray(children).filter(React.isValidElement);
 
   return (
@@ -62,7 +76,7 @@ export function RowGroup({ label, note, children, size: sizeProp, className, sty
       style={{ "--kui-rg-pad": `var(--control-px-pill-${size})`, ...style } as React.CSSProperties}
     >
       {label ? (
-        <Text size="2" emphasis="medium" id={`${id}-label`} className="kui-row-group-label">
+        <Text size="2" weight="medium" id={`${id}-label`} className="kui-row-group-label">
           {label}
         </Text>
       ) : null}
@@ -83,4 +97,9 @@ export function RowGroup({ label, note, children, size: sizeProp, className, sty
       ) : null}
     </div>
   );
+}
+
+/** For the tests: forget that the outside-a-GroupedList warning was said. Not exported from the package. */
+export function resetGroundWarning(): void {
+  groundWarned = false;
 }

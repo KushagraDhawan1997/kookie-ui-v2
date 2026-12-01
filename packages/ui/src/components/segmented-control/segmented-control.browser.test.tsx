@@ -201,8 +201,10 @@ describe("the track is a WELL, and the segment is a grip (§11, §19, §26)", ()
       await userEvent.hover(seg);
       const hovered = computed(seg, "background-color");
       expect(hovered, `${appearance}: an unchosen segment does not answer hover`).not.toBe(rest);
-      expect(hovered, `${appearance}: it hovered in the wrong family`).toBe(
-        colorOn(root, "var(--neutral-soft)"),
+      // Neutral, and one step above the channel (2026-12-01): the neutral soft step IS the
+      // channel's grey, so a hover there was invisible; the channel hands its segments its next.
+      expect(hovered, `${appearance}: it hovered in the wrong family, or on the channel's own grey`).toBe(
+        colorOn(root, "var(--dress-field-fill-active)"),
       );
     }
   });

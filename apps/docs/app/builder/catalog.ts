@@ -1777,6 +1777,10 @@ export const EXCLUDED: { name: string; why: string }[] = [
     why: "MessageScroller's exclusion, inherited: it is the jump control the transcript shows.",
   },
   {
+    name: "GroupedList",
+    why: "ScrollArea's exclusion, inherited: it is the region's scroller, and a scroller needs a stated height. The groups it holds are placeable on their own as RowGroups.",
+  },
+  {
     name: "ScrollArea",
     why: "Its one job needs a stated height, and a stated raw length is exactly what this builder refuses to offer — every distance here is a token index. It joins the palette the day the system gives a scroll region a designed height vocabulary.",
   },

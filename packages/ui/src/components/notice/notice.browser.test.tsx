@@ -68,14 +68,15 @@ describe("tone is the category, not the volume (§29, §11)", () => {
          made this law wrong in one appearance only. */
       const el = mounted(<Notice>Approaching weekly usage limit</Notice>, { theme: { appearance } });
       expect(el.getAttribute("data-tone")).toBe("neutral");
-      expect(computed(el, "background-color")).toBe(colorOn(el, "var(--neutral-a3-solid)"));
+      // Read where the notice stands: a tint is relative to the surface under it (2026-12-01).
+      expect(computed(el, "background-color")).toBe(colorOn(el.parentElement!, "var(--neutral-a3-solid)"));
     });
 
     it(`${appearance}: a chosen family reaches the fill AND the words`, () => {
       const el = mounted(<Notice tone="destructive">Payment failed</Notice>, {
         theme: { appearance },
       });
-      expect(computed(el, "background-color")).toBe(colorOn(el, "var(--destructive-a3-solid)"));
+      expect(computed(el, "background-color")).toBe(colorOn(el.parentElement!, "var(--destructive-a3-solid)"));
       // Both halves, because "the box went red and the words stayed grey" is the half-fix that
       // ships: the tone-forward rung re-scopes the foreground context for its children too.
       const body = within(el, ".kui-notice-body");
@@ -519,8 +520,17 @@ describe("a button on a notice takes the next solid step of the notice's own col
       const notice = root.querySelector<HTMLElement>(".kui-notice")!;
       const inside = notice.querySelector<HTMLElement>(".kui-notice-action button")!;
       const outside = root.querySelector<HTMLElement>("[data-outside]")!;
-      // One step above the notice, in the notice's family, and solid.
-      expect(fill(inside), `${tone} ${appearance}`).toBe(paints(notice, "var(--tone-raised)"));
+      // One step above the notice, in the notice's family, and solid: the raised tint painted
+      // over the colour the notice shows, its fill under its even light (tint over base, 2026-12-01).
+      const shown = `color-mix(in srgb, #fff var(--seal-glow), ${fill(notice)})`;
+      // Channel by channel: the colour is mixed twice, so the last digit can round differently.
+      const channels = (c: string) => (c.match(/-?[\d.]+/g) ?? []).map(Number);
+      const want = channels(
+        paints(notice, `color-mix(in srgb, var(--tone-tint-raised-ink) var(--tone-tint-raised), ${shown})`),
+      );
+      channels(fill(inside)).forEach((v, i) =>
+        expect(v, `${tone} ${appearance}, channel ${i}`).toBeCloseTo(want[i]!, 4),
+      );
       expect(fill(inside), `${tone} ${appearance}: the button is the notice's own colour`).not.toBe(fill(notice));
       expect(fill(inside)).not.toContain("/");
       // And the same button on the page is what it always was: the neutral wash.

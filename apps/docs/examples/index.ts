@@ -23,6 +23,7 @@ import CommandExample from "./command";
 import AccordionExample from "./accordion";
 import PageExample from "./page";
 import NavigatorExample from "./navigator";
+import GroupedListExample from "./grouped-list";
 import RowGroupExample from "./row-group";
 import NavigatorInAPaneExample from "./navigator.in-a-pane";
 import QuickstartExample from "./quickstart";
@@ -481,6 +482,7 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "accordion": AccordionExample,
   "page": PageExample,
   "navigator": NavigatorExample,
+  "grouped-list": GroupedListExample,
   "row-group": RowGroupExample,
   "navigator.in-a-pane": NavigatorInAPaneExample,
   quickstart: QuickstartExample,

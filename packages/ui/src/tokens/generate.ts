@@ -94,6 +94,7 @@ import {
   toolbarGroupInset,
   surfaceChrome,
   surfaceColor,
+  surfaceOnGroundColor,
   groundColor,
   pageColor,
   surfacePadding,
@@ -659,6 +660,83 @@ export function generateTokens(): string {
     lines.push(`[data-tone="${tone}"] {`, ...toneRoles(tone), "}", "");
   }
 
+  // TINT OVER BASE (2026-12-01). Every surface names the colour it paints as its BED, and
+  // everything it holds re-derives the soft roles as that bed plus the family's tint (color.ts
+  // solves the shares). Re-declared on a surface's CHILDREN, never on the surface itself: a
+  // tinted surface's own fill reads these roles, so reading them against its own bed would be a
+  // cycle. A nested surface reads its parent's bed by DEPTH — each depth publishes its bed under
+  // its own name, so a surface never reads and writes one name. Four deep is page, ground, card,
+  // notice; deeper surfaces reuse the fourth. Every Theme restarts at the page, because a nested
+  // Theme may flip the appearance, and the shares are that appearance's own.
+  {
+    const S = ".kui-surface";
+    const glass = ':where([data-material^="g"], [data-material="on-glass"])';
+    const DEPTH = 4;
+    const exact = (d: number) =>
+      d === 0
+        ? ":root, .kui-theme"
+        : `${`${S} `.repeat(d - 1)}${S}:not(${`${S} `.repeat(d)}*)`;
+    const roles = (bed: string) => {
+      const mix = (_ink: string, share: string) => `color-mix(in srgb, var(${share}-ink) var(${share}), ${bed})`;
+      const out: string[] = [];
+      for (const tone of Object.keys(tones) as ToneName[]) {
+        const ink = `var(--${tone}-${tone === "neutral" ? 12 : 9})`;
+        out.push(
+          `  --${tone}-soft-solid: ${mix(ink, `--${tone}-tint-soft-solid`)};`,
+          `  --${tone}-a3-solid: ${mix(ink, `--${tone}-tint-a3`)};`,
+          `  --${tone}-raised: ${mix(ink, `--${tone}-tint-raised`)};`,
+          `  --${tone}-raised-hover: ${mix(ink, `--${tone}-tint-raised-hover`)};`,
+          `  --${tone}-raised-active: ${mix(ink, `--${tone}-tint-raised-active`)};`,
+          `  --${tone}-border: ${mix(ink, `--${tone}-tint-border`)};`,
+        );
+      }
+      const n = "var(--neutral-12)";
+      for (const [names, share] of [
+        [["neutral-soft", "neutral-soft-solid"], "--tint-soft"],
+        [["neutral-soft-hover", "neutral-soft-hover-solid"], "--tint-soft-hover"],
+        [["neutral-soft-active", "neutral-soft-active-solid"], "--tint-soft-active"],
+        [["dress-field-fill", "dress-field-fill-solid"], "--tint-field"],
+        [["dress-field-fill-hover", "dress-field-fill-hover-solid"], "--tint-field-hover"],
+        [["dress-field-fill-active", "dress-field-fill-active-solid"], "--tint-field-active"],
+        [["dress-mark-fill", "dress-mark-fill-solid"], "--tint-mark"],
+        [["dress-mark-fill-hover", "dress-mark-fill-hover-solid"], "--tint-mark-hover"],
+        [["dress-mark-fill-active", "dress-mark-fill-active-solid"], "--tint-mark-active"],
+        [["color-track"], "--tint-track"],
+        [["color-border"], "--tint-line"],
+      ] as const) {
+        for (const name of names) out.push(`  --${name}: ${mix(n, share)};`);
+      }
+      return out;
+    };
+    lines.push(`${exact(0)} {`, "  --kui-bed-0: var(--color-page);", "  --kui-bed-self: var(--kui-bed-0);", "}", "");
+    for (let d = 1; d <= DEPTH; d++) {
+      // A solid surface names its own colour (--kui-bed-self, surfaces.css: its fill with its
+      // even glow over it); glass names its parent's.
+      lines.push(
+        `${exact(d)} {`,
+        `  --kui-bed-${d}: var(--kui-bed-self);`,
+        "}",
+        `${exact(d)}${glass} {`,
+        `  --kui-bed-${d}: var(--kui-bed-${d - 1});`,
+        `  --kui-bed-self: var(--kui-bed-${d});`,
+        "}",
+        "",
+      );
+    }
+    // Which bed an element stands on is set per depth; the roles are written once against it,
+    // and resolve on that element because both are declared there.
+    for (let d = 0; d <= DEPTH; d++) {
+      const target =
+        d === 0
+          ? ":root > *, .kui-theme"
+          : d === DEPTH
+            ? `${exact(d).replace(/:not\(.*\)$/, "")} > *`
+            : `${exact(d)} > *`;
+      lines.push(`${target} {`, `  --kui-bed: var(--kui-bed-${d});`, "}");
+    }
+    lines.push(":root > *, .kui-theme, .kui-surface > * {", ...roles("var(--kui-bed)"), "}", "");
+  }
+
   // §16 — the pointer axis. Coarse is a second designed geometry, emitted as cells exactly
   // like density x radius above and for the same substitution-at-declaration reason. Theme
   // stamps every resolved axis on one element, so the combined selectors always co-locate.
@@ -853,6 +931,14 @@ export const ROLES = [
   "raised",
   "raised-hover",
   "raised-active",
+  // TINT OVER BASE (2026-12-01): the family's ink and its raised shares, so a tinted surface
+  // can tint its own controls from its OWN colour (surfaces.css, medium).
+  "tint-raised",
+  "tint-raised-ink",
+  "tint-raised-hover",
+  "tint-raised-hover-ink",
+  "tint-raised-active",
+  "tint-raised-active-ink",
 ] as const;
 
 /**
@@ -919,6 +1005,13 @@ const DILUTED_ROLES: ReadonlySet<string> = new Set([
   "raised",
   "raised-hover",
   "raised-active",
+  // The share and colour those controls are painted with travel with them.
+  "tint-raised",
+  "tint-raised-ink",
+  "tint-raised-hover",
+  "tint-raised-hover-ink",
+  "tint-raised-active",
+  "tint-raised-active-ink",
 ]);
 
 /** Every role that resolves NEUTRAL for this tone — the union the emitter walks. */
@@ -1301,7 +1394,17 @@ function surfaceWorld(mode: "light" | "dark"): string[] {
   // The SOLID pane's lighting — the lab's matte recipe, NOT the rim() builder's glass one
   // (2026-08-17): grain + one sheen to a 55% stop, no bloom, no top catch. One value for
   // both depth worlds; a matte slab has no lifted glint to catch.
-  const solidRim = [GRAIN, `linear-gradient(180deg, rgb(255 255 255 / ${material.sealSheen[mode]}%), transparent 55%)`].join(", ");
+  // EVEN IN DARK (2026-11-30, Kushagra: "why can't it be uniform, instead of a gradient"): a fade
+  // restarted at the top of every nested box. Dark lights the whole slab evenly, softly
+  // (config's sealGlowDark, 2026-12-01).
+  // Light is even too since 2026-12-01, at the fade's average (config's sealGlowLight).
+  const solidRim = [
+    GRAIN,
+    (() => {
+      const glow = mode === "dark" ? material.sealGlowDark : material.sealGlowLight;
+      return `linear-gradient(rgb(255 255 255 / ${glow}%), rgb(255 255 255 / ${glow}%))`;
+    })(),
+  ].join(", ");
   // The GROUND's lighting (§10, 2026-08-26): a recess, and it LIGHTENS ONLY. The ground's own
   // colour is the wall — it shows at the top edge, where nothing is laid over it — and one white
   // wash lifts the floor below. No dark layer anywhere: a black wash reads as a band painted ON
@@ -1330,6 +1433,9 @@ function surfaceWorld(mode: "light" | "dark"): string[] {
     decl("material-pool-control", material.pool[mode].control),
     decl("material-pool-solid", material.pool[mode].solid),
     decl("material-solid-rim", solidRim),
+    // The same glow as a share, for the surface's BED (tint over base): what a control on the
+    // pane tints from is the fill with this glow over it.
+    decl("seal-glow", `${mode === "dark" ? material.sealGlowDark : material.sealGlowLight}%`),
     decl("material-ground-rim", groundRim),
     // The louder rungs' washes on glass controls (lab grid): thickness-invariant, per mode.
     decl("material-control-wash-loud", wash(material.controlWash.loud[mode])),
@@ -1385,6 +1491,9 @@ function surfaceWorld(mode: "light" | "dark"): string[] {
     decl("color-surface", surfaceColor[mode].rest),
     decl("color-surface-hover", surfaceColor[mode].hover),
     decl("color-surface-active", surfaceColor[mode].active),
+    decl("color-surface-on-ground", surfaceOnGroundColor[mode].rest),
+    decl("color-surface-on-ground-hover", surfaceOnGroundColor[mode].hover),
+    decl("color-surface-on-ground-active", surfaceOnGroundColor[mode].active),
     "",
     `  /* the GROUND (§10, 2026-08-20) — what an object sits ON, the seal's opposite number. A`,
     `     bounded region of a page holding cards, or a bed inside a card holding something`,

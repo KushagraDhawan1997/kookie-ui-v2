@@ -69,6 +69,7 @@ export {
 } from "./components/notice/notice.tsx";
 export { NumberField, NumberFieldGroup, type NumberFieldProps, type NumberFieldGroupProps } from "./components/number-field/number-field.tsx";
 export { Page, type PageProps } from "./components/page/page.tsx";
+export { GroupedList, type GroupedListProps } from "./components/grouped-list/grouped-list.tsx";
 export { RowGroup, type RowGroupProps } from "./components/row-group/row-group.tsx";
 export {
   Navigator,

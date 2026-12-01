@@ -435,6 +435,13 @@ body {
   flex-direction: column;
 }
 
+/* A settings screen's background is the page: its grouped list's boxes are the ground, and a
+   ground on a ground would vanish (2026-12-01). */
+.kd-band-window.kd-band-page,
+.kd-band-phone-screen.kd-band-page {
+  background-color: var(--color-page);
+}
+
 .kd-band-home-indicator {
   position: absolute;
   inset-block-end: var(--space-2);

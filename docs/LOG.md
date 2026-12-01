@@ -8,11 +8,30 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 ---
 
+## 2026-12-01 Tint over base: a control's fill is relative to the surface under it
+
+On the solid permutations page Kushagra found, in light, a medium button, a quiet hover and a notice all fading out on a ground, and a medium button's hover adding almost nothing. Each had been fixed before by a "darker on a ground" step, and he named the pattern: "this isn't scalable". He asked whether alpha would solve it, and named the catch himself: a see-through fill breaks over an image or content. The answer is to paint the surface's own colour first and the tint over it, in one opaque colour: `color-mix(ink share, bed)`. Each surface names its colour (its fill under its even light, `--kui-bed-self`), a depth-indexed `--kui-bed-N` carries it to what it holds, and every fill role is re-declared on a surface's children against it. In light the ink and share are the ramp's own alpha step, so the page lands exactly on the old step and the hue is the step's own (a single step-9 ink drifted a warning notice to peach). In dark the share is solved toward step 12 / step 9. Light went even at the same time, so a box's colour is one colour. Kushagra shipped light ("Ship light"); dark passes the separation law but has not been judged by eye, and is the next branch.
+
+**Rejected: more on-ground steps** (a darker notice, a darker medium button on a ground). Each fixed one case and needed the next.
+**Rejected: a plain alpha fill.** It shows whatever is behind it.
+**Rejected: tinted chips.** The colour is in the words; chips keep a grey tint (Kushagra, on seeing it).
+
 ## 2026-11-30 A Column is its own safe area; the alert and the code block move to the outer line
 
 Kushagra drew the lines on the docs' own content pane and saw the Page header pulled out past the prose: "if the prose isn't hitting the safe area, why is this applied". The first answer, a page-level switch, he turned down ("we need a more elegant way so that consumers get it for free"). The fix is a region primitive that resets the inset for what it holds. He rejected `Container` and `Contain` as names ("a container can have anything") and took `Column` because it says columns can sit side by side. Stacking on a narrow pane is left for a `Columns` parent.
 
 The same day, on the docs' component pages: the alert dialog dropped its inner line ("anatomy is fixed ... make it all clip to outer surface area") and its buttons became glass; the code block's chrome, which rested at 12px on purpose to read as the pane's rather than the text's, moved to the outer line ("sth is making these items attach to edges"), and the law that pinned it tighter was reversed. **Rejected: keeping the code block's tighter chrome** under the two-lines rule, which puts every band's buttons on the outer line.
+
+## 2026-11-30 Grouped rows get a GroupedList, and a group's box is a ground
+
+Kushagra's starting complaint was light, not layout: in dark a card or dialog fades white from its top, and a grouped list or field inside it restarts that fade, so boxes stacked on boxes read as gradients on gradients. Making the light even made the rows nearly vanish, which exposed the real problem: a grouped list is only seen on something that differs from it, and RowGroup was placed anywhere. Apple sets the grouping on the LIST (UIKit's inset grouped table, SwiftUI's Form), never on a row or the screen, and the list fills its region. Decisions flow down here, so the list had to own the region's area, which makes it the region's scroller: `GroupedList`, a ScrollArea in a panel and the pane's ShellScroll in a Shell pane, named for what it is so people find it.
+
+It first painted the ground behind the groups. Kushagra then pointed at macOS System Settings, where the region is plain and each group's box is a shade off it, and asked why the list needs a ground at all. §10 already defines a ground as "a bed inside a card that holds something quieter — a code block, a settings group", so the group's box became the ground and the list stopped painting; a glass panel then stays glass, which the painted ground had broken. The ground moved a full step off its page (light 3, dark 4, judged beside Apple Health's dark Trends region), and dropped its hairline and its recess wash. In dark that put the ground above a step-2 card, so a ground now lifts what it holds to step 5 in dark only; Kushagra chose that over lifting every card because "the conflict resolution should have the smallest blast radius". The dark seal's light is even; light keeps its fade, where it paints nothing on white and an even 30% would wash a tinted Notice. Group labels take the field label's style.
+
+**Rejected: a `grouped` prop on ScrollArea and ShellScroll.** Correct mechanics, undiscoverable: nobody looks for a grouped list on a scroller.
+**Rejected: the list scanning for groups and turning grouped on.** A child deciding for its parent.
+**Rejected: ground equal to the page in dark, as iOS does.** A Surface is a ground sitting on a page, and there is one ground colour.
+**Rejected: every dark card at step 5.** It moved every card on the page to fix a conflict that only exists on a ground.
 
 ## 2026-11-29 Every pane has two lines, and the parent sets the gaps
 

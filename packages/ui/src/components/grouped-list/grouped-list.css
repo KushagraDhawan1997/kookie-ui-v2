@@ -1,0 +1,5 @@
+/* GroupedList (2026-11-29). The region's scroller. It paints nothing (2026-11-30): the region's
+   own colour shows, and each group's box is the ground (surfaces.css, the plate). */
+.kui-scroll-area.kui-grouped-list {
+  background-color: transparent;
+}

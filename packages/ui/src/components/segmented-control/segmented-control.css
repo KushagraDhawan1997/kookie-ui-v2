@@ -73,6 +73,16 @@
   --kui-ct-fill-src: var(--dress-field-fill);
   --kui-ct-fill-src-hover: var(--dress-field-fill);
   --kui-ct-fill-src-active: var(--dress-field-fill);
+  /* THE SEGMENTS STAND ONE STEP ABOVE THE CHANNEL (2026-12-01, Kushagra: hover on an inactive
+     segment "isnt visible"). A segment is the quiet rung, whose hover is the soft step, and the
+     soft step is the channel's own grey, so the light landed on the well's colour and vanished
+     everywhere. The channel is a bed, so it hands its segments its own pressed step, two above it,
+     as far off the channel as a quiet button's hover sits off the white page,
+     a tinted surface's rule (surfaces.css, medium): they move with the well wherever it moves,
+     on a ground included. */
+  --kui-bed-soft: var(--dress-field-fill-active);
+  --kui-bed-soft-hover: var(--dress-field-fill-active);
+  --kui-bed-soft-active: var(--dress-field-fill-active);
   gap: 0;
 
   /* No space between segments (Kushagra, 2026-08-19). The skeleton's `gap: var(--kui-ct-gap)`

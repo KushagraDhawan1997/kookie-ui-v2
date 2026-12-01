@@ -63,11 +63,23 @@ When Kushagra settles something new, add its line here in the same change.
   position. The content ends with room as long as the fade, so the last row rests clear of it.
   It leaves solid gently, so it never draws a hard line across a bright box. A box whose
   content fits has no bottom fade and no extra room. (2026-11-27)
-- A grouped list sits in its own box, not a card: a card's fill, no shadow, a text field's
-  padding, a corner that matches that padding, and the system's line for an edge. It sticks
-  out past the words by exactly what a text field's box does, so a field and a group stacked
-  in one column share both outer edges and the words keep one edge. A table that needs a box
-  uses the same one. (2026-11-27)
+- A grouped list's box is a ground: the ground's fill, no shadow, no sheen and no edge, a text
+  field's padding and a corner that matches that padding. It sticks out past the words by
+  exactly what a text field's box does. A table that needs a box uses the same one.
+  (2026-11-27, ground and no edge 2026-11-30)
+- Grouped rows live in a `GroupedList`, the region's scroller: where a dialog, sheet or popover
+  puts its `ScrollArea` and a Shell pane its `ShellScroll`. It paints nothing; each group's
+  box is the ground. A screen is grouped rows or loose fields, never both. A `RowGroup`
+  outside a `GroupedList` warns in development. (2026-11-30)
+- A ground stands a full step off its page: light grey step 3, dark grey step 4. It has no
+  hairline and no lighting; its fill is the boundary. (2026-11-30)
+- Tint over base: a control's fill is a tint painted over the surface it sits on, never a
+  fixed step. On the page it lands on the same step as before. On a card, a ground or a notice
+  it darkens that surface by the same share, so it never melts into it. The tint is opaque:
+  the surface's own colour goes under it first, so nothing behind shows through. Chips keep
+  a grey tint; their colour is in the words. (2026-12-01, light; dark still open)
+- A solid pane's light is even, top to bottom, in both modes. It never fades, so a box inside
+  a box shows no second band. (2026-11-30, light too 2026-12-01)
 - A toolbar inside a glass dialog, sheet or popover has real glass buttons, with no prop: Close,
   the tools beside it, a Navigator's Back, an action row written as a toolbar. This is the one
   exception to "one glass per stack". Other controls in the panel keep the on-glass look.
@@ -85,12 +97,12 @@ When Kushagra settles something new, add its line here in the same change.
 - Gray is the default accent. Pink and purple are named families beside blue and green.
   (§7)
 - A medium button's fill is neutral gray whatever its tone, on the page. Inside a tinted
-  surface such as a Notice it is one solid step darker than that surface, in the surface's own
+  surface such as a Notice it is one tint darker than that surface, in the surface's own
   colour: darker gray on a gray notice, darker amber on a warning one. Never a gray patch on a
   tinted surface, and never a see-through fill.
-- Lines are grey step 5 (`--color-border`: separators, tabs, table lines, Shell seams, a
-  grouped list's edge). An edge that takes a thing's colour is step 6 (`--tone-border`). The
-  light ground is grey step 2. Step 4 for lines was tried and turned down. (2026-11-27)
+- Lines are grey step 5 (`--color-border`: separators, tabs, table lines, Shell seams). An edge
+  that takes a thing's colour is step 6 (`--tone-border`). Step 4 for lines was tried and
+  turned down. (2026-11-27)
 - The accent is fixed when the app is built. A section can be tinted with `<Theme accent>`.
   There is no built-in accent picker. (§7)
 
@@ -167,8 +179,8 @@ When Kushagra settles something new, add its line here in the same change.
   rows. Lines and hover together are fine here. The trailing control ends as far from the box
   as the words start from it. The divider under a lit row stays. (2026-11-27)
 - A `RowGroup`'s label and note sit as far from its box as a field's label and description sit
-  from theirs. A field label is dark and a group label is grey, on purpose: they do different
-  jobs. (2026-11-27)
+  from theirs. A group label looks like a field label: full ink, medium weight. (2026-11-27,
+  label style 2026-11-30)
 - A `Page` inside a dialog, sheet or popover takes the narrow title size, whatever the window's
   width. Don't make a Page or its header a container to size the title: a container gives its
   parent no width, and a page that was one collapsed wherever something sized itself by the

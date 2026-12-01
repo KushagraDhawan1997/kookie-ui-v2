@@ -165,6 +165,7 @@ import {
   NavigatorLink,
   NavigatorOutlet,
   NavigatorScreen,
+  GroupedList,
   RowGroup,
 } from "@kushagradhawan/kookie-ui-react";
 
@@ -3451,12 +3452,14 @@ function ToolbarSection() {
    the band is one declaration answering each of them with no branch. */
 function RowGroupSection() {
   return (
-    <Demo label="A grouped list: label, card of rows, note">
-      <Box style={{ maxWidth: "26rem" }}>
-        <RowGroup label="Notifications" note="We only email you about your own projects.">
-          <Row render={<label />} trailing={<Switch defaultChecked />}>Email</Row>
-          <Row render={<label />} trailing={<Switch />}>Push</Row>
-        </RowGroup>
+    <Demo label="A grouped list: the region's scroller, each group a ground">
+      <Box style={{ maxWidth: "26rem", blockSize: "16rem", display: "flex", flexDirection: "column" }}>
+        <GroupedList aria-label="Notifications">
+          <RowGroup label="Notifications" note="We only email you about your own projects.">
+            <Row render={<label />} trailing={<Switch defaultChecked />}>Email</Row>
+            <Row render={<label />} trailing={<Switch />}>Push</Row>
+          </RowGroup>
+        </GroupedList>
       </Box>
     </Demo>
   );

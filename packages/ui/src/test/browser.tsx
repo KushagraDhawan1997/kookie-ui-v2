@@ -62,6 +62,7 @@ import noticeCss from "../components/notice/notice.css?raw";
 import numberFieldCss from "../components/number-field/number-field.css?raw";
 import pageCss from "../components/page/page.css?raw";
 import navigatorCss from "../components/navigator/navigator.css?raw";
+import groupedListCss from "../components/grouped-list/grouped-list.css?raw";
 import rowGroupCss from "../components/row-group/row-group.css?raw";
 import popoverCss from "../components/popover/popover.css?raw";
 import selectCss from "../components/select/select.css?raw";
@@ -134,6 +135,7 @@ export function installStyles(): void {
     numberFieldCss,
     pageCss,
     navigatorCss,
+    groupedListCss,
     rowGroupCss,
     scrollAreaCss,
     segmentedControlCss,

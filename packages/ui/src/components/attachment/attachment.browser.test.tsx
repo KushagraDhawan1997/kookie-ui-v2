@@ -187,7 +187,8 @@ describe("the state is the category, so there is no second colour axis (§43, §
       /* THE OPAQUE TWIN OF THE SAME STEP (2026-09-08, "solid means solid"): the surface's
          tone-forward rung reads `--tone-a3-solid`, because a tone-forward pane over content was
          measured sealing nothing while its source was an alpha. Same step, stated opaquely. */
-      expect(computed(failed, "background-color")).toBe(colorOn(failed, "var(--destructive-a3-solid)"));
+      // Read where the tile stands: a tint is relative to the surface under it (2026-12-01).
+      expect(computed(failed, "background-color")).toBe(colorOn(failed.parentElement!, "var(--destructive-a3-solid)"));
       expect(computed(failed, "background-color")).not.toBe(computed(resting, "background-color"));
 
       /* And the resting fill is stated as an AGREEMENT rather than as a token name, because

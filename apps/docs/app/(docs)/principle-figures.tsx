@@ -14,6 +14,7 @@ import {
   FieldLabel,
   Flex,
   Grid,
+  GroupedList,
   Heading,
   iconStroke,
   Link,
@@ -181,7 +182,7 @@ function SettingsApp() {
             <ToolbarTitle>Settings</ToolbarTitle>
           </Toolbar>
         </ShellPaneHeader>
-        <ShellScroll>
+        <GroupedList aria-label="Settings">
           <Stack gap="5">
             <RowGroup label="Notifications">
               <Setting label="Email" measured>
@@ -200,7 +201,7 @@ function SettingsApp() {
               <Row tone="destructive">Sign out</Row>
             </RowGroup>
           </Stack>
-        </ShellScroll>
+        </GroupedList>
       </ShellContent>
     </Shell>
   );
@@ -213,13 +214,13 @@ export function FitFigure() {
     <Band name="FitFigure" measured>
       <ScaleToBand className="kd-band-devices">
         <div className="kd-device">
-          <Theme size="2" pointer="fine" className="kd-band-window kd-band-desktop">
+          <Theme size="2" pointer="fine" className="kd-band-window kd-band-desktop kd-band-page">
             <BrowserBar kind="desktop" url="kookie.studio/settings" />
             <SettingsApp />
           </Theme>
         </div>
         <div className="kd-band-phone">
-          <Theme size="2" pointer="coarse" className="kd-band-phone-screen">
+          <Theme size="2" pointer="coarse" className="kd-band-phone-screen kd-band-page">
             <SettingsApp />
             <PhoneAddressBar url="kookie.studio/settings" />
             <span className="kd-band-home-indicator" />
@@ -847,7 +848,7 @@ function AppearanceSettings() {
             <ToolbarTitle>Appearance</ToolbarTitle>
           </Toolbar>
         </ShellPaneHeader>
-        <ShellScroll>
+        <GroupedList aria-label="Settings">
           <Stack gap="5">
             <RowGroup label="Display">
               <Setting label="Mode">
@@ -883,7 +884,7 @@ function AppearanceSettings() {
               </Setting>
             </RowGroup>
           </Stack>
-        </ShellScroll>
+        </GroupedList>
       </ShellContent>
     </Shell>
   );
@@ -898,7 +899,7 @@ export function AppearanceFigure() {
       <ScaleToBand className="kd-band-devices">
         {(["light", "dark"] as const).map((mode) => (
           <Theme key={mode} appearance={mode} className="kd-band-phone">
-            <Theme size="2" pointer="coarse" className="kd-band-phone-screen">
+            <Theme size="2" pointer="coarse" className="kd-band-phone-screen kd-band-page">
               <AppearanceSettings />
               <PhoneAddressBar url="kookie.studio/settings" />
               <span className="kd-band-home-indicator" />

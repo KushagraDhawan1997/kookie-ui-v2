@@ -815,6 +815,16 @@ export function contrastHighDeclarations(mode: Mode, gamut: Gamut = "srgb"): str
 }
 
 /** The CSS declarations for one mode: raw steps, the alpha ramp, and the role layer (§7). */
+/** Relative luminance of a step (WCAG), the measure the ground's ladders keep. */
+function relLum(value: string): number {
+  // #rrggbb in the sRGB blocks, `color(display-p3 r g b)` in the wide-gamut ones. P3 channels are
+  // read as if sRGB: an ordering between neighbouring steps is all this needs, and it survives.
+  const p3 = value.match(/display-p3\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  const ch = p3 ? [Number(p3[1]), Number(p3[2]), Number(p3[3])] : [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16) / 255);
+  const lin = ch.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lin[0]! + 0.7152 * lin[1]! + 0.0722 * lin[2]!;
+}
+
 export function colorDeclarations(
   mode: Mode,
   gamut: Gamut = "srgb",
@@ -879,6 +889,87 @@ export function colorDeclarations(
       decl(`${tone}-raised`, `var(--${tone}-4)`),
       decl(`${tone}-raised-hover`, `var(--${tone}-5)`),
       decl(`${tone}-raised-active`, `var(--${tone}-6)`),
+      // TINT OVER BASE (2026-12-01, Kushagra: "fix it in a way it scales", then "Yes I like
+      // this"). A soft fill is the surface it sits on plus a see-through tint of the family's ink,
+      // painted solid: relative to any surface, opaque over content. Each tint is SOLVED so that
+      // on the plain page it lands exactly on the step it replaces, so the page looks as it did;
+      // on a card, a ground or a notice it moves by the same share. Painted in sRGB, the space an
+      // alpha step composites in (the re-point is in generate.ts).
+      ...(() => {
+        // Worked in sRGB, the space the tint is painted in, on the sRGB solve of this ramp. So
+        // the wide-gamut block would only repeat it: it is stated once, in the sRGB block, and
+        // the P3 block (same selectors, inside @supports) leaves it standing.
+        if (gamut !== "srgb") return [];
+        const rgb = buildScale(tone, mode, "srgb", contrast);
+        const neutralRgb = buildScale("neutral", mode, "srgb", contrast);
+        const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+        const lumOf = (c: number[]) => {
+          const lin = c.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * lin[0]! + 0.7152 * lin[1]! + 0.0722 * lin[2]!;
+        };
+        const mixAt = (ink: number[], bed: number[], p: number) => ink.map((v, i) => v * p + bed[i]! * (1 - p));
+        // The share of `ink` over `bed` that lands on `target`'s luminance (bisection; monotone).
+        const solve = (ink: number[], bed: number[], target: number) => {
+          let lo = 0;
+          let hi = 1;
+          const rising = lumOf(ink) > lumOf(bed);
+          for (let k = 0; k < 40; k++) {
+            const mid = (lo + hi) / 2;
+            const l = lumOf(mixAt(ink, bed, mid));
+            if (rising ? l < target : l > target) lo = mid;
+            else hi = mid;
+          }
+          return (lo + hi) / 2;
+        };
+        const step = (n: number) => hex(rgb.steps[n - 1]!);
+        const page = mode === "dark" ? hex(neutralRgb.steps[0]!) : [1, 1, 1];
+        const pct = (p: number) => `${(Math.min(1, Math.max(0, p)) * 100).toFixed(2)}%`;
+        // A tint that lands on step n over the page. In light it IS the ramp's own alpha step
+        // (its colour and its share, solved over white), so the page is exact and the hue is the
+        // step's own. In dark the alpha ramp is solved over the card, not the page, so the share
+        // is solved here, toward the family's ink.
+        const darkInk = rgb.steps[tone === "neutral" ? 11 : 8]!;
+        const fromPage = (n: number): [string, string] => {
+          if (mode === "light") {
+            const m = rgb.alpha[n - 1]!.match(/(#[0-9a-f]{6})\s+([\d.]+)%/i)!;
+            return [m[1]!, `${Number(m[2]).toFixed(2)}%`];
+          }
+          return [darkInk, pct(solve(hex(darkInk), page, lumOf(step(n))))];
+        };
+        // A raised control sits on a step-3 tinted surface, so its share is taken from step 3.
+        const fromStep3 = (n: number): [string, string] => {
+          const ink = mode === "light" ? rgb.alpha[n - 1]!.match(/#[0-9a-f]{6}/i)![0] : darkInk;
+          return [ink, pct(solve(hex(ink), step(3), lumOf(step(n))))];
+        };
+        const tint = (name: string, [ink, share]: [string, string]) => [decl(`${name}-ink`, ink), decl(name, share)];
+        const softRest = mode === "dark" ? 4 : 3;
+        const out2 = [
+          decl(`${tone}-tint-ink`, `var(--${tone}-${tone === "neutral" ? 12 : 9})`),
+          ...tint(`${tone}-tint-soft-solid`, fromPage(softRest)),
+          ...tint(`${tone}-tint-a3`, fromPage(3)),
+          ...tint(`${tone}-tint-raised`, fromStep3(4)),
+          ...tint(`${tone}-tint-raised-hover`, fromStep3(5)),
+          ...tint(`${tone}-tint-raised-active`, fromStep3(6)),
+          ...tint(`${tone}-tint-border`, fromPage(6)),
+        ];
+        if (tone === "neutral") {
+          const markRest = mode === "dark" ? 5 : 4;
+          out2.push(
+            ...tint("tint-soft", fromPage(softRest)),
+            ...tint("tint-soft-hover", fromPage(softRest + 1)),
+            ...tint("tint-soft-active", fromPage(softRest + 2)),
+            ...tint("tint-field", fromPage(3)),
+            ...tint("tint-field-hover", fromPage(4)),
+            ...tint("tint-field-active", fromPage(5)),
+            ...tint("tint-mark", fromPage(markRest)),
+            ...tint("tint-mark-hover", fromPage(markRest + 1)),
+            ...tint("tint-mark-active", fromPage(markRest + 2)),
+            ...tint("tint-track", fromPage(4)),
+            ...tint("tint-line", fromPage(5)),
+          );
+        }
+        return out2;
+      })(),
       decl(`${tone}-solid`, s.solid),
       decl(`${tone}-solid-hover`, s.solidHover),
       decl(`${tone}-solid-active`, s.solidActive),

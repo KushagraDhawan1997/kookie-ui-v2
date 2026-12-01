@@ -1623,6 +1623,23 @@ const DECLARED: Entry[] = [
     ],
   },
   {
+    slug: "grouped-list",
+    name: "GroupedList",
+    job: "Arrange",
+    level: "pattern",
+    spec: "§10",
+    declaration: `<GroupedList>
+  <RowGroup label="Display">
+    <Row render={<label />} trailing={<Switch />}>Increase contrast</Row>
+  </RowGroup>
+</GroupedList>`,
+    abstract: "GroupedList is the body of a settings screen: it fills the region, scrolls, and holds groups of rows.",
+    overview: ["Use a GroupedList when a screen is groups of rows, such as settings. Put it where the region's scroll area goes: after the toolbar in a dialog, sheet or popover, and in place of `ShellScroll` in a Shell pane. It is that scroll area, so the toolbars float over it as usual.","Inside it, each `RowGroup`'s box is a shade off the region, so the groups read without borders. Every control goes in a row: a switch, a select, a text field. A screen is groups of rows or loose fields, never both."],
+    refusals: [
+      { name: "A background", why: "The region's own colour shows. Each group's box is what stands out." },
+    ],
+  },
+  {
     slug: "row-group",
     name: "RowGroup",
     job: "Arrange",
@@ -1631,11 +1648,12 @@ const DECLARED: Entry[] = [
     declaration: `<RowGroup label="Notifications" note="We only email you about your projects.">
   <Row render={<label />} trailing={<Switch />}>Email</Row>
 </RowGroup>`,
-    abstract: "RowGroup is a grouped list: a small label, a card of rows with a divider between each, and an optional note.",
-    overview: ["Use a RowGroup for a list of settings, or for a section of an inspector. It shows a small label, a card holding the rows with a divider between each pair, and an optional note under the card. The label also names the group for screen readers.","The rows are ordinary `Row`s. For a setting that turns on and off, render the Row as a `label` with a `Switch` in `trailing`, so a press anywhere on the row toggles it. For a row that goes somewhere, render it as a link, or use a `NavigatorLink` inside a `Navigator`.","The dividers start where the rows' text starts, so they separate the items without cutting across the card. Use the note for a consequence or a limit, not to repeat the label."],
+    abstract: "RowGroup is one group of settings in a grouped list: a label, a box of rows, and an optional note.",
+    overview: ["Use a RowGroup for one group of settings, inside a `GroupedList`. It shows a label, a box holding the rows with a divider between each pair, and an optional note under the box. The label also names the group for screen readers.","The box is a ground: a shade off the region, with no border. It is only seen inside a `GroupedList`, and outside one it warns in development.","The rows are ordinary `Row`s, and the box is their box, so a control in a row drops its own. A switch, a select, a number field, a checkmark or an arrow sits at the row's trailing edge. A text field starts right after the label. A slider, a segmented control or a text area takes the whole row, and the group's label names it. A number field keeps its box, because its − and + are what you press.","For a setting that turns on and off, render the Row as a `label` with a `Switch` in `trailing`, so a press anywhere on the row toggles it. For a row that goes somewhere, render it as a link with an arrow, or use a `NavigatorLink` inside a `Navigator`. Use the note for a consequence or a limit, not to repeat the label."],
     refusals: [
       { name: "Its own row props", why: "The rows are `Row`s with their own props, so there is one way to write a row inside a group and outside one." },
-      { name: "A divider style", why: "The dividers are the system's one hairline. A thicker or full-width divider would read as a break between groups, which is what the space between two RowGroups is for." },
+      { name: "A divider style", why: "The dividers are the system's one line. A thicker or full-width divider would read as a break between groups, which is what the space between two RowGroups is for." },
+      { name: "A border", why: "The box is a ground, and its fill already separates it from the region around it." },
       { name: "A header action", why: "An action that belongs to the whole group goes in a row of its own, or in the toolbar above the page." },
     ],
   },

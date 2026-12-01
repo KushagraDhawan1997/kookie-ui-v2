@@ -118,11 +118,23 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
   position. The content ends with room as long as the fade, so the last row rests clear of it.
   It leaves solid gently, so it never draws a hard line across a bright box. A box whose
   content fits has no bottom fade and no extra room. (2026-11-27)
-- A grouped list sits in its own box, not a card: a card's fill, no shadow, a text field's
-  padding, a corner that matches that padding, and the system's line for an edge. It sticks
-  out past the words by exactly what a text field's box does, so a field and a group stacked
-  in one column share both outer edges and the words keep one edge. A table that needs a box
-  uses the same one. (2026-11-27)
+- A grouped list's box is a ground: the ground's fill, no shadow, no sheen and no edge, a text
+  field's padding and a corner that matches that padding. It sticks out past the words by
+  exactly what a text field's box does. A table that needs a box uses the same one.
+  (2026-11-27, ground and no edge 2026-11-30)
+- Grouped rows live in a `GroupedList`, the region's scroller: where a dialog, sheet or popover
+  puts its `ScrollArea` and a Shell pane its `ShellScroll`. It paints nothing; each group's
+  box is the ground. A screen is grouped rows or loose fields, never both. A `RowGroup`
+  outside a `GroupedList` warns in development. (2026-11-30)
+- A ground stands a full step off its page: light grey step 3, dark grey step 4. It has no
+  hairline and no lighting; its fill is the boundary. (2026-11-30)
+- Tint over base: a control's fill is a tint painted over the surface it sits on, never a
+  fixed step. On the page it lands on the same step as before. On a card, a ground or a notice
+  it darkens that surface by the same share, so it never melts into it. The tint is opaque:
+  the surface's own colour goes under it first, so nothing behind shows through. Chips keep
+  a grey tint; their colour is in the words. (2026-12-01, light; dark still open)
+- A solid pane's light is even, top to bottom, in both modes. It never fades, so a box inside
+  a box shows no second band. (2026-11-30, light too 2026-12-01)
 - A toolbar inside a glass dialog, sheet or popover has real glass buttons, with no prop: Close,
   the tools beside it, a Navigator's Back, an action row written as a toolbar. This is the one
   exception to "one glass per stack". Other controls in the panel keep the on-glass look.
@@ -140,12 +152,12 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
 - Gray is the default accent. Pink and purple are named families beside blue and green.
  
 - A medium button's fill is neutral gray whatever its tone, on the page. Inside a tinted
-  surface such as a Notice it is one solid step darker than that surface, in the surface's own
+  surface such as a Notice it is one tint darker than that surface, in the surface's own
   colour: darker gray on a gray notice, darker amber on a warning one. Never a gray patch on a
   tinted surface, and never a see-through fill.
-- Lines are grey step 5 (`--color-border`: separators, tabs, table lines, Shell seams, a
-  grouped list's edge). An edge that takes a thing's colour is step 6 (`--tone-border`). The
-  light ground is grey step 2. Step 4 for lines was tried and turned down. (2026-11-27)
+- Lines are grey step 5 (`--color-border`: separators, tabs, table lines, Shell seams). An edge
+  that takes a thing's colour is step 6 (`--tone-border`). Step 4 for lines was tried and
+  turned down. (2026-11-27)
 - The accent is fixed when the app is built. A section can be tinted with `<Theme accent>`.
   There is no built-in accent picker.
 
@@ -222,8 +234,8 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
   rows. Lines and hover together are fine here. The trailing control ends as far from the box
   as the words start from it. The divider under a lit row stays. (2026-11-27)
 - A `RowGroup`'s label and note sit as far from its box as a field's label and description sit
-  from theirs. A field label is dark and a group label is grey, on purpose: they do different
-  jobs. (2026-11-27)
+  from theirs. A group label looks like a field label: full ink, medium weight. (2026-11-27,
+  label style 2026-11-30)
 - A `Page` inside a dialog, sheet or popover takes the narrow title size, whatever the window's
   width. Don't make a Page or its header a container to size the title: a container gives its
   parent no width, and a page that was one collapsed wherever something sized itself by the
@@ -252,10 +264,11 @@ them answers it.
 - **Command** — Command is a search field over the actions and pages in your app.
 - **Composer** — A Composer is the box people type a message into.
 - **Field** — Put each form control in a Field: a `TextField`, a `TextArea`, a `Select`, a `Combobox`, a `NumberField`, or a group of checkboxes or radios.
+- **GroupedList** — Use a GroupedList when a screen is groups of rows, such as settings.
 - **MessageScroller** — Use a MessageScroller for a transcript that grows while people read it, such as a chat, a support thread or a live log.
 - **Navigator** — Use a Navigator when people go deeper into something and come back, such as from settings to notifications to email.
 - **Page** — Use a Page for each screen someone moves to, such as a settings page or a report.
-- **RowGroup** — Use a RowGroup for a list of settings, or for a section of an inspector.
+- **RowGroup** — Use a RowGroup for one group of settings, inside a `GroupedList`.
 - **Shell** — Use a Shell once, at the root of an app, to hold its frame: a full-width header, a narrow rail of icons, a sidebar, the main content, an inspector and a bottom pane.
 - **Toolbar** — A Toolbar is the row that holds an app's controls, such as the buttons at the top of an editor.
 
@@ -327,13 +340,13 @@ answer how much room the component has, not how wide the window is.
 <Flex direction={{ initial: "column", md: "row" }} gap="4" />
 ```
 
-## The components (188)
+## The components (189)
 
 This list is closed. There are no deep imports — every symbol comes from
 `@kushagradhawan/kookie-ui-react`. If what you want is not here, it is not there, and the answer is
 composition rather than a wrapper that re-implements it.
 
-`Accordion` · `AccordionItem` · `AccordionTrigger` · `AccordionPanel` · `AlertDialog` · `AlertDialogTrigger` · `AlertDialogContent` · `AlertDialogTitle` · `AlertDialogDescription` · `AlertDialogCancel` · `AlertDialogAction` · `Avatar` · `AvatarGroup` · `Attachment` · `Badge` · `Chip` · `Breadcrumb` · `BreadcrumbItem` · `BreadcrumbLink` · `BreadcrumbPage` · `BreadcrumbEllipsis` · `Blockquote` · `Box` · `Button` · `Card` · `Carousel` · `CarouselRail` · `CarouselItem` · `CarouselPrevious` · `CarouselNext` · `Checkbox` · `Code` · `CodeBlock` · `Field` · `FieldRow` · `FieldItem` · `FieldLabel` · `FieldDescription` · `FieldError` · `Combobox` · `ComboboxInput` · `ComboboxContent` · `ComboboxList` · `ComboboxCollection` · `ComboboxItem` · `ComboboxGroup` · `ComboboxLabel` · `ComboboxEmpty` · `Command` · `CommandTrigger` · `CommandContent` · `CommandInput` · `CommandList` · `CommandGroup` · `CommandGroupLabel` · `CommandCollection` · `CommandItem` · `CommandEmpty` · `Dialog` · `DialogTrigger` · `DialogContent` · `DialogTitle` · `DialogDescription` · `DialogClose` · `Heading` · `Kbd` · `Link` · `List` · `ListItem` · `ContextMenu` · `ContextMenuTrigger` · `ContextMenuContent` · `Menu` · `MenuTrigger` · `MenuContent` · `MenuItem` · `MenuGroup` · `MenuLabel` · `MenuCheckboxItem` · `MenuRadioGroup` · `MenuRadioItem` · `MenuSub` · `MenuSubTrigger` · `MenuSubContent` · `Select` · `SelectTrigger` · `SelectContent` · `SelectItem` · `SelectGroup` · `SelectLabel` · `Composer` · `ComposerInput` · `ComposerRow` · `ComposerSend` · `Confirmation` · `Notice` · `NumberField` · `NumberFieldGroup` · `Page` · `RowGroup` · `Navigator` · `NavigatorBack` · `NavigatorLink` · `NavigatorOutlet` · `NavigatorScreen` · `Toolbar` · `ToolbarGroup` · `ToolbarButton` · `ToolbarOverflow` · `ToolbarOverflowItem` · `ToolbarSeparator` · `ToolbarTitle` · `Popover` · `PopoverTrigger` · `PopoverContent` · `PopoverTitle` · `PopoverDescription` · `PopoverClose` · `Progress` · `MessageScroller` · `MessageScrollerContent` · `MessageScrollerItem` · `MessageScrollerButton` · `Radio` · `RadioGroup` · `Separator` · `Sheet` · `SheetTrigger` · `SheetContent` · `SheetTitle` · `SheetDescription` · `SheetClose` · `SegmentedControl` · `SegmentedItem` · `Row` · `Tree` · `NavTree` · `ScrollArea` · `Shell` · `ShellNotice` · `ShellHeader` · `ShellRail` · `ShellTabBar` · `ShellSidebar` · `ShellContent` · `ShellInspector` · `ShellBottom` · `ShellScroll` · `ShellPaneHeader` · `ShellPaneFooter` · `ShellRailAction` · `ShellRailItem` · `ShellRailList` · `ShellNavGroup` · `ShellNavItem` · `ShellTrigger` · `ShellBack` · `Slider` · `Switch` · `Table` · `TableHeader` · `TableBody` · `TableRow` · `TableHead` · `TableCell` · `TableCaption` · `Tabs` · `TabsList` · `TabsTab` · `TabsPanel` · `Toggle` · `ToggleGroup` · `ButtonGroup` · `SplitButton` · `Tooltip` · `TooltipProvider` · `TooltipTrigger` · `TooltipContent` · `Text` · `TextArea` · `TextField` · `Spinner` · `Surface` · `Flex` · `Grid` · `Column` · `Stack` · `Theme`
+`Accordion` · `AccordionItem` · `AccordionTrigger` · `AccordionPanel` · `AlertDialog` · `AlertDialogTrigger` · `AlertDialogContent` · `AlertDialogTitle` · `AlertDialogDescription` · `AlertDialogCancel` · `AlertDialogAction` · `Avatar` · `AvatarGroup` · `Attachment` · `Badge` · `Chip` · `Breadcrumb` · `BreadcrumbItem` · `BreadcrumbLink` · `BreadcrumbPage` · `BreadcrumbEllipsis` · `Blockquote` · `Box` · `Button` · `Card` · `Carousel` · `CarouselRail` · `CarouselItem` · `CarouselPrevious` · `CarouselNext` · `Checkbox` · `Code` · `CodeBlock` · `Field` · `FieldRow` · `FieldItem` · `FieldLabel` · `FieldDescription` · `FieldError` · `Combobox` · `ComboboxInput` · `ComboboxContent` · `ComboboxList` · `ComboboxCollection` · `ComboboxItem` · `ComboboxGroup` · `ComboboxLabel` · `ComboboxEmpty` · `Command` · `CommandTrigger` · `CommandContent` · `CommandInput` · `CommandList` · `CommandGroup` · `CommandGroupLabel` · `CommandCollection` · `CommandItem` · `CommandEmpty` · `Dialog` · `DialogTrigger` · `DialogContent` · `DialogTitle` · `DialogDescription` · `DialogClose` · `Heading` · `Kbd` · `Link` · `List` · `ListItem` · `ContextMenu` · `ContextMenuTrigger` · `ContextMenuContent` · `Menu` · `MenuTrigger` · `MenuContent` · `MenuItem` · `MenuGroup` · `MenuLabel` · `MenuCheckboxItem` · `MenuRadioGroup` · `MenuRadioItem` · `MenuSub` · `MenuSubTrigger` · `MenuSubContent` · `Select` · `SelectTrigger` · `SelectContent` · `SelectItem` · `SelectGroup` · `SelectLabel` · `Composer` · `ComposerInput` · `ComposerRow` · `ComposerSend` · `Confirmation` · `Notice` · `NumberField` · `NumberFieldGroup` · `Page` · `GroupedList` · `RowGroup` · `Navigator` · `NavigatorBack` · `NavigatorLink` · `NavigatorOutlet` · `NavigatorScreen` · `Toolbar` · `ToolbarGroup` · `ToolbarButton` · `ToolbarOverflow` · `ToolbarOverflowItem` · `ToolbarSeparator` · `ToolbarTitle` · `Popover` · `PopoverTrigger` · `PopoverContent` · `PopoverTitle` · `PopoverDescription` · `PopoverClose` · `Progress` · `MessageScroller` · `MessageScrollerContent` · `MessageScrollerItem` · `MessageScrollerButton` · `Radio` · `RadioGroup` · `Separator` · `Sheet` · `SheetTrigger` · `SheetContent` · `SheetTitle` · `SheetDescription` · `SheetClose` · `SegmentedControl` · `SegmentedItem` · `Row` · `Tree` · `NavTree` · `ScrollArea` · `Shell` · `ShellNotice` · `ShellHeader` · `ShellRail` · `ShellTabBar` · `ShellSidebar` · `ShellContent` · `ShellInspector` · `ShellBottom` · `ShellScroll` · `ShellPaneHeader` · `ShellPaneFooter` · `ShellRailAction` · `ShellRailItem` · `ShellRailList` · `ShellNavGroup` · `ShellNavItem` · `ShellTrigger` · `ShellBack` · `Slider` · `Switch` · `Table` · `TableHeader` · `TableBody` · `TableRow` · `TableHead` · `TableCell` · `TableCaption` · `Tabs` · `TabsList` · `TabsTab` · `TabsPanel` · `Toggle` · `ToggleGroup` · `ButtonGroup` · `SplitButton` · `Tooltip` · `TooltipProvider` · `TooltipTrigger` · `TooltipContent` · `Text` · `TextArea` · `TextField` · `Spinner` · `Surface` · `Flex` · `Grid` · `Column` · `Stack` · `Theme`
 
 Also exported, and not components:
 
@@ -370,6 +383,7 @@ system wrong. The reason each one was refused is on the component's own page —
 - **Field** — `FieldControl`; `orientation`; A choice about where the error goes; An error that replaces the description; `Form`
 - **Flex** — `margin` on the children
 - **Grid** — Shortcut props for auto-placement
+- **GroupedList** — A background
 - **Heading** — A `level` prop
 - **Kbd** — A shadow that follows `depth`
 - **Link** — `emphasis`; A style for visited links; An underline that shows only on hover; A larger tap area
@@ -386,7 +400,7 @@ system wrong. The reason each one was refused is on the component's own page —
 - **Radio** — `tone` and `emphasis`; `readOnly`
 - **RadioGroup** — Visual props; `readOnly`
 - **Row** — `emphasis`; A keyboard model; A `selected` prop; A List component; The shorter height of a menu row
-- **RowGroup** — Its own row props; A divider style; A header action
+- **RowGroup** — Its own row props; A divider style; A border; A header action
 - **ScrollArea** — `size`; `tone` and `emphasis`; `material`; `render`; `orientation`
 - **SegmentedControl** — `tone` and `emphasis`; Selecting more than one option; `nativeButton` and `render`; `readOnly`
 - **Select** — `readOnly`; A Separator inside the panel; `emphasis` and `tone` on the trigger; A `SelectValue` part; `render` and `children` on the trigger; Scroll arrows; `multiple`
