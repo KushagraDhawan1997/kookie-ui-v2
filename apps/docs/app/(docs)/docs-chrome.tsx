@@ -64,6 +64,7 @@ import { Logo } from "./logo";
 import { humanLabel } from "./label";
 import { buildSearchIndex } from "./search-index";
 import { ENTRIES } from "./components/registry";
+import { SIDEBAR_GROUPS } from "./sidebar-groups";
 import { BLOCKS } from "../../blocks";
 import "./prose.css";
 
@@ -123,10 +124,24 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
     ),
   })).filter((section) => section.links.length > 0);
 
-  const components = ENTRIES.map((entry) => ({
+  const componentLink = (entry: (typeof ENTRIES)[number]) => ({
     href: `/components/${entry.slug}`,
     label: humanLabel(entry.name),
-  }));
+  });
+  const byLabel = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label);
+  const grouped = new Set(SIDEBAR_GROUPS.flatMap((group) => group.names));
+  const componentGroups: NavSection[] = [
+    ...SIDEBAR_GROUPS.map((group) => ({
+      id: `components-${group.title.toLowerCase()}`,
+      title: group.title,
+      links: ENTRIES.filter((entry) => group.names.includes(entry.name)).map(componentLink).sort(byLabel),
+    })),
+    {
+      id: "components-other",
+      title: "Other",
+      links: ENTRIES.filter((entry) => !grouped.has(entry.name)).map(componentLink).sort(byLabel),
+    },
+  ].filter((group) => group.links.length > 0);
 
   const blocks = BLOCKS.map((block) => ({
     href: `/blocks/${block.slug}`,
@@ -280,7 +295,7 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
               pane's DIRECT child for the pinned-stack and bleed machinery to see it. */}
           <DocsNav
             sections={sections}
-            components={components}
+            componentGroups={componentGroups}
             blocks={blocks}
           />
 

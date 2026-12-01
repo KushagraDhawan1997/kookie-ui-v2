@@ -156,11 +156,12 @@ const WORKBENCH: NavLink[] = [{ href: "/builder", label: "Builder" }];
 
 export function DocsNav({
   sections,
-  components,
+  componentGroups,
   blocks,
 }: {
   sections: readonly NavSection[];
-  components: readonly NavLink[];
+  /** The components, one group per kind (see sidebar-groups.ts). */
+  componentGroups: readonly NavSection[];
   blocks: readonly NavLink[];
 }) {
   const pathname = usePathname();
@@ -189,10 +190,17 @@ export function DocsNav({
             {section.links.map(row)}
           </ShellNavGroup>
         ))}
+        {/* Components in groups of things changed together (2026-12-01, Kushagra), each its
+            own heading like the chapter sections. "All components" keeps the Components
+            heading of its own above them, so it never reads as part of the first group. */}
         <ShellNavGroup label="Components">
           {row({ href: "/components", label: "All components" })}
-          {components.map(row)}
         </ShellNavGroup>
+        {componentGroups.map((group) => (
+          <ShellNavGroup key={group.id} label={group.title}>
+            {group.links.map(row)}
+          </ShellNavGroup>
+        ))}
         {/* Blocks are a flat list like the components (2026-09-19, Kushagra): every block is
             one press away, and the index keeps its row as the components' does. */}
         <ShellNavGroup label="Blocks">
