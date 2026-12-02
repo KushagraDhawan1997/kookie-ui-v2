@@ -971,17 +971,21 @@ export function colorDeclarations(
         ];
         if (tone === "neutral") {
           const markRest = mode === "dark" ? 5 : 4;
+          const lift = mode === "dark" ? 1 : 0;
           out2.push(
-            ...tint("tint-soft", fromPage(softRest)),
-            ...tint("tint-soft-hover", fromPage(softRest + 1)),
-            ...tint("tint-soft-active", fromPage(softRest + 2)),
-            ...tint("tint-field", fromPage(3)),
-            ...tint("tint-field-hover", fromPage(4)),
-            ...tint("tint-field-active", fromPage(5)),
+            // The grey wells and soft fills keep their distance from the page (2026-12-02): the
+            // dark page moved from step 1 to 2, so in dark they move up with it. Marks, notices
+            // and lines were judged right where they are and stay.
+            ...tint("tint-soft", fromPage(softRest + lift)),
+            ...tint("tint-soft-hover", fromPage(softRest + 1 + lift)),
+            ...tint("tint-soft-active", fromPage(softRest + 2 + lift)),
+            ...tint("tint-field", fromPage(3 + lift)),
+            ...tint("tint-field-hover", fromPage(4 + lift)),
+            ...tint("tint-field-active", fromPage(5 + lift)),
             ...tint("tint-mark", fromPage(markRest)),
             ...tint("tint-mark-hover", fromPage(markRest + 1)),
             ...tint("tint-mark-active", fromPage(markRest + 2)),
-            ...tint("tint-track", fromPage(4)),
+            ...tint("tint-track", fromPage(4 + lift)),
             ...tint("tint-line", fromPage(5)),
           );
         }

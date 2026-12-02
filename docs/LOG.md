@@ -12,6 +12,8 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 Judging dark on the solid permutations page, Kushagra saw the ground and the card swapped: "Lighter tends to indicate elevation, and presently, ground is more elevated than card." The 2026-11-30 ground had stepped UP off the dark page (step 4) because the page was the ramp's floor, and a step-2 card sat below it. A ground is named for the lowest layer, and light already puts it below its white page, so dark followed: the page moved up to step 2 to make room, the ground went to step 1, and the card to step 3. The dark on-ground card lift was deleted, since every card now stands above a ground. Knock-ons: the alpha ramp is solved over the page (over the card its edges landed on the card's own colour), the edge and ink solves read the card from config, and a dead card recedes to the page's step.
 
+Then the grey fills looked faint on the new page ("I think fill is the issue"): they had stayed on their steps while the page rose, so in dark the wells and soft fills moved up one step with it. Marks, notices and lines he judged right and they stayed.
+
 **Rejected: a card at step 4.** Tried first; he preferred step 3, closer to before.
 **Rejected: page step 3 for a stronger ground on the page.** The ground reads well beside a card, and a lighter page moves every dark screen further.
 **Rejected: no ground on a dark page.** A grouped list in a Shell pane sits right on the page.
