@@ -94,7 +94,6 @@ import {
   toolbarGroupInset,
   surfaceChrome,
   surfaceColor,
-  surfaceOnGroundColor,
   groundColor,
   pageColor,
   surfacePadding,
@@ -1491,9 +1490,6 @@ function surfaceWorld(mode: "light" | "dark"): string[] {
     decl("color-surface", surfaceColor[mode].rest),
     decl("color-surface-hover", surfaceColor[mode].hover),
     decl("color-surface-active", surfaceColor[mode].active),
-    decl("color-surface-on-ground", surfaceOnGroundColor[mode].rest),
-    decl("color-surface-on-ground-hover", surfaceOnGroundColor[mode].hover),
-    decl("color-surface-on-ground-active", surfaceOnGroundColor[mode].active),
     "",
     `  /* the GROUND (§10, 2026-08-20) — what an object sits ON, the seal's opposite number. A`,
     `     bounded region of a page holding cards, or a bed inside a card holding something`,
@@ -1560,6 +1556,7 @@ function surfaceWorld(mode: "light" | "dark"): string[] {
     decl("disabled-dim", `${disabledDim}%`),
     decl("disabled-fill", `var(--neutral-${disabledSteps[mode].fill})`), // opaque since 2026-09-08 (solid = solid)
     decl("disabled-fill-solid", `var(--neutral-${disabledSteps[mode].fill})`),
+    decl("disabled-surface-fill", `var(--neutral-${disabledSteps[mode].surface})`),
     decl("disabled-border", `var(--neutral-a${disabledSteps[mode].border})`),
     // The dead INK (2026-08-22). recipes.css had written this step by hand in five places, and
     // surfaces.css could not write it at all — a rung there may not name a tone family, which

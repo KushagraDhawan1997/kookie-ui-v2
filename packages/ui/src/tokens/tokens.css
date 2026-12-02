@@ -1333,9 +1333,6 @@
   --color-surface: #ffffff;
   --color-surface-hover: var(--neutral-2);
   --color-surface-active: var(--neutral-3);
-  --color-surface-on-ground: #ffffff;
-  --color-surface-on-ground-hover: var(--neutral-2);
-  --color-surface-on-ground-active: var(--neutral-3);
 
   /* the GROUND (§10, 2026-08-20) — what an object sits ON, the seal's opposite number. A
      bounded region of a page holding cards, or a bed inside a card holding something
@@ -1394,6 +1391,7 @@
   --disabled-dim: 70%;
   --disabled-fill: var(--neutral-2);
   --disabled-fill-solid: var(--neutral-2);
+  --disabled-surface-fill: var(--neutral-2);
   --disabled-border: var(--neutral-a2);
   --disabled-ink: var(--neutral-8);
   --selected-edge: var(--accent-solid);
@@ -1503,9 +1501,9 @@
   --neutral-raised-active: var(--neutral-6);
   --neutral-tint-ink: var(--neutral-12);
   --neutral-tint-soft-solid-ink: #ebebec;
-  --neutral-tint-soft-solid: 9.03%;
+  --neutral-tint-soft-solid: 6.57%;
   --neutral-tint-a3-ink: #ebebec;
-  --neutral-tint-a3: 5.36%;
+  --neutral-tint-a3: 2.80%;
   --neutral-tint-raised-ink: #ebebec;
   --neutral-tint-raised: 3.88%;
   --neutral-tint-raised-hover-ink: #ebebec;
@@ -1513,29 +1511,29 @@
   --neutral-tint-raised-active-ink: #ebebec;
   --neutral-tint-raised-active: 12.90%;
   --neutral-tint-border-ink: #ebebec;
-  --neutral-tint-border: 17.57%;
+  --neutral-tint-border: 15.34%;
   --tint-soft-ink: #ebebec;
-  --tint-soft: 9.03%;
+  --tint-soft: 6.57%;
   --tint-soft-hover-ink: #ebebec;
-  --tint-soft-hover: 13.09%;
+  --tint-soft-hover: 10.74%;
   --tint-soft-active-ink: #ebebec;
-  --tint-soft-active: 17.57%;
+  --tint-soft-active: 15.34%;
   --tint-field-ink: #ebebec;
-  --tint-field: 5.36%;
+  --tint-field: 2.80%;
   --tint-field-hover-ink: #ebebec;
-  --tint-field-hover: 9.03%;
+  --tint-field-hover: 6.57%;
   --tint-field-active-ink: #ebebec;
-  --tint-field-active: 13.09%;
+  --tint-field-active: 10.74%;
   --tint-mark-ink: #ebebec;
-  --tint-mark: 13.09%;
+  --tint-mark: 10.74%;
   --tint-mark-hover-ink: #ebebec;
-  --tint-mark-hover: 17.57%;
+  --tint-mark-hover: 15.34%;
   --tint-mark-active-ink: #ebebec;
-  --tint-mark-active: 23.93%;
+  --tint-mark-active: 21.88%;
   --tint-track-ink: #ebebec;
-  --tint-track: 9.03%;
+  --tint-track: 6.57%;
   --tint-line-ink: #ebebec;
-  --tint-line: 13.09%;
+  --tint-line: 10.74%;
   --neutral-solid: #ebebec;
   --neutral-solid-hover: #d0d0d1;
   --neutral-solid-active: #b5b6b6;
@@ -1546,7 +1544,7 @@
   --neutral-glyph: #ebebec;
   --neutral-ink: var(--neutral-12);
   --neutral-ink-muted: color-mix(in oklab, var(--neutral-12) 74%, transparent);
-  --neutral-ink-faint: color-mix(in oklab, var(--neutral-12) 48%, transparent);
+  --neutral-ink-faint: color-mix(in oklab, var(--neutral-12) 47%, transparent);
   --neutral-current: var(--neutral-glyph);
   /* accent */
   --accent-1: #0f0f10;
@@ -1585,9 +1583,9 @@
   --accent-raised-active: var(--accent-6);
   --accent-tint-ink: var(--accent-9);
   --accent-tint-soft-solid-ink: #8e9195;
-  --accent-tint-soft-solid: 15.33%;
+  --accent-tint-soft-solid: 11.37%;
   --accent-tint-a3-ink: #8e9195;
-  --accent-tint-a3: 9.10%;
+  --accent-tint-a3: 4.85%;
   --accent-tint-raised-ink: #8e9195;
   --accent-tint-raised: 6.85%;
   --accent-tint-raised-hover-ink: #8e9195;
@@ -1595,7 +1593,7 @@
   --accent-tint-raised-active-ink: #8e9195;
   --accent-tint-raised-active: 22.81%;
   --accent-tint-border-ink: #8e9195;
-  --accent-tint-border: 29.83%;
+  --accent-tint-border: 26.55%;
   --accent-solid: #ebebec;
   --accent-solid-hover: #d0d0d1;
   --accent-solid-active: #b5b6b6;
@@ -1606,7 +1604,7 @@
   --accent-glyph: #ebebec;
   --accent-ink: var(--accent-11);
   --accent-ink-muted: color-mix(in oklab, var(--accent-11) 94%, transparent);
-  --accent-ink-faint: color-mix(in oklab, var(--accent-11) 60%, transparent);
+  --accent-ink-faint: color-mix(in oklab, var(--accent-11) 59%, transparent);
   --accent-current: var(--accent-glyph);
   /* destructive */
   --destructive-1: #200606;
@@ -1645,9 +1643,9 @@
   --destructive-raised-active: var(--destructive-6);
   --destructive-tint-ink: var(--destructive-9);
   --destructive-tint-soft-solid-ink: #e7494e;
-  --destructive-tint-soft-solid: 17.54%;
+  --destructive-tint-soft-solid: 13.14%;
   --destructive-tint-a3-ink: #e7494e;
-  --destructive-tint-a3: 9.94%;
+  --destructive-tint-a3: 4.62%;
   --destructive-tint-raised-ink: #e7494e;
   --destructive-tint-raised: 7.84%;
   --destructive-tint-raised-hover-ink: #e7494e;
@@ -1655,7 +1653,7 @@
   --destructive-tint-raised-active-ink: #e7494e;
   --destructive-tint-raised-active: 24.39%;
   --destructive-tint-border-ink: #e7494e;
-  --destructive-tint-border: 32.87%;
+  --destructive-tint-border: 29.69%;
   --destructive-solid: #e7494e;
   --destructive-solid-hover: #d83a42;
   --destructive-solid-active: #ca2a36;
@@ -1663,10 +1661,10 @@
   --destructive-text: var(--destructive-11);
   --destructive-label: #f2c6c2;
   --destructive-contrast: #ffffff;
-  --destructive-glyph: #eb6f6d;
+  --destructive-glyph: #eb726f;
   --destructive-ink: var(--destructive-11);
-  --destructive-ink-muted: color-mix(in oklab, var(--destructive-11) 95%, transparent);
-  --destructive-ink-faint: color-mix(in oklab, var(--destructive-11) 61%, transparent);
+  --destructive-ink-muted: color-mix(in oklab, var(--destructive-11) 96%, transparent);
+  --destructive-ink-faint: color-mix(in oklab, var(--destructive-11) 60%, transparent);
   --destructive-current: var(--destructive-glyph);
   /* blue */
   --blue-1: #011021;
@@ -1705,9 +1703,9 @@
   --blue-raised-active: var(--blue-6);
   --blue-tint-ink: var(--blue-9);
   --blue-tint-soft-solid-ink: #0094fc;
-  --blue-tint-soft-solid: 16.53%;
+  --blue-tint-soft-solid: 12.54%;
   --blue-tint-a3-ink: #0094fc;
-  --blue-tint-a3: 10.20%;
+  --blue-tint-a3: 5.69%;
   --blue-tint-raised-ink: #0094fc;
   --blue-tint-raised: 6.77%;
   --blue-tint-raised-hover-ink: #0094fc;
@@ -1715,7 +1713,7 @@
   --blue-tint-raised-active-ink: #0094fc;
   --blue-tint-raised-active: 22.67%;
   --blue-tint-border-ink: #0094fc;
-  --blue-tint-border: 31.03%;
+  --blue-tint-border: 27.93%;
   --blue-solid: #0094fc;
   --blue-solid-hover: #0088e8;
   --blue-solid-active: #007cd4;
@@ -1723,10 +1721,10 @@
   --blue-text: var(--blue-11);
   --blue-label: #b3d6fb;
   --blue-contrast: #ffffff;
-  --blue-glyph: #1999ff;
+  --blue-glyph: #219aff;
   --blue-ink: var(--blue-11);
-  --blue-ink-muted: color-mix(in oklab, var(--blue-11) 93%, transparent);
-  --blue-ink-faint: color-mix(in oklab, var(--blue-11) 60%, transparent);
+  --blue-ink-muted: color-mix(in oklab, var(--blue-11) 94%, transparent);
+  --blue-ink-faint: color-mix(in oklab, var(--blue-11) 59%, transparent);
   --blue-current: var(--blue-glyph);
   /* green */
   --green-1: #041406;
@@ -1765,9 +1763,9 @@
   --green-raised-active: var(--green-6);
   --green-tint-ink: var(--green-9);
   --green-tint-soft-solid-ink: #55ef76;
-  --green-tint-soft-solid: 11.49%;
+  --green-tint-soft-solid: 8.74%;
   --green-tint-a3-ink: #55ef76;
-  --green-tint-a3: 6.89%;
+  --green-tint-a3: 3.95%;
   --green-tint-raised-ink: #55ef76;
   --green-tint-raised: 4.82%;
   --green-tint-raised-hover-ink: #55ef76;
@@ -1775,7 +1773,7 @@
   --green-tint-raised-active-ink: #55ef76;
   --green-tint-raised-active: 15.48%;
   --green-tint-border-ink: #55ef76;
-  --green-tint-border: 21.52%;
+  --green-tint-border: 19.13%;
   --green-solid: #55ef76;
   --green-solid-hover: #44e269;
   --green-solid-active: #31d45c;
@@ -1825,9 +1823,9 @@
   --orange-raised-active: var(--orange-6);
   --orange-tint-ink: var(--orange-9);
   --orange-tint-soft-solid-ink: #f86b15;
-  --orange-tint-soft-solid: 14.87%;
+  --orange-tint-soft-solid: 11.03%;
   --orange-tint-a3-ink: #f86b15;
-  --orange-tint-a3: 8.57%;
+  --orange-tint-a3: 4.16%;
   --orange-tint-raised-ink: #f86b15;
   --orange-tint-raised: 6.53%;
   --orange-tint-raised-hover-ink: #f86b15;
@@ -1835,7 +1833,7 @@
   --orange-tint-raised-active-ink: #f86b15;
   --orange-tint-raised-active: 20.93%;
   --orange-tint-border-ink: #f86b15;
-  --orange-tint-border: 28.35%;
+  --orange-tint-border: 25.37%;
   --orange-solid: #f86b15;
   --orange-solid-hover: #e76000;
   --orange-solid-active: #d55800;
@@ -1845,8 +1843,8 @@
   --orange-contrast: #ffffff;
   --orange-glyph: #fb6d16;
   --orange-ink: var(--orange-11);
-  --orange-ink-muted: color-mix(in oklab, var(--orange-11) 95%, transparent);
-  --orange-ink-faint: color-mix(in oklab, var(--orange-11) 61%, transparent);
+  --orange-ink-muted: color-mix(in oklab, var(--orange-11) 96%, transparent);
+  --orange-ink-faint: color-mix(in oklab, var(--orange-11) 60%, transparent);
   --orange-current: var(--orange-glyph);
   /* amber */
   --amber-1: #160e02;
@@ -1885,9 +1883,9 @@
   --amber-raised-active: var(--amber-6);
   --amber-tint-ink: var(--amber-9);
   --amber-tint-soft-solid-ink: #f0b236;
-  --amber-tint-soft-solid: 11.50%;
+  --amber-tint-soft-solid: 8.44%;
   --amber-tint-a3-ink: #f0b236;
-  --amber-tint-a3: 6.90%;
+  --amber-tint-a3: 3.63%;
   --amber-tint-raised-ink: #f0b236;
   --amber-tint-raised: 4.87%;
   --amber-tint-raised-hover-ink: #f0b236;
@@ -1895,7 +1893,7 @@
   --amber-tint-raised-active-ink: #f0b236;
   --amber-tint-raised-active: 16.43%;
   --amber-tint-border-ink: #f0b236;
-  --amber-tint-border: 22.34%;
+  --amber-tint-border: 19.71%;
   --amber-solid: #f0b236;
   --amber-solid-hover: #fdbe47;
   --amber-solid-active: #ffcf7d;
@@ -1905,8 +1903,8 @@
   --amber-contrast: #000000;
   --amber-glyph: #f7b838;
   --amber-ink: var(--amber-11);
-  --amber-ink-muted: color-mix(in oklab, var(--amber-11) 94%, transparent);
-  --amber-ink-faint: color-mix(in oklab, var(--amber-11) 60%, transparent);
+  --amber-ink-muted: color-mix(in oklab, var(--amber-11) 95%, transparent);
+  --amber-ink-faint: color-mix(in oklab, var(--amber-11) 59%, transparent);
   --amber-current: var(--amber-glyph);
   /* pink */
   --pink-1: #1c0712;
@@ -1945,9 +1943,9 @@
   --pink-raised-active: var(--pink-6);
   --pink-tint-ink: var(--pink-9);
   --pink-tint-soft-solid-ink: #de59a0;
-  --pink-tint-soft-solid: 15.61%;
+  --pink-tint-soft-solid: 11.39%;
   --pink-tint-a3-ink: #de59a0;
-  --pink-tint-a3: 9.15%;
+  --pink-tint-a3: 4.36%;
   --pink-tint-raised-ink: #de59a0;
   --pink-tint-raised: 6.79%;
   --pink-tint-raised-hover-ink: #de59a0;
@@ -1955,7 +1953,7 @@
   --pink-tint-raised-active-ink: #de59a0;
   --pink-tint-raised-active: 22.69%;
   --pink-tint-border-ink: #de59a0;
-  --pink-tint-border: 30.33%;
+  --pink-tint-border: 27.10%;
   --pink-solid: #de59a0;
   --pink-solid-hover: #d04c94;
   --pink-solid-active: #c23f88;
@@ -1963,10 +1961,10 @@
   --pink-text: var(--pink-11);
   --pink-label: #eec4d7;
   --pink-contrast: #ffffff;
-  --pink-glyph: #e26eaa;
+  --pink-glyph: #e271aa;
   --pink-ink: var(--pink-11);
   --pink-ink-muted: color-mix(in oklab, var(--pink-11) 96%, transparent);
-  --pink-ink-faint: color-mix(in oklab, var(--pink-11) 61%, transparent);
+  --pink-ink-faint: color-mix(in oklab, var(--pink-11) 60%, transparent);
   --pink-current: var(--pink-glyph);
   /* purple */
   --purple-1: #14022f;
@@ -2005,9 +2003,9 @@
   --purple-raised-active: var(--purple-6);
   --purple-tint-ink: var(--purple-9);
   --purple-tint-soft-solid-ink: #8410ff;
-  --purple-tint-soft-solid: 24.41%;
+  --purple-tint-soft-solid: 18.95%;
   --purple-tint-a3-ink: #8410ff;
-  --purple-tint-a3: 14.45%;
+  --purple-tint-a3: 6.16%;
   --purple-tint-raised-ink: #8410ff;
   --purple-tint-raised: 9.82%;
   --purple-tint-raised-hover-ink: #8410ff;
@@ -2015,7 +2013,7 @@
   --purple-tint-raised-active-ink: #8410ff;
   --purple-tint-raised-active: 32.02%;
   --purple-tint-border-ink: #8410ff;
-  --purple-tint-border: 44.25%;
+  --purple-tint-border: 41.24%;
   --purple-solid: #8410ff;
   --purple-solid-hover: #7700e9;
   --purple-solid-active: #6a00d1;
@@ -2023,10 +2021,10 @@
   --purple-text: var(--purple-11);
   --purple-label: #d5cafb;
   --purple-contrast: #ffffff;
-  --purple-glyph: #a67fff;
+  --purple-glyph: #a681ff;
   --purple-ink: var(--purple-11);
   --purple-ink-muted: color-mix(in oklab, var(--purple-11) 96%, transparent);
-  --purple-ink-faint: color-mix(in oklab, var(--purple-11) 61%, transparent);
+  --purple-ink-faint: color-mix(in oklab, var(--purple-11) 60%, transparent);
   --purple-current: var(--purple-glyph);
   /* success */
   --success-1: #041406;
@@ -2065,9 +2063,9 @@
   --success-raised-active: var(--success-6);
   --success-tint-ink: var(--success-9);
   --success-tint-soft-solid-ink: #55ef76;
-  --success-tint-soft-solid: 11.49%;
+  --success-tint-soft-solid: 8.74%;
   --success-tint-a3-ink: #55ef76;
-  --success-tint-a3: 6.89%;
+  --success-tint-a3: 3.95%;
   --success-tint-raised-ink: #55ef76;
   --success-tint-raised: 4.82%;
   --success-tint-raised-hover-ink: #55ef76;
@@ -2075,7 +2073,7 @@
   --success-tint-raised-active-ink: #55ef76;
   --success-tint-raised-active: 15.48%;
   --success-tint-border-ink: #55ef76;
-  --success-tint-border: 21.52%;
+  --success-tint-border: 19.13%;
   --success-solid: #55ef76;
   --success-solid-hover: #44e269;
   --success-solid-active: #31d45c;
@@ -2125,9 +2123,9 @@
   --warning-raised-active: var(--warning-6);
   --warning-tint-ink: var(--warning-9);
   --warning-tint-soft-solid-ink: #f0b236;
-  --warning-tint-soft-solid: 11.50%;
+  --warning-tint-soft-solid: 8.44%;
   --warning-tint-a3-ink: #f0b236;
-  --warning-tint-a3: 6.90%;
+  --warning-tint-a3: 3.63%;
   --warning-tint-raised-ink: #f0b236;
   --warning-tint-raised: 4.87%;
   --warning-tint-raised-hover-ink: #f0b236;
@@ -2135,7 +2133,7 @@
   --warning-tint-raised-active-ink: #f0b236;
   --warning-tint-raised-active: 16.43%;
   --warning-tint-border-ink: #f0b236;
-  --warning-tint-border: 22.34%;
+  --warning-tint-border: 19.71%;
   --warning-solid: #f0b236;
   --warning-solid-hover: #fdbe47;
   --warning-solid-active: #ffcf7d;
@@ -2145,8 +2143,8 @@
   --warning-contrast: #000000;
   --warning-glyph: #f7b838;
   --warning-ink: var(--warning-11);
-  --warning-ink-muted: color-mix(in oklab, var(--warning-11) 94%, transparent);
-  --warning-ink-faint: color-mix(in oklab, var(--warning-11) 60%, transparent);
+  --warning-ink-muted: color-mix(in oklab, var(--warning-11) 95%, transparent);
+  --warning-ink-faint: color-mix(in oklab, var(--warning-11) 59%, transparent);
   --warning-current: var(--warning-glyph);
   /* info */
   --info-1: #011021;
@@ -2185,9 +2183,9 @@
   --info-raised-active: var(--info-6);
   --info-tint-ink: var(--info-9);
   --info-tint-soft-solid-ink: #0094fc;
-  --info-tint-soft-solid: 16.53%;
+  --info-tint-soft-solid: 12.54%;
   --info-tint-a3-ink: #0094fc;
-  --info-tint-a3: 10.20%;
+  --info-tint-a3: 5.69%;
   --info-tint-raised-ink: #0094fc;
   --info-tint-raised: 6.77%;
   --info-tint-raised-hover-ink: #0094fc;
@@ -2195,7 +2193,7 @@
   --info-tint-raised-active-ink: #0094fc;
   --info-tint-raised-active: 22.67%;
   --info-tint-border-ink: #0094fc;
-  --info-tint-border: 31.03%;
+  --info-tint-border: 27.93%;
   --info-solid: #0094fc;
   --info-solid-hover: #0088e8;
   --info-solid-active: #007cd4;
@@ -2203,15 +2201,15 @@
   --info-text: var(--info-11);
   --info-label: #b3d6fb;
   --info-contrast: #ffffff;
-  --info-glyph: #1999ff;
+  --info-glyph: #219aff;
   --info-ink: var(--info-11);
-  --info-ink-muted: color-mix(in oklab, var(--info-11) 93%, transparent);
-  --info-ink-faint: color-mix(in oklab, var(--info-11) 60%, transparent);
+  --info-ink-muted: color-mix(in oklab, var(--info-11) 94%, transparent);
+  --info-ink-faint: color-mix(in oklab, var(--info-11) 59%, transparent);
   --info-current: var(--info-glyph);
   --focus-ring: var(--accent-11);
   --invalid-edge: var(--destructive-11);
-  --control-edge: #75787b;
-  --field-edge: #525557;
+  --control-edge: #767a7d;
+  --field-edge: #545759;
   --color-track: var(--neutral-4);
   --color-thumb: var(--neutral-12);
   --color-thumb-label: var(--neutral-contrast);
@@ -2463,19 +2461,16 @@
   /* the seal (§10) — a surface without a material is OPAQUE; translucency is material's
      job alone. Paper above the page, so a card is visible where it lives. The hover and
      active steps serve the card-as-button pattern: the seal darkening under the pointer. */
-  --color-surface: var(--neutral-2);
-  --color-surface-hover: var(--neutral-3);
-  --color-surface-active: var(--neutral-4);
-  --color-surface-on-ground: var(--neutral-5);
-  --color-surface-on-ground-hover: var(--neutral-6);
-  --color-surface-on-ground-active: var(--neutral-7);
+  --color-surface: var(--neutral-3);
+  --color-surface-hover: var(--neutral-4);
+  --color-surface-active: var(--neutral-5);
 
   /* the GROUND (§10, 2026-08-20) — what an object sits ON, the seal's opposite number. A
      bounded region of a page holding cards, or a bed inside a card holding something
      quieter. An absolute pair rather than an alpha step: dark's ramp is built from white,
      so a relative ground would land ABOVE the seal and the cards would be darker than the
      ground holding them. See config's groundColor for the measurement. */
-  --color-ground: var(--neutral-4);
+  --color-ground: var(--neutral-1);
 
   /* the PAGE (§10, §13, 2026-08-20) — the ground this library has always presupposed (the
      seal's comment above calls a card "paper above the page") and never named, so an app
@@ -2483,7 +2478,7 @@
      is the app's call, no component reads this, and a law forbids one from starting. A
      page made of CARDS is --color-ground above — the pair Apple splits into two page
      colours collapses here, because a ground already is the second one. */
-  --color-page: var(--neutral-1);
+  --color-page: var(--neutral-2);
 
   /* the tone-independent hairline (§7, §11). --tone-border answers "the edge of a thing in
      THIS family"; this answers "the edge of a thing that has no family" — a Separator, and
@@ -2527,6 +2522,7 @@
   --disabled-dim: 70%;
   --disabled-fill: var(--neutral-3);
   --disabled-fill-solid: var(--neutral-3);
+  --disabled-surface-fill: var(--neutral-2);
   --disabled-border: var(--neutral-a3);
   --disabled-ink: var(--neutral-8);
   --selected-edge: var(--accent-solid);
@@ -3519,7 +3515,7 @@
     --neutral-glyph: color(display-p3 0.92 0.922 0.924);
     --neutral-ink: var(--neutral-12);
     --neutral-ink-muted: color-mix(in oklab, var(--neutral-12) 74%, transparent);
-    --neutral-ink-faint: color-mix(in oklab, var(--neutral-12) 48%, transparent);
+    --neutral-ink-faint: color-mix(in oklab, var(--neutral-12) 47%, transparent);
     --neutral-current: var(--neutral-glyph);
     /* accent */
     --accent-1: color(display-p3 0.058 0.061 0.064);
@@ -3554,7 +3550,7 @@
     --accent-glyph: color(display-p3 0.92 0.922 0.924);
     --accent-ink: var(--accent-11);
     --accent-ink-muted: color-mix(in oklab, var(--accent-11) 94%, transparent);
-    --accent-ink-faint: color-mix(in oklab, var(--accent-11) 60%, transparent);
+    --accent-ink-faint: color-mix(in oklab, var(--accent-11) 59%, transparent);
     --accent-current: var(--accent-glyph);
     /* destructive */
     --destructive-1: color(display-p3 0.119 0.022 0.022);
@@ -3586,10 +3582,10 @@
     --destructive-text: var(--destructive-11);
     --destructive-label: color(display-p3 0.949 0.768 0.75);
     --destructive-contrast: #ffffff;
-    --destructive-glyph: color(display-p3 0.859 0.462 0.441);
+    --destructive-glyph: color(display-p3 0.861 0.472 0.45);
     --destructive-ink: var(--destructive-11);
-    --destructive-ink-muted: color-mix(in oklab, var(--destructive-11) 95%, transparent);
-    --destructive-ink-faint: color-mix(in oklab, var(--destructive-11) 61%, transparent);
+    --destructive-ink-muted: color-mix(in oklab, var(--destructive-11) 96%, transparent);
+    --destructive-ink-faint: color-mix(in oklab, var(--destructive-11) 60%, transparent);
     --destructive-current: var(--destructive-glyph);
     /* blue */
     --blue-1: color(display-p3 0.005 0.059 0.144);
@@ -3621,10 +3617,10 @@
     --blue-text: var(--blue-11);
     --blue-label: color(display-p3 0.719 0.836 0.984);
     --blue-contrast: #ffffff;
-    --blue-glyph: color(display-p3 0.281 0.589 0.97);
+    --blue-glyph: color(display-p3 0.292 0.595 0.97);
     --blue-ink: var(--blue-11);
-    --blue-ink-muted: color-mix(in oklab, var(--blue-11) 93%, transparent);
-    --blue-ink-faint: color-mix(in oklab, var(--blue-11) 60%, transparent);
+    --blue-ink-muted: color-mix(in oklab, var(--blue-11) 94%, transparent);
+    --blue-ink-faint: color-mix(in oklab, var(--blue-11) 59%, transparent);
     --blue-current: var(--blue-glyph);
     /* green */
     --green-1: color(display-p3 0.014 0.081 0.016);
@@ -3693,8 +3689,8 @@
     --orange-contrast: #ffffff;
     --orange-glyph: color(display-p3 0.925 0.503 0.277);
     --orange-ink: var(--orange-11);
-    --orange-ink-muted: color-mix(in oklab, var(--orange-11) 95%, transparent);
-    --orange-ink-faint: color-mix(in oklab, var(--orange-11) 61%, transparent);
+    --orange-ink-muted: color-mix(in oklab, var(--orange-11) 96%, transparent);
+    --orange-ink-faint: color-mix(in oklab, var(--orange-11) 60%, transparent);
     --orange-current: var(--orange-glyph);
     /* amber */
     --amber-1: color(display-p3 0.084 0.055 0.009);
@@ -3728,8 +3724,8 @@
     --amber-contrast: #000000;
     --amber-glyph: color(display-p3 0.942 0.744 0.354);
     --amber-ink: var(--amber-11);
-    --amber-ink-muted: color-mix(in oklab, var(--amber-11) 94%, transparent);
-    --amber-ink-faint: color-mix(in oklab, var(--amber-11) 60%, transparent);
+    --amber-ink-muted: color-mix(in oklab, var(--amber-11) 95%, transparent);
+    --amber-ink-faint: color-mix(in oklab, var(--amber-11) 59%, transparent);
     --amber-current: var(--amber-glyph);
     /* pink */
     --pink-1: color(display-p3 0.105 0.027 0.07);
@@ -3761,10 +3757,10 @@
     --pink-text: var(--pink-11);
     --pink-label: color(display-p3 0.933 0.761 0.844);
     --pink-contrast: #ffffff;
-    --pink-glyph: color(display-p3 0.828 0.458 0.656);
+    --pink-glyph: color(display-p3 0.83 0.465 0.66);
     --pink-ink: var(--pink-11);
     --pink-ink-muted: color-mix(in oklab, var(--pink-11) 96%, transparent);
-    --pink-ink-faint: color-mix(in oklab, var(--pink-11) 61%, transparent);
+    --pink-ink-faint: color-mix(in oklab, var(--pink-11) 60%, transparent);
     --pink-current: var(--pink-glyph);
     /* purple */
     --purple-1: color(display-p3 0.069 0.01 0.179);
@@ -3796,10 +3792,10 @@
     --purple-text: var(--purple-11);
     --purple-label: color(display-p3 0.827 0.789 0.984);
     --purple-contrast: #ffffff;
-    --purple-glyph: color(display-p3 0.626 0.504 0.97);
+    --purple-glyph: color(display-p3 0.629 0.51 0.97);
     --purple-ink: var(--purple-11);
     --purple-ink-muted: color-mix(in oklab, var(--purple-11) 96%, transparent);
-    --purple-ink-faint: color-mix(in oklab, var(--purple-11) 61%, transparent);
+    --purple-ink-faint: color-mix(in oklab, var(--purple-11) 60%, transparent);
     --purple-current: var(--purple-glyph);
     /* success */
     --success-1: color(display-p3 0.014 0.081 0.016);
@@ -3868,8 +3864,8 @@
     --warning-contrast: #000000;
     --warning-glyph: color(display-p3 0.942 0.744 0.354);
     --warning-ink: var(--warning-11);
-    --warning-ink-muted: color-mix(in oklab, var(--warning-11) 94%, transparent);
-    --warning-ink-faint: color-mix(in oklab, var(--warning-11) 60%, transparent);
+    --warning-ink-muted: color-mix(in oklab, var(--warning-11) 95%, transparent);
+    --warning-ink-faint: color-mix(in oklab, var(--warning-11) 59%, transparent);
     --warning-current: var(--warning-glyph);
     /* info */
     --info-1: color(display-p3 0.005 0.059 0.144);
@@ -3901,15 +3897,15 @@
     --info-text: var(--info-11);
     --info-label: color(display-p3 0.719 0.836 0.984);
     --info-contrast: #ffffff;
-    --info-glyph: color(display-p3 0.281 0.589 0.97);
+    --info-glyph: color(display-p3 0.292 0.595 0.97);
     --info-ink: var(--info-11);
-    --info-ink-muted: color-mix(in oklab, var(--info-11) 93%, transparent);
-    --info-ink-faint: color-mix(in oklab, var(--info-11) 60%, transparent);
+    --info-ink-muted: color-mix(in oklab, var(--info-11) 94%, transparent);
+    --info-ink-faint: color-mix(in oklab, var(--info-11) 59%, transparent);
     --info-current: var(--info-glyph);
     --focus-ring: var(--accent-11);
     --invalid-edge: var(--destructive-11);
-    --control-edge: color(display-p3 0.459 0.469 0.481);
-    --field-edge: color(display-p3 0.324 0.331 0.34);
+    --control-edge: color(display-p3 0.466 0.476 0.489);
+    --field-edge: color(display-p3 0.332 0.339 0.348);
     --color-track: var(--neutral-4);
     --color-thumb: var(--neutral-12);
     --color-thumb-label: var(--neutral-contrast);
@@ -4372,8 +4368,8 @@
   --info-solid-hover: #0081dd;
   --info-solid-active: #006ebe;
   --info-label: #e3f0fd;
-  --control-edge: #b3b6b8;
-  --field-edge: #999ca0;
+  --control-edge: #b1b4b6;
+  --field-edge: #979a9e;
   --color-track: var(--neutral-6);
   --code-foreground: var(--color-text);
   --code-background: transparent;
@@ -4543,8 +4539,8 @@
     --info-solid-hover: #0081dd;
     --info-solid-active: #006ebe;
     --info-label: #e3f0fd;
-    --control-edge: #b3b6b8;
-    --field-edge: #999ca0;
+    --control-edge: #b1b4b6;
+    --field-edge: #979a9e;
     --color-track: var(--neutral-6);
     --code-foreground: var(--color-text);
     --code-background: transparent;
@@ -4955,8 +4951,8 @@
     --info-solid-hover: color(display-p3 0 0.443 0.864);
     --info-solid-active: color(display-p3 0 0.374 0.737);
     --info-label: color(display-p3 0.897 0.939 0.994);
-    --control-edge: color(display-p3 0.704 0.711 0.721);
-    --field-edge: color(display-p3 0.6 0.611 0.625);
+    --control-edge: color(display-p3 0.696 0.704 0.714);
+    --field-edge: color(display-p3 0.593 0.604 0.617);
     --color-track: var(--neutral-6);
     --code-foreground: var(--color-text);
     --code-background: transparent;
@@ -5073,8 +5069,8 @@
       --info-solid-hover: color(display-p3 0 0.443 0.864);
       --info-solid-active: color(display-p3 0 0.374 0.737);
       --info-label: color(display-p3 0.897 0.939 0.994);
-      --control-edge: color(display-p3 0.704 0.711 0.721);
-      --field-edge: color(display-p3 0.6 0.611 0.625);
+      --control-edge: color(display-p3 0.696 0.704 0.714);
+      --field-edge: color(display-p3 0.593 0.604 0.617);
       --color-track: var(--neutral-6);
       --code-foreground: var(--color-text);
       --code-background: transparent;

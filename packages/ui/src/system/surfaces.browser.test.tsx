@@ -149,7 +149,7 @@ describe("a dead interactive surface is dead in every member, the LABEL included
       // merely "different from the live twin", which a card that dimmed only its ink would
       // satisfy in three of the four.
       expect(computed(dead, "background-color"), "the fill did not recede to the dead step").toBe(
-        colorOn(dead, "var(--disabled-fill)"),
+        colorOn(dead, "var(--disabled-surface-fill)"),
       );
       expect(computed(dead, "color"), "the words kept their strength").toBe(
         colorOn(dead, "var(--disabled-ink)"),

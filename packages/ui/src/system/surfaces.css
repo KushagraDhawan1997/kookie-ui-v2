@@ -1102,16 +1102,6 @@
   --kui-sf-glow: 0%;
 }
 
-/* A GROUND AND A GROUPED LIST'S BOX hold things the same way (2026-11-30): both are grounds. */
-:is(.kui-surface.kui-ground, .kui-surface.kui-plate) {
-  /* AND IT LIFTS WHAT IT HOLDS, in dark only (config's surfaceOnGroundColor): a card, a field or
-     a mark on a ground stands above it rather than sinking into it. Re-scoped here, read by
-     everything inside, the way a tinted surface re-scopes its text. */
-  --color-surface: var(--color-surface-on-ground);
-  --color-surface-hover: var(--color-surface-on-ground-hover);
-  --color-surface-active: var(--color-surface-on-ground-active);
-}
-
 
 .kui-surface.kui-ground {
   --kui-sf-fill-src: var(--color-ground);
@@ -1534,7 +1524,7 @@
    the hover and press rules by weight where the arm above outranks them by source order. Both
    ends land on the same declarations, which is what the paint arms below assert. */
 .kui-surface:where(label):has(.kui-control:is(:disabled, [data-disabled]):not(:where(.kui-control) *)) {
-  --kui-sf-fill-src: var(--disabled-fill);
+  --kui-sf-fill-src: var(--disabled-surface-fill);
   --kui-sf-cast: 0 0 0 0 transparent;
   --kui-sf-pool: 0 0 0 0 transparent;
   /* THE WORLD'S OWN NAMES, and they are not optional (2026-08-26 audit — the control layer's

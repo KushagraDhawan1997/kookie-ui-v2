@@ -8,6 +8,14 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 ---
 
+## 2026-12-02 In dark the ground goes below the page
+
+Judging dark on the solid permutations page, Kushagra saw the ground and the card swapped: "Lighter tends to indicate elevation, and presently, ground is more elevated than card." The 2026-11-30 ground had stepped UP off the dark page (step 4) because the page was the ramp's floor, and a step-2 card sat below it. A ground is named for the lowest layer, and light already puts it below its white page, so dark followed: the page moved up to step 2 to make room, the ground went to step 1, and the card to step 3. The dark on-ground card lift was deleted, since every card now stands above a ground. Knock-ons: the alpha ramp is solved over the page (over the card its edges landed on the card's own colour), the edge and ink solves read the card from config, and a dead card recedes to the page's step.
+
+**Rejected: a card at step 4.** Tried first; he preferred step 3, closer to before.
+**Rejected: page step 3 for a stronger ground on the page.** The ground reads well beside a card, and a lighter page moves every dark screen further.
+**Rejected: no ground on a dark page.** A grouped list in a Shell pane sits right on the page.
+
 ## 2026-12-01 Tint over base: a control's fill is relative to the surface under it
 
 On the solid permutations page Kushagra found, in light, a medium button, a quiet hover and a notice all fading out on a ground, and a medium button's hover adding almost nothing. Each had been fixed before by a "darker on a ground" step, and he named the pattern: "this isn't scalable". He asked whether alpha would solve it, and named the catch himself: a see-through fill breaks over an image or content. The answer is to paint the surface's own colour first and the tint over it, in one opaque colour: `color-mix(ink share, bed)`. Each surface names its colour (its fill under its even light, `--kui-bed-self`), a depth-indexed `--kui-bed-N` carries it to what it holds, and every fill role is re-declared on a surface's children against it. In light the ink and share are the ramp's own alpha step, so the page lands exactly on the old step and the hue is the step's own (a single step-9 ink drifted a warning notice to peach). In dark the share is solved toward step 12 / step 9. Light went even at the same time, so a box's colour is one colour. Kushagra shipped light ("Ship light"); dark passes the separation law but has not been judged by eye, and is the next branch.

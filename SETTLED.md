@@ -71,13 +71,15 @@ When Kushagra settles something new, add its line here in the same change.
   puts its `ScrollArea` and a Shell pane its `ShellScroll`. It paints nothing; each group's
   box is the ground. A screen is grouped rows or loose fields, never both. A `RowGroup`
   outside a `GroupedList` warns in development. (2026-11-30)
-- A ground stands a full step off its page: light grey step 3, dark grey step 4. It has no
-  hairline and no lighting; its fill is the boundary. (2026-11-30)
+- A ground is the lowest layer, in both modes: light grey step 3 under a white page, dark grey
+  step 1 under a step-2 page. A dark card is step 3, one above the page, because lighter reads
+  as higher in dark. A card on a ground is the same card. A ground has no hairline and no
+  lighting; its fill is the boundary. (2026-11-30, dark order 2026-12-02)
 - Tint over base: a control's fill is a tint painted over the surface it sits on, never a
   fixed step. On the page it lands on the same step as before. On a card, a ground or a notice
   it darkens that surface by the same share, so it never melts into it. The tint is opaque:
   the surface's own colour goes under it first, so nothing behind shows through. Chips keep
-  a grey tint; their colour is in the words. (2026-12-01, light; dark still open)
+  a grey tint; their colour is in the words. (2026-12-01, dark 2026-12-02)
 - A solid pane's light is even, top to bottom, in both modes. It never fades, so a box inside
   a box shows no second band. (2026-11-30, light too 2026-12-01)
 - A toolbar inside a glass dialog, sheet or popover has real glass buttons, with no prop: Close,

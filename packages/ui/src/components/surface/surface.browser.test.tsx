@@ -120,8 +120,10 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
       expect(bed, `${appearance}: nor onto the card it holds`).not.toBeCloseTo(card, 4);
       // The direction, per mode — the half a "they differ" assertion would not catch.
       if (appearance === "dark") {
-        expect(bed, "dark: the page is the floor, so a ground steps UP").toBeGreaterThan(page);
-        expect(bed, "dark: …and stops short of the card").toBeLessThan(card);
+        // 2026-12-02 (Kushagra: "Its called ground ... Ground darkest"): lighter reads as higher
+        // in dark, so the bed sits BELOW the page, as light's does, and the card above both.
+        expect(bed, "dark: a ground is the lowest layer, below the page").toBeLessThan(page);
+        expect(card, "dark: …and a card stands above the page").toBeGreaterThan(page);
       } else {
         expect(bed, "light: the page is white, so a ground steps DOWN").toBeLessThan(page);
         // 2026-08-25: the light page derives from the seal's rest, so card and page share one
@@ -154,11 +156,9 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
     }
   });
 
-  it("lifts what it holds in dark, and leaves light alone (2026-11-30)", () => {
-    // In light a card separates by cast or hairline, never by fill, so a ground never competes
-    // with it. In dark a card separates by being lighter, and the ground at step 4 sits above a
-    // step-2 card — so the ground re-scopes the seal for what it holds (Kushagra: "the conflict
-    // resolution should have the smallest blast radius"). Read as luminance off painted colours.
+  it("a card on a ground is the card it always was, above the ground (2026-12-02)", () => {
+    // The 2026-11-30 lift (a ground re-scoping the seal for what it held) is retired: the dark
+    // ground went below the page, so every card already stands above it. Read as luminance.
     for (const appearance of APPEARANCES) {
       const ground = mounted(
         <Surface>
@@ -169,13 +169,9 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
       const bare = mounted(<Card>Body</Card>, { theme: { appearance }, select: ".kui-card" });
       const bed = luma(rgba(computed(ground, "background-color")));
       const held = luma(rgba(computed(within(ground, "[data-testid='held']"), "background-color")));
-      const page = luma(rgba(computed(bare, "background-color")));
-      if (appearance === "dark") {
-        expect(held, "dark: a card on a ground stands ABOVE it").toBeGreaterThan(bed);
-        expect(held, "dark: …which is a lift from a card on the page").toBeGreaterThan(page);
-      } else {
-        expect(held, "light: the seal is unchanged on a ground").toBeCloseTo(page, 4);
-      }
+      const alone = luma(rgba(computed(bare, "background-color")));
+      expect(held, `${appearance}: the same card as on the page`).toBeCloseTo(alone, 4);
+      if (appearance === "dark") expect(held, "dark: a card on a ground stands ABOVE it").toBeGreaterThan(bed);
     }
   });
 

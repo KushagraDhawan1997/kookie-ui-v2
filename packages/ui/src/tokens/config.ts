@@ -1884,8 +1884,11 @@ export const dividerMix = { splitButton: 30, loudSeam: 25 } as const;
  * failure. The rule is recession, so the dead border follows the live edge down.
  */
 export const disabledSteps = {
-  light: { fill: 2, border: 2, ink: 8 },
-  dark: { fill: 3, border: 3, ink: 8 },
+  /* `surface`: a dead card's fill, one step under the live card (2026-12-02). In dark the card
+     moved to step 3, onto the controls' dead step, so a dead card read as a live one; it recedes
+     to the page's step instead. Light's stays the controls' step. */
+  light: { fill: 2, border: 2, ink: 8, surface: 2 },
+  dark: { fill: 3, border: 3, ink: 8, surface: 2 },
 } as const;
 
 export const gripCast = {
@@ -1982,7 +1985,8 @@ export const floatingChrome = {
  */
 export const surfaceColor = {
   light: { rest: "#ffffff", hover: "var(--neutral-2)", active: "var(--neutral-3)" },
-  dark: { rest: "var(--neutral-2)", hover: "var(--neutral-3)", active: "var(--neutral-4)" },
+  /* One step above the dark page (2026-12-02): page 2, card 3, ground 1 below both. */
+  dark: { rest: "var(--neutral-3)", hover: "var(--neutral-4)", active: "var(--neutral-5)" },
 } as const;
 
 /**
@@ -2056,20 +2060,12 @@ export const groundColor = {
      visible step off its page in both modes. So light takes step 3 and dark step 4, each away
      from its page, and the ground drops its hairline: the fill separates it (RULES 13). */
   light: "var(--neutral-3)",
-  dark: "var(--neutral-4)",
+  /* THE LOWEST LAYER IN DARK (2026-12-02, Kushagra: "Its called ground ... Ground darkest").
+     Lighter reads as higher in dark, and a ground is a bed, so it sits below the page (step 2)
+     and the card (step 3), as light's sits below its white page. */
+  dark: "var(--neutral-1)",
 } as const;
 
-/**
- * A CARD ON A GROUND (2026-11-30, Kushagra: "the conflict resolution should have the smallest
- * blast radius"). In light a card separates by cast or hairline, never by fill, so a ground
- * never competes with it. In dark a card separates by being LIGHTER, and the ground at step 4
- * would sit above a step-2 card. So a ground re-scopes the seal for what it holds, in dark
- * only: cards, fields and marks inside it stand one step above it. Light is the seal unchanged.
- */
-export const surfaceOnGroundColor = {
-  light: surfaceColor.light,
-  dark: { rest: "var(--neutral-5)", hover: "var(--neutral-6)", active: "var(--neutral-7)" },
-} as const;
 
 /**
  * THE PAGE (§10, §13, 2026-08-20) — the ground the library has always presupposed and never
@@ -2106,7 +2102,8 @@ export const surfaceOnGroundColor = {
  */
 export const pageColor = {
   light: surfaceColor.light.rest,
-  dark: "var(--neutral-1)",
+  /* Step 2 since 2026-12-02, so the ground has a step below it. */
+  dark: "var(--neutral-2)",
 } as const;
 
 /**

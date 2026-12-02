@@ -23,6 +23,7 @@ import {
 import { dress, groundColor, pageColor, surfaceColor } from "./config.ts";
 import {
   alphaBackdrop,
+  sealColor,
   apcaLc,
   buildScale,
   buildScaleFor,
@@ -702,14 +703,16 @@ describe("the alpha ramp composites back to its step (§10)", () => {
   // decided 2026-08-06): a literal is used directly, dark's var(--neutral-2) resolves
   // through the generated scale. If the emitter's backdrop ever diverges from the seal,
   // this recomposition misses its step.
-  const seal = (mode: Mode): string => {
-    const rest: string = surfaceColor[mode].rest;
-    if (!rest.startsWith("var(")) return rest;
-    return buildScale("neutral", mode).steps[Number(rest.match(/--neutral-(\d+)/)![1]!) - 1]!;
+  // Over the PAGE (2026-12-02): the dark card left the page's step, and the ramp follows the
+  // backdrop the tints are solved from rather than the card.
+  const page = (mode: Mode): string => {
+    const named: string = pageColor[mode];
+    if (!named.startsWith("var(")) return named;
+    return buildScale("neutral", mode).steps[Number(named.match(/--neutral-(\d+)/)![1]!) - 1]!;
   };
-  it("every alpha value lands on its solid step over the seal it sits on", () => {
+  it("every alpha value lands on its solid step over the page it is solved over", () => {
     for (const mode of MODES) {
-      const backdrop = toRgb(seal(mode))!;
+      const backdrop = toRgb(page(mode))!;
       for (const tone of TONES) {
         const s = buildScale(tone, mode);
         s.alpha.forEach((value, i) => {
@@ -1090,7 +1093,10 @@ describe("the ink ladder renders its stated targets, in every family and both mo
         // family that changed its loud step fails here rather than being silently re-measured.
         const ink = scale.steps[(tone === "neutral" ? 12 : 11) - 1]!;
         const neutral = buildScale("neutral", mode);
-        const beds = [mode === "dark" ? neutral.steps[1]! : "#ffffff", neutral.steps[0]!];
+        // The two beds config names: the card's seal and the page (read, not assumed: the dark
+        // seal moved to step 3 and the page to step 2 on 2026-12-02).
+        const beds = [sealColor(mode), alphaBackdrop(mode)];
+        void neutral;
         for (const [slot, target] of [
           ["muted", inkLc.muted],
           ["faint", inkLc.faint],
@@ -1189,8 +1195,9 @@ describe("the standard-mode dress report — measured to know, never to validate
     it(`prints where ${mode}'s resting dress sits against the tiers`, () => {
       const neutral = buildScale("neutral", mode);
       const step = (n: number) => neutral.steps[n - 1]!;
-      const page = step(1);
-      const seal = mode === "dark" ? step(2) : "#ffffff";
+      void step;
+      const page = alphaBackdrop(mode);
+      const seal = sealColor(mode);
       // The GROUND joins the report's bed set 2026-08-26 (audit). The resting edges are solved
       // against the page and the seal — deliberately, because a resting value is dress and
       // adding a bed to that solve would MOVE it — but `--color-ground` is a third surface the
@@ -1323,7 +1330,7 @@ describe("the invalid edge clears the non-text floor, in both modes (§8, WCAG 1
       const neutral = buildScale("neutral", mode);
       const edge = mode === "dark" ? destructive.steps[10]! : destructive.solid;
       // --color-surface is the field's fill: white in light, neutral-2 in dark.
-      const surfaces = [mode === "dark" ? neutral.steps[1]! : "#ffffff", neutral.steps[0]!];
+      const surfaces = [sealColor(mode), alphaBackdrop(mode)];
       for (const surface of surfaces) {
         expect(Math.abs(apcaLc(edge, surface)), `${mode} invalid edge vs ${surface}`).toBeGreaterThanOrEqual(
           NON_TEXT,
@@ -1361,8 +1368,8 @@ describe("the glyph clears the floor a small mark owes, at the family's own chro
 
   for (const mode of MODES) {
     it(`${mode}: every family's glyph clears the non-text floor on BOTH beds`, () => {
-      const page = buildScaleFor(resolveTone(tones.neutral), mode, "srgb").steps[0]!;
-      const seal = alphaBackdrop(mode);
+      const page = alphaBackdrop(mode);
+      const seal = sealColor(mode);
       for (const tone of TONES) {
         const { glyph } = buildScale(tone, mode);
         for (const [bed, name] of [[page, "page"], [seal, "seal"]] as const) {
@@ -1432,7 +1439,7 @@ describe("the glyph clears the floor a small mark owes, at the family's own chro
      */
     const misses: string[] = [];
     for (const mode of MODES) {
-      const page = buildScaleFor(resolveTone(tones.neutral), mode, "srgb").steps[0]!;
+      const page = alphaBackdrop(mode);
       for (const tone of TONES) {
         const { solid } = buildScale(tone, mode);
         if (Math.abs(apcaLc(solid, page)) < apcaFloors.nonText) misses.push(`${tone}/${mode}`);

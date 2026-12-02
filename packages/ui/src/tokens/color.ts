@@ -35,7 +35,7 @@ import {
   type Mode,
   type ToneName,
 } from "./color-config.ts";
-import { groundColor, surfaceColor } from "./config.ts";
+import { groundColor, pageColor as pageColorConfig, surfaceColor } from "./config.ts";
 
 const toRgb = converter("rgb");
 const toOklch = converter("oklch");
@@ -224,19 +224,36 @@ export type Scale = {
  */
 const pageCache: Partial<Record<Mode, string>> = {};
 function pageColor(mode: Mode): string {
+  // The step config's page names (the dark page is step 2 since 2026-12-02, so a ground can sit below it).
+  const named = /--neutral-(\d+)/.exec(String(pageColorConfig[mode]));
   pageCache[mode] ??= buildScaleFor(
     resolveTone(tones.neutral),
     mode,
     "srgb",
     "normal",
     true,
-  ).steps[0]!;
+  ).steps[named ? Number(named[1]) - 1 : 0]!;
   return pageCache[mode]!;
+}
+
+/** The seal: the colour config's card rests on (dark step 3 since 2026-12-02). The solvers
+    hold their targets on it and on the page, the two surfaces every app puts text on. */
+const sealCache: Partial<Record<Mode, string>> = {};
+export function sealColor(mode: Mode): string {
+  const rest: string = surfaceColor[mode].rest;
+  if (!rest.startsWith("var(")) return rest;
+  sealCache[mode] ??= buildScaleFor(resolveTone(tones.neutral), mode, "srgb", "normal", true).steps[
+    Number(rest.match(/--neutral-(\d+)/)![1]!) - 1
+  ]!;
+  return sealCache[mode]!;
 }
 
 const backdropCache: Partial<Record<Mode, string>> = {};
 export function alphaBackdrop(mode: Mode): string {
-  const rest: string = surfaceColor[mode].rest;
+  // Solved over the page (2026-12-02): the dark card left the page's step for step 4, and an
+  // alpha ramp solved over it landed its edges on the card's own colour. The page is the
+  // backdrop the tints are solved from too, so the two ramps agree.
+  const rest: string = String(pageColorConfig[mode]);
   if (!rest.startsWith("var(")) return rest;
   if (!backdropCache[mode]) {
     const step = Number(rest.match(/--neutral-(\d+)/)![1]!);
@@ -298,7 +315,7 @@ function groundBed(mode: Mode): string {
 }
 
 /** The beds a RESTING edge is measured on: the page and the surface seal. */
-const restingBeds = (mode: Mode): readonly string[] => [pageColor(mode), alphaBackdrop(mode)];
+const restingBeds = (mode: Mode): readonly string[] => [pageColor(mode), sealColor(mode)];
 
 /**
  * The beds a CONFORMANCE floor is measured on — every ground the system paints, which is the
@@ -403,7 +420,7 @@ function solveControlEdge(
  * already conforms at rest in standard mode.
  */
 function solveGlyph(hue: number, vividness: number, mode: Mode, gamut: Gamut): string {
-  return solveSignal(hue, vividness, mode, gamut, [pageColor(mode), alphaBackdrop(mode)]);
+  return solveSignal(hue, vividness, mode, gamut, [pageColor(mode), sealColor(mode)]);
 }
 
 /**
@@ -495,7 +512,7 @@ export function solveRing(
  */
 export function solveInkFade(inkHex: string, mode: Mode, target: number): number {
   const page = pageColor(mode);
-  const seal = alphaBackdrop(mode);
+  const seal = sealColor(mode);
   const channels = (hex: string) =>
     [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
   const over = (bed: string, a: number) => {
@@ -922,7 +939,7 @@ export function colorDeclarations(
           return (lo + hi) / 2;
         };
         const step = (n: number) => hex(rgb.steps[n - 1]!);
-        const page = mode === "dark" ? hex(neutralRgb.steps[0]!) : [1, 1, 1];
+        const page = hex(pageColor(mode));
         const pct = (p: number) => `${(Math.min(1, Math.max(0, p)) * 100).toFixed(2)}%`;
         // A tint that lands on step n over the page. In light it IS the ramp's own alpha step
         // (its colour and its share, solved over white), so the page is exact and the hue is the

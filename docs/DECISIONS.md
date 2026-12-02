@@ -1140,9 +1140,9 @@ Material is only *situationally* correct — over a solid surface it blurs nothi
 
 **Each group's box is the ground** (§10's own "a bed inside a card that holds something quieter — a settings group"): the ground's fill, no sheen, no edge, still the plate's geometry and still the card's glass path, so inside a glass panel it reads the glass (RULES 5).
 
-**The ground stands a full step off its page** — light step 3, dark step 4 — with no hairline and no lighting; the fill is the boundary (RULES 13). The 2026-08-21 "absolute pair" survives in its direction (away from the page in each mode) and loses its size: half a rung read as nothing once the ground was a box people had to find.
+**The ground is the lowest layer** — light step 3 under its white page; dark step 1 under a page that moved to step 2 (2026-12-02) — with no hairline and no lighting; the fill is the boundary (RULES 13). Lighter reads as higher in dark, so the 2026-11-30 dark ground at step 4 sat ABOVE a step-2 card and read as the more raised of the two (Kushagra: "Its called ground ... Ground darkest"). The order in dark is now ground 1, page 2, card 3.
 
-**In dark a ground lifts the cards it holds** (`--color-surface-on-ground`, config's `surfaceOnGroundColor`): a card on a ground is step 5. Light is the seal unchanged, because a light card separates by cast or hairline. **The seal's light is even** in both modes, top to bottom (`--seal-glow`), so a box's colour is one colour.
+**A card on a ground is the card it always was.** The 2026-11-30 dark lift (`surfaceOnGroundColor`) is retired: with the ground below the page, every card already stands above it. A dead card recedes to the page's step (`--disabled-surface-fill`), since the live dark card now sits on the controls' dead step. The alpha ramp is solved over the page, and the edge and ink solves hold on the page and the card (`sealColor`). **The seal's light is even** in both modes, top to bottom (`--seal-glow`), so a box's colour is one colour.
 
 ### Tint over base: a fill is relative to the surface under it (2026-12-01, Kushagra, light)
 
@@ -1150,7 +1150,7 @@ Material is only *situationally* correct — over a solid surface it blurs nothi
 
 **The share is solved, the ink is the ramp's.** On the page the tint lands exactly on the step it replaced. In light the ink and share ARE the ramp's alpha step (`--{tone}-tint-{role}-ink` and `--{tone}-tint-{role}`), solved over white, so the hue is the step's own; in dark the share is solved toward step 12 (neutral) or 9. A tinted surface's controls (a notice's button) take `--tone-tint-raised*`, solved from step 3 to steps 4/5/6, over the surface's own colour. It replaces every "darker on a ground" step (`dressOnGroundShift`, `cardOnGroundShift`, the on-ground role re-points), which fixed one case each.
 
-**Laws.** `system/separation.browser.test.tsx`: every fill and hover keeps 0.6 of its page gap (at least one step) on a page, a card, a ground and a card on a ground; lines keep two steps. Both modes pass. **Dark is not yet judged by eye** and is the next branch.
+**Laws.** `system/separation.browser.test.tsx`: every fill and hover keeps 0.6 of its page gap (at least one step) on a page, a card, a ground and a card on a ground; lines keep two steps. Both modes pass; dark was judged by eye and shipped 2026-12-02.
 
 ### Interactive surfaces
 
