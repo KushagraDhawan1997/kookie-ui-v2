@@ -12,7 +12,7 @@ Job: Arrange. Place things on the page. This is your job, not the person's. A le
 
 ## Overview
 
-A Surface is a region of the page that other things sit on. Where a Card is an object, a Surface is the area that holds objects. It has a fill that is slightly different from the page, a thin border and a rounded corner, and it casts no shadow.
+A Surface is a region of the page that other things sit on. Where a Card is an object, a Surface is the area that holds objects. It sits a step below the page, with a rounded corner and no border or shadow.
 
 Use a Surface for a bounded area that holds several cards, such as a board or a gallery. You can also use one inside a card for a quieter region, such as a code sample, a key or a group of settings. For a single thing that people read, open or press, use a Card.
 

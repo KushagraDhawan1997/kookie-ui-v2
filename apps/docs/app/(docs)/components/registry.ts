@@ -166,7 +166,7 @@ const DECLARED: Entry[] = [
       {"name":"tones","title":"Tones","why":"Give `AlertDialogAction` a `tone` only when the action carries a meaning. Deleting a file uses `destructive`, while publishing a page has no risk and keeps the default tone."},
       {"name":"controlled","title":"Controlled","why":"An alert that your app raises, such as a warning that a session is ending, needs no trigger. Pass `open` and `onOpenChange`, and set `open` from your own logic."},
       {"name":"from-a-menu","title":"Opened from a menu","why":"A menu item cannot contain a trigger, so the item sets `open` in its `onClick` instead. The menu closes and the alert opens in its place."},
-      {"name":"rtl","title":"Right to left","why":"The alert follows the text direction around it. In a right-to-left region, Cancel sits on the right and the text starts at the right edge, with no extra prop."},
+      {"name":"rtl","title":"Right to left","why":"The alert follows the text direction around it. In an Arabic, right-to-left region, the keep button sits on the right and the text starts at the right edge, with no extra prop."},
     ],
     topics: [
       { title: "Asking the question", symbols: ["AlertDialog", "AlertDialogTrigger"] },
