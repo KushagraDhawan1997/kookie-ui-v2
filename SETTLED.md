@@ -82,9 +82,23 @@ When Kushagra settles something new, add its line here in the same change.
   a grey tint; their colour is in the words. (2026-12-01, dark 2026-12-02)
 - A solid pane's light is even, top to bottom, in both modes. It never fades, so a box inside
   a box shows no second band. (2026-11-30, light too 2026-12-01)
-- A toolbar inside a glass dialog, sheet or popover has real glass buttons, with no prop: Close,
-  the tools beside it, a Navigator's Back, an action row written as a toolbar. This is the one
-  exception to "one glass per stack". Other controls in the panel keep the on-glass look.
+- Every toolbar inside glass has raised glass buttons, with no prop, when the theme's material
+  is glass: in a dialog, sheet or popover, on a glass card or ground, and on a card inside any
+  of them, at any depth. This is the one exception to "one glass per stack". Other controls in
+  glass keep the tint. (2026-11-25 for panels, every depth 2026-12-05)
+- Words: "raised glass" is a control with its own lens and rim, like a toolbar button over a
+  picture. "Tint" is the flat look a control or layer takes inside glass. (2026-12-05)
+- Inside glass, a layer tints what is under it and never repaints it: a card lifts by a light
+  tint, a ground dips by a dark one, wells and medium controls take a well tint, a notice its
+  family's colour at a share, and lines and rails the glass line. A well on glass draws no
+  line. (2026-12-05)
+- A ground straight on content takes the theme's glass, frosted, with no elevation: no cast, no
+  rim, no lens. (2026-12-05)
+- In dark, a raised medium button is a light tint, so the picture's hue runs through it; it is
+  never a grey slab. (2026-12-05)
+- An off switch, checkbox or radio straight on content is its own small glass: the well tint
+  with frost behind it. (2026-12-05)
+- A tab strip runs to the pane's outer line, like any seam. (2026-12-05)
 - A solid notice's own buttons, the action and the X, are real glass with no prop when the
   theme uses glass. A glass notice never holds real glass: its buttons keep the on-glass look.
   Dialogs, sheets and popovers are a different case, because of the scrim behind them.
@@ -180,6 +194,14 @@ When Kushagra settles something new, add its line here in the same change.
   of the group's box, with no corner of its own; the box's corner rounds the first and last
   rows. Lines and hover together are fine here. The trailing control ends as far from the box
   as the words start from it. The divider under a lit row stays. (2026-11-27)
+- In a grouped row, a text field, a select and a stepper are one box: each keeps its fill,
+  draws no edge, and all share the stepper's width at the row's end. This replaces Apple's
+  boxless field ("consistency for now"). A slider, a segmented control and a text area still
+  take the whole row. (2026-12-05)
+- A card has no Close. Write a card like a dialog: a top toolbar only when it has buttons, the
+  title and its description together below it, actions in a toolbar written last. (2026-12-05)
+- A pressable row that does something destructive, like Sign out, takes the destructive tone.
+  (2026-12-05)
 - A `RowGroup`'s label and note sit as far from its box as a field's label and description sit
   from theirs. A group label looks like a field label: full ink, medium weight. (2026-11-27,
   label style 2026-11-30)

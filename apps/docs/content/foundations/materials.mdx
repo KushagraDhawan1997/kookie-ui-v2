@@ -41,10 +41,19 @@ always has content behind it, so it uses the theme's material without a prop.
 
 ## Glass doesn't stack
 
-A component inside a glass panel does not become a second layer of glass. It paints its fill at
-the panel's transparency and adds no glass effect of its own. A panel looks like glass because
-it filters the content behind it. Inside another glass panel, that content is already filtered,
-so a second filter adds cost and makes the inner panel look like a sticker.
+A component inside a glass panel does not become a second layer of glass. It tints what is
+under it instead of painting a colour of its own: a card lightens the glass, a ground darkens
+it, and fields and medium buttons take a soft tint. The colour of the content behind still runs
+through every layer. A panel looks like glass because it filters the content behind it. Inside
+another glass panel, that content is already filtered, so a second filter adds cost and makes
+the inner panel look like a sticker.
+
+Toolbars are the exception. A toolbar's buttons are raised glass at any depth when the theme
+is glass, so Close and an action row look the same on a dialog, a card or a card inside a
+dialog.
+
+A ground straight over content is frosted glass with no shadow, because it is a bed, not a
+panel that floats.
 
 A solid panel stops a marked region at its edge. You can still put glass inside a solid card
 when something inside it moves behind a control, such as a map. Mark that place explicitly:

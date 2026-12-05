@@ -4,6 +4,7 @@ import type { ComponentRefusals } from "../../system/refused.ts";
 import * as React from "react";
 
 import { usePageScope } from "../../system/page.tsx";
+import { BackdropContext } from "../../theme/theme.tsx";
 import { ScrollArea } from "../scroll-area/scroll-area.tsx";
 import { ShellScroll } from "../shell/shell.tsx";
 
@@ -24,6 +25,12 @@ export type GroupedListProps = ComponentRefusals & {
    * because a grouped list fills its region and rows scroll behind its bands.
    */
   fade?: boolean;
+  /**
+   * Set when a picture or other content sits behind the list, such as an image under a settings
+   * screen. Each group's box then takes the theme's glass, the way a `Card` with `backdrop`
+   * does. Unset, the list follows the nearest `<Box backdrop>` region.
+   */
+  backdrop?: boolean;
 };
 
 /**
@@ -46,13 +53,15 @@ export const GroupedListContext = React.createContext(false);
  * Apple's shape (UIKit's inset grouped table, SwiftUI's Form): the grouping belongs to the list,
  * never to a row or to the screen around it.
  */
-export function GroupedList({ className, fade = true, ...props }: GroupedListProps) {
+export function GroupedList({ className, fade = true, backdrop, ...props }: GroupedListProps) {
   const scope = usePageScope();
   const classes = className ? `kui-grouped-list ${className}` : "kui-grouped-list";
   const Scroller = scope?.kind === "pane" ? ShellScroll : ScrollArea;
-  return (
+  const list = (
     <GroupedListContext.Provider value={true}>
       <Scroller {...props} fade={fade} className={classes} />
     </GroupedListContext.Provider>
   );
+  // A stated backdrop opens the region for the groups inside, Card's own line (2026-12-05).
+  return backdrop === undefined ? list : <BackdropContext.Provider value={backdrop}>{list}</BackdropContext.Provider>;
 }

@@ -199,6 +199,39 @@ const cases = {
     }
     document.querySelector("[data-under-test]").append(list);
   },
+  // Four full buttons in one action row (2026-12-05).
+  "action-row": () => {
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    for (const name of ["Delete", "Cancel", "Save draft", "Save"]) {
+      const b = document.createElement("button");
+      b.className = "kui-control kui-button";
+      b.textContent = name;
+      row.append(b);
+    }
+    document.querySelector("[data-under-test]").append(row);
+  },
+  // A pane taller than the window with nothing scrolling inside it.
+  "contained-pane": () => {
+    const card = document.createElement("div");
+    card.className = "kui-surface kui-card";
+    card.style.cssText = "block-size: 3000px; overflow: visible";
+    card.textContent = "New event";
+    document.querySelector("[data-under-test]").append(card);
+  },
+  // A shortcut hint in a header, away from its button.
+  "shortcut-near-action": () => {
+    const k = document.createElement("kbd");
+    k.className = "kui-type kui-atom kui-kbd";
+    k.textContent = "⌘S";
+    k.style.cssText = "display: block; margin-block-start: 400px";
+    document.querySelector("[data-under-test]").append(k);
+  },
+  // A quiet button standing in a band.
+  "toolbar-glass": () => {
+    const b = document.querySelector("[data-under-test] .kui-toolbar .kui-button");
+    b.dataset.emphasis = "quiet";
+  },
   "accessible-name": () => {
     const b = document.createElement("button");
     b.className = "kui-control kui-button";

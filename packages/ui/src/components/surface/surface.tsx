@@ -5,7 +5,7 @@ import * as React from "react";
 
 import { composeRender, useMergedRefs, type RenderElement } from "../../system/render.ts";
 import { useClipWarning } from "../../system/clip.tsx";
-import { BackdropContext, ON_GLASS, useMaterial } from "../../theme/theme.tsx";
+import { BackdropContext, GlassScope, ON_GLASS, useMaterial } from "../../theme/theme.tsx";
 import type { Size } from "../../system/axes.ts";
 import { useSize } from "../../system/size.ts";
 
@@ -69,7 +69,14 @@ export function Surface({ size: sizeProp, render, className, style, children, re
   // file's own header already said it "participates in the scope already there". It now does:
   // asked with no backdrop of its own, the scope answers `on-glass` only inside a glass pane,
   // and a ground never expresses a thickness of its own.
-  const onGlass = useMaterial() === ON_GLASS;
+  //
+  // AND GLASS ITSELF ON CONTENT (2026-12-04, Kushagra). A ground placed straight in a backdrop
+  // region has the content behind it, which is what glass defends against, so it takes the
+  // theme's step like a card and opens its own glass scope. The old reason it refused ("a
+  // ground's backdrop is its own parent") holds only inside a pane.
+  const material = useMaterial();
+  const onGlass = material === ON_GLASS;
+  const glass = !onGlass && material !== "solid";
   const merged = {
     /**
      * THE CONSUMER'S PROPS COME FIRST, and the two `undefined`s below are the identity — do
@@ -87,7 +94,7 @@ export function Surface({ size: sizeProp, render, className, style, children, re
     "data-emphasis": undefined,
     ref: setRoot,
     "data-size": size,
-    "data-material": onGlass ? ON_GLASS : undefined,
+    "data-material": onGlass || glass ? material : undefined,
     className: className ? `kui-surface kui-ground ${className}` : "kui-surface kui-ground",
     style,
   };
@@ -114,6 +121,13 @@ export function Surface({ size: sizeProp, render, className, style, children, re
    * glass, a full backdrop read per paint, blurring a flat opaque colour — which is precisely
    * what the selectivity rule exists to stop. The escape is unchanged: a member that states its
    * own `backdrop`, or opens a fresh region inside, still resolves the theme's material.
+   *
+   * EXCEPT STRAIGHT ON CONTENT (2026-12-05, Kushagra: a ground over a picture should feel like
+   * ground, frosted, with no elevation). There the ground takes the theme's glass, so it is a
+   * glass pane after all: it opens the pane scope, its members go on-glass, and its toolbars are
+   * raised glass like any toolbar in glass. Inside a pane, or with no content behind it, the
+   * paragraph above still holds.
    */
+  if (glass) return <GlassScope material={material}>{content}</GlassScope>;
   return <BackdropContext.Provider value={false}>{content}</BackdropContext.Provider>;
 }

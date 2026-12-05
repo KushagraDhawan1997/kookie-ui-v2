@@ -2425,6 +2425,57 @@
   }
 }
 
+/* (A grouped list's box is a ground, so it takes the same arm, 2026-12-05.) */
+/* A GROUND ON GLASS IS FROSTED, NOT RAISED (2026-12-04, Kushagra: "it should feel more like
+   ground, and shouldnt take elevation"). Straight on content a ground takes the theme's glass
+   (surface.tsx), but it is a bed: it keeps the frost and drops everything that lifts a pane,
+   the cast, the pool, the rim and the glint, as it does on solid. */
+.kui-surface.kui-ground[data-material^="g"],
+.kui-surface.kui-card.kui-plate[data-material^="g"] {
+  --kui-sf-cast: 0 0 0 0 transparent;
+  --kui-sf-pool: 0 0 0 0 transparent;
+  --kui-sf-light: none;
+  /* Frosted in every engine: a ground takes no lens (no bezel, no bend), so the blur the lens
+     would run is stated here instead, the frost row the lens-less engines already paint. */
+  --kui-sf-glass-filter: var(--kui-m-material-filter-frost);
+}
+.kui-surface.kui-ground[data-material^="g"]::before,
+.kui-surface.kui-ground[data-material^="g"]::after,
+.kui-surface.kui-card.kui-plate[data-material^="g"]::before,
+.kui-surface.kui-card.kui-plate[data-material^="g"]::after {
+  content: none;
+}
+
+/* INSIDE GLASS, A LAYER IS A TINT (2026-12-05, Kushagra). A card or ground inside a glass pane
+   repainted its own solid colour at the veil's alpha, so a white card on light glass read as
+   paper and the picture's colour died one layer in. It now tints what is under it: a card
+   lifts by the light tint, a ground (and a grouped list's box) dips by the dark one. */
+.kui-surface.kui-card[data-material="on-glass"] {
+  --kui-sf-fill: var(--material-glass-lift);
+}
+.kui-surface.kui-ground[data-material="on-glass"],
+.kui-surface.kui-card.kui-plate[data-material="on-glass"] {
+  --kui-sf-fill: var(--material-glass-dip);
+}
+/* A notice inside glass is its family's colour, see-through (2026-12-05): the same tint
+   rule, so the picture runs through it and the words still sit on their family. */
+.kui-surface.kui-notice[data-material="on-glass"] {
+  --kui-sf-fill: color-mix(in srgb, var(--tone-solid) var(--material-glass-tint), transparent);
+  /* Its own controls: the glass well over the notice's veil, as on any glass (the raised tint
+     resolved against a see-through bed and barely moved under the pointer). */
+  --kui-bed-soft: var(--material-glass-well);
+  --kui-bed-soft-hover: var(--material-glass-well-hover);
+  --kui-bed-soft-active: var(--material-glass-well-active);
+}
+/* And the lines and rails inside glass are tints (2026-12-05, Kushagra: "Separators look
+   weird"). A tab bar's line, a separator and a slider's rail kept their solid grey and drew
+   white strokes across the picture; inside glass they take the pane's glass line and the well
+   tint. (0,2,0) beats the generated per-child roles at (0,1,0). */
+:is(.kui-surface[data-material^="g"], .kui-surface[data-material="on-glass"]) * {
+  --color-border: var(--material-glass-border);
+  --color-track: var(--material-glass-well);
+}
+
 /* The floating paint (§22) — LAST in this file on purpose, and a re-point of the surface
    layer's ONE box-shadow site rather than a second one — the package-wide count law in
    recipes.test.ts is where a new consumer fails first, and the number lives THERE and is
@@ -2959,8 +3010,18 @@
 
 /* A toolbar written first or last in a card (or straight inside a layout box that is the
    card's column) is its band or its action row, and sits on the outer line. */
+/* NOT IN A FLOATING ROW (2026-12-01, Kushagra: "the red line is where it should be at, its
+   beyond it why"). A row marked `data-float` is placed by its own padding, already on the outer
+   line; pulling its toolbar out as well put it 15px past the line, 9px from the wall. */
 .kui-surface > .kui-toolbar:is(:first-child, :last-child),
-.kui-surface > .kui-box > .kui-toolbar:is(:first-child, :last-child) {
+.kui-surface > .kui-box:not([data-float]) > .kui-toolbar:is(:first-child, :last-child) {
+  margin-inline: calc(-1 * var(--kui-sf-in, 0px));
+}
+
+/* A TAB STRIP IS A SEAM AND RUNS TO THE OUTER LINE (2026-12-05, Kushagra: "the tabs aren't
+   extending to outer safe area"; RULES 35). Its rule reaches as far as the boxes above and below
+   it, not just the words. In a band it is already on the band's line and is left alone. */
+.kui-surface .kui-tabs-list:not(.kui-toolbar *) {
   margin-inline: calc(-1 * var(--kui-sf-in, 0px));
 }
 

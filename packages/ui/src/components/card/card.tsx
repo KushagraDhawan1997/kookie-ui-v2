@@ -135,6 +135,8 @@ export function Card({
   // A CARD IS ITS OWN REGION, NOT PART OF THE PANE'S PAGE (2026-11-03, Kushagra: "lets do
   // it"). What is inside cannot claim the pane's title, so a Navigator in a card draws its own
   // band in the card, the way it does in a dialog, instead of taking the pane's.
+  // Its toolbars are raised glass in a glass theme, as every toolbar in glass is (2026-12-05,
+  // PanelBandScope in theme.tsx).
   return (
     <GlassScope material={material}>
       <CardScope>

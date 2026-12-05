@@ -490,18 +490,22 @@ export function useMaterial(opts?: { backdrop?: boolean }): SurfaceMaterial {
   return (opts?.backdrop ?? region) ? step : "solid";
 }
 
+/** True when this element sits straight on content in a backdrop region, with no pane between:
+    the place where a control is its own small piece of glass (2026-12-05). */
+export function useOnContent(): boolean {
+  const m = useMaterial();
+  return m !== "solid" && m !== ON_GLASS;
+}
+
 /** Marks a subtree as sitting on a pane. Every member that paints marks — a glass pane so its
     members go on-glass, a solid pane so its members know they stand on calm ground and stop
     expressing the theme's material (the selectivity rule's second half: a button on an opaque
     card never wears glass the card itself refused). */
 export function GlassScope({
   material,
-  panel = false,
   children,
 }: {
   material: SurfaceMaterial;
-  /** True for a dialog, a sheet and a popover: the panes whose bands are glass again. */
-  panel?: boolean;
   children: React.ReactNode;
 }) {
   // The pane RESETS the region (2026-08-19): its own face is the ground its members stand on,
@@ -513,20 +517,13 @@ export function GlassScope({
   // card re-open glass-on-glass through the stale outer region.
   return (
     <PaneContext.Provider value={material === "solid" ? "solid" : "glass"}>
-      {/* Every pane says whether it is a panel, so a card inside a dialog says it is not and
-          a toolbar on that card is not taken for the dialog's band (PanelBandScope). */}
-      <PanelPaneContext.Provider value={panel}>
-        <BackdropContext.Provider value={false}>{children}</BackdropContext.Provider>
-      </PanelPaneContext.Provider>
+      <BackdropContext.Provider value={false}>{children}</BackdropContext.Provider>
     </PaneContext.Provider>
   );
 }
 
-/** Whether the nearest pane is a dialog, a sheet or a popover. */
-const PanelPaneContext = React.createContext(false);
-
 /**
- * A panel's band is glass again (2026-11-25, Kushagra: "Needs glass", then yes to making it the
+ * A toolbar in glass is raised glass. It began as a panel's band (2026-11-25, Kushagra: "Needs glass", then yes to making it the
  * default; and of why a panel and not a notice, "those have a scrim behind, so its not apples
  * to apples"). Inside a glass panel a member resolves `on-glass`: the veil with no filter and no
  * lens, because the panel already spent the backdrop. That rule holds for the panel's CONTENT.
@@ -535,17 +532,19 @@ const PanelPaneContext = React.createContext(false);
  * them. So a Toolbar in a glass dialog, sheet or popover clears the pane mark and marks its own
  * region, and its controls express the theme's material like any band over content.
  *
- * Only under a GLASS pane that is a PANEL. A Toolbar on a Card inside that dialog stands on the
- * card, which is a pane of its own and not a panel, so it follows the card; a glass Notice is
- * not a panel either (same day: "we dont need to allow glass on glass notice"); and outside
- * any pane nothing changes. A `ToolbarGroup` inside the band is the
+ * It was limited to a GLASS pane that is a PANEL until 2026-12-05, when it widened to every
+ * glass pane (below): a toolbar on a card, on a ground or in a card inside a dialog is raised
+ * glass too. Outside any glass pane nothing changes. A `ToolbarGroup` inside the band is the
  * glass capsule and scopes its own buttons back to `on-glass`, so the stack is still one glass
  * deep from the band down.
  */
 export function PanelBandScope({ children }: { children: React.ReactNode }) {
+  // EVERY TOOLBAR IN GLASS IS RAISED GLASS (2026-12-05, Kushagra: "Yes, when themes material
+  // allows", to toolbar buttons being raised glass however deep they sit). Not only a panel's
+  // bands now: a toolbar on a card on a glass ground clears the mark too. A solid theme never
+  // makes a glass pane, so there nothing changes.
   const pane = React.use(PaneContext);
-  const panel = React.use(PanelPaneContext);
-  if (pane !== "glass" || !panel) return children;
+  if (pane !== "glass") return children;
   return (
     <PaneContext.Provider value={null}>
       <BackdropContext.Provider value={true}>{children}</BackdropContext.Provider>

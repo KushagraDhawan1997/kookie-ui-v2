@@ -863,8 +863,13 @@ describe("a popover is made of what the app is made of (§10, §31)", () => {
     expect(computed(inner, "backdrop-filter"), "and it is spending the backdrop twice").toBe(
       "none",
     );
-    const alpha = (c: string) =>
-      c.includes("/") ? parseFloat(c.slice(c.lastIndexOf("/") + 1)) : 1;
+    const alpha = (c: string) => {
+      // Both spellings of a translucent colour: `color(... / a)` and `rgba(r, g, b, a)`. The
+      // inside-glass tints (2026-12-05) compute to the second, which the slash-only reader
+      // took for opaque.
+      const m = c.match(/\/\s*([\d.]+)\s*\)$/) ?? c.match(/^rgba\([^)]*,\s*([\d.]+)\)$/);
+      return m ? parseFloat(m[1]!) : 1;
+    };
     expect(
       alpha(computed(inner, "background-color")),
       "the card sealed itself onto the panel",

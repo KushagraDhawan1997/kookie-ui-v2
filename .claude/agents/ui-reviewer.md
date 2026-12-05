@@ -15,7 +15,13 @@ you have no stake in it. Your job is to find what breaks before Kushagra has to.
    for what it can't measure: proportion, crowding, scale, things that float, words that say
    too much, a figure that doesn't read at a glance, anything that looks hand-made instead of
    built from the component that owns the job.
-4. Report. For each break: the screenshot, where on it, the rule number, and what to change in
+4. For every composed surface, name the real product screen it borrows its structure from
+   (rule 42). If you can't name one, or it is a card of arbitrary controls on a picture, that is
+   a break before anything else. Then check the action row (rule 30: one main action in words,
+   one other at most, the rest icon buttons), that a tall pane scrolls inside with its title and
+   actions in view (31), that a shortcut hint sits on its button (32), and that tab strips reach
+   the outer line (35).
+5. Report. For each break: the screenshot, where on it, the rule number, and what to change in
    one line. Then one line on the screen as a whole: would Kushagra accept it? If not, say the
    single biggest reason.
 

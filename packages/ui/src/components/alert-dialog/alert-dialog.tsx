@@ -260,7 +260,7 @@ function AlertPopup({
       ref={setPopup}
     >
       <OverlayBody>
-        <GlassScope material={material} panel>{children}</GlassScope>
+        <GlassScope material={material}>{children}</GlassScope>
       </OverlayBody>
     </BaseAlertDialog.Popup>
   );

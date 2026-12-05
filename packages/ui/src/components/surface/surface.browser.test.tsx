@@ -369,8 +369,17 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
     expect(parseFloat(computed(root, "padding-top"))).toBeGreaterThan(0);
   });
 
-  it("CLOSES the region — a card on a ground is not over content (§10, 2026-08-26)", () => {
+  it("a ground over content is frosted glass, and a card on it stands on that glass (§10, 2026-12-05)", () => {
     /**
+     * REVERSED AGAIN 2026-12-05 (Kushagra, of a ground inside a glass card: "it almost seems
+     * like frosted glass, and thats the right pattern", then "it should feel more like ground,
+     * and shouldnt take elevation"). A ground straight on content no longer paints opaquely: it
+     * takes the theme's glass as a frosted bed with no lift. So the region does not reach a
+     * card on it as a second glass; the card resolves on-glass, the ground having spent the
+     * backdrop. What the 2026-08-26 audit guarded still holds: the held card reads no backdrop
+     * of its own, so nothing blurs twice.
+     *
+     * The history, kept:
      * REVERSED 2026-08-26 (audit). This law used to assert the opposite — that a card inside a
      * marked region is "the card it would have been" with the Surface removed — and that was
      * the defect written down as a guarantee. A ground PAINTS, opaquely and by construction
@@ -397,8 +406,11 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
         </Box>
       </Theme>,
     );
-    expect(onGround.dataset["material"], "the region leaked through an opaque ground").toBeUndefined();
-    expect(computed(onGround, "backdrop-filter")).toBe("none");
+    expect(onGround.dataset["material"], "a card on a glass ground is a second glass").toBe("on-glass");
+    expect(computed(onGround, "backdrop-filter"), "the card blurs what the ground already blurred").toBe("none");
+    const bed = onGround.closest<HTMLElement>(".kui-ground")!;
+    expect(bed.dataset["material"], "a ground over content stayed opaque").toBe("g3");
+    expect(computed(bed, "box-shadow"), "a ground over content took elevation").not.toMatch(/rgba?\([^)]*[1-9]/);
     // THE NEGATIVE CONTROL: the same card with no ground under it IS glass, or "it is solid"
     // is a fact about the fixture rather than about the ground.
     const onPage = held(
@@ -420,7 +432,9 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
       </Theme>,
     );
     expect(stated.dataset["material"], "a ground vetoed an explicit statement").toBe("g3");
-    // And the ground itself never filters.
+    // And the ground over content FROSTS (2026-12-05): a blur, but no lens, because a bed has
+    // no bezel to bend. It used to assert that a ground never filters, which was the opaque
+    // ground's law.
     const ground = within(
       mounted(
         <Theme material="3">
@@ -432,7 +446,8 @@ describe("a ground, not an object (§10, 2026-08-20)", () => {
       ),
       ".kui-ground",
     );
-    expect(computed(ground, "backdrop-filter")).toBe("none");
+    expect(computed(ground, "backdrop-filter"), "a ground over content did not frost").toContain("blur(");
+    expect(computed(ground, "backdrop-filter"), "a ground took the lens").not.toContain("url(");
   });
 
   it("…but opens no PANE scope: inside glass, its members stay on-glass (§10)", () => {

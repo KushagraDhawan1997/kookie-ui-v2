@@ -1788,7 +1788,13 @@ describe("a portalled panel is glass again — the escape the stacking rule need
     // nothing and the filter alone would pass on an opaque card.
     expect(inner.dataset["material"]).toBe("on-glass");
     expect(computed(inner, "backdrop-filter")).toBe("none");
-    const alpha = (c: string) => (c.includes("/") ? parseFloat(c.slice(c.lastIndexOf("/") + 1)) : 1);
+    const alpha = (c: string) => {
+      // Both spellings of a translucent colour: `color(... / a)` and `rgba(r, g, b, a)`. The
+      // inside-glass tints (2026-12-05) compute to the second, which the slash-only reader
+      // took for opaque.
+      const m = c.match(/\/\s*([\d.]+)\s*\)$/) ?? c.match(/^rgba\([^)]*,\s*([\d.]+)\)$/);
+      return m ? parseFloat(m[1]!) : 1;
+    };
     expect(alpha(computed(inner, "background-color")), "the card sealed itself onto the panel").toBeLessThan(1);
   });
 });

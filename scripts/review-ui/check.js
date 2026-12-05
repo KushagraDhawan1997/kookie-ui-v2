@@ -379,6 +379,86 @@
       },
     },
     {
+      // RULES.md 30 (2026-12-05, Kushagra: "4 full size buttons? My main action is Save here and
+      // secondary is Save draft. Why is cancel and delete not icon buttons?"). An action row
+      // holds the main action and at most one other in words; the rest are icon buttons.
+      id: "action-row",
+      run(scope, out) {
+        const texts = own(scope, ".kui-button:not([data-icon-only])").filter(
+          (b) => !b.closest(".kui-segmented, [role=menu], [role=listbox], .kui-notice-action"),
+        );
+        // A row is the buttons that share a band (a Toolbar) or a parent and a line on screen.
+        const rows = new Map();
+        for (const b of texts) {
+          // The band, or the nearest container (three levels up at most) holding another one.
+          let key = b.closest(".kui-toolbar");
+          if (!key) {
+            key = b.parentElement;
+            for (let i = 0; i < 3 && key && !texts.some((o) => o !== b && key.contains(o)); i++) key = key.parentElement;
+          }
+          const top = Math.round(b.getBoundingClientRect().top / 4);
+          const list = rows.get(key) ?? [];
+          list.push({ b, top });
+          rows.set(key, list);
+        }
+        for (const list of rows.values()) {
+          const byLine = new Map();
+          for (const { b, top } of list) byLine.set(top, [...(byLine.get(top) ?? []), b]);
+          for (const line of byLine.values())
+            if (line.length > 2)
+              out(line[2], `${line.length} text buttons in one action row: ${line.map(describe).join(", ")}. Keep the main action and one other in words; make the rest icon buttons.`);
+        }
+      },
+    },
+    {
+      // RULES.md 4 (2026-12-05, Kushagra: "We always use glass buttons in toolbar as a rule").
+      // A button standing in a band is glass, which a quiet button can't be: it has no face. A
+      // quiet button inside a ToolbarGroup is the group's own item, and the group is the glass.
+      id: "toolbar-glass",
+      run(scope, out) {
+        for (const b of own(scope, '.kui-toolbar .kui-button[data-emphasis="quiet"]'))
+          if (!b.closest(".kui-toolbar-group"))
+            out(b, `${describe(b)} is a quiet button in a band. Toolbar buttons are glass: leave its emphasis at the default and give the Toolbar backdrop.`);
+      },
+    },
+    {
+      // RULES.md 31 (2026-12-05: "isn't it wrong to have a UI for which I have to scroll so
+      // much, without seeing its close and start?"). A pane taller than the window scrolls
+      // inside, so its title and its actions stay in view.
+      id: "contained-pane",
+      run(scope, out) {
+        const panes = own(scope, '.kui-card, [role="dialog"]').filter((p) => !p.parentElement.closest(".kui-card"));
+        for (const pane of panes) {
+          if (pane.getBoundingClientRect().height <= window.innerHeight) continue;
+          const scrolls = [...pane.querySelectorAll("*")].some((el) => {
+            const o = getComputedStyle(el).overflowY;
+            return (o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight + 1;
+          });
+          if (!scrolls)
+            out(pane, `${describe(pane)} is taller than the window and doesn't scroll inside, so its title or its actions are out of view. Contain it: a band, a ScrollArea, an action row.`);
+        }
+      },
+    },
+    {
+      // RULES.md 32 (2026-12-05: "this save with S is not near save button"). A shortcut hint
+      // sits on the action it triggers: inside its button, its menu item or its tooltip.
+      id: "shortcut-near-action",
+      run(scope, out) {
+        for (const k of own(scope, ".kui-kbd")) {
+          if (k.closest("button, [role=menuitem], [role=option], [role=tooltip], .kui-tooltip")) continue;
+          const r = k.getBoundingClientRect();
+          const near = own(scope, ".kui-button").some((b) => {
+            const q = b.getBoundingClientRect();
+            const dx = Math.max(q.left - r.right, r.left - q.right, 0);
+            const dy = Math.max(q.top - r.bottom, r.top - q.bottom, 0);
+            return Math.hypot(dx, dy) <= 16;
+          });
+          if (!near)
+            out(k, `${describe(k)} is a shortcut hint away from the action it triggers. Put it in that button, menu item or tooltip.`);
+        }
+      },
+    },
+    {
       id: "accessible-name",
       run(scope, out) {
         for (const b of own(scope, "button, [role=button]"))

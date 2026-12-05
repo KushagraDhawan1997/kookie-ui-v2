@@ -676,12 +676,16 @@ describe("glass and the grip (§10, §26, 2026-08-24)", () => {
       // so a return to the solid grip fails here rather than passing quietly.
       expect(computed(thumb, "background-color")).not.toBe(colorOn(thumb, "var(--color-thumb)"));
       expect(computed(thumb, "box-shadow")).toBe("none");
-      // And the track, which has no border to draw one with (the well stands it down by
-      // width), gets its boundary from the annulus: the pane's own pigment hairline, so a
-      // control inside a glass card is not a shape you have to guess at.
+      // REVERSED 2026-12-05 (Kushagra, of the glass hairline round a well: "the outline seems
+      // like visually dated"). The track used to take its boundary from the annulus, the pane's
+      // pigment hairline. Inside glass a well is a tint and draws no line: the ring stays in
+      // place (nothing shifts) and paints nothing, and the well's fill is the boundary.
       const ring = getComputedStyle(within(host, ".kui-segmented"), "::after");
       expect(ring.content).toBe('""');
-      expect(ring.backgroundColor).toBe(colorOn(thumb, "var(--material-glass-border)"));
+      expect(ring.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(computed(within(host, ".kui-segmented"), "background-color")).toBe(
+        colorOn(thumb, "var(--material-glass-well)"),
+      );
     });
   }
 });

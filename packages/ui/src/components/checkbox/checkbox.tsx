@@ -6,6 +6,7 @@ import * as React from "react";
 
 import type { Size } from "../../system/axes.ts";
 import { useSize } from "../../system/size.ts";
+import { useOnContent } from "../../theme/theme.tsx";
 import { CHECK_PATH } from "../../system/glyphs.ts";
 import { glyphStroke } from "../../tokens/config.ts";
 
@@ -79,6 +80,8 @@ export type CheckboxProps = ComponentRefusals & Omit<
 export function Checkbox({ size: sizeProp, className, ref, ...props }: CheckboxProps) {
   // §28 — a Field states the whole unit's index; an explicit prop here always wins.
   const size = useSize(sizeProp);
+  // Straight on content in a backdrop region, a mark is its own small glass (2026-12-05).
+  const onContent = useOnContent();
   return (
     <BaseCheckbox.Root
       // The honest ref type (audit 2026-08-05, D12): Base UI's root renders a <span> with the
@@ -93,6 +96,7 @@ export function Checkbox({ size: sizeProp, className, ref, ...props }: CheckboxP
           : "kui-control kui-mark kui-checkbox"
       }
       data-size={size}
+      data-on-content={onContent || undefined}
       // Fixed identity, not API (TextField's pattern): the tone indirection needs a family to
       // resolve --tone-solid against for the ON state, and accent is what §11 assigns every
       // binary control. The resting box does NOT read this family — it wears --color-border,

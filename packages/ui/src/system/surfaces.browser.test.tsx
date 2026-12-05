@@ -29,6 +29,7 @@ import { Checkbox } from "../components/checkbox/checkbox.tsx";
 import { Notice } from "../components/notice/notice.tsx";
 import { Radio, RadioGroup } from "../components/radio/radio.tsx";
 import { Text } from "../components/text/text.tsx";
+import { Surface } from "../components/surface/surface.tsx";
 
 /**
  * The alpha of a resolved colour, CALIBRATED before it is used (the 2026-08-08 lesson, and the
@@ -310,10 +311,14 @@ describe("the dead fill is a VEIL on glass, never a veil of a veil (§10, 2026-0
       { theme: { appearance: "light" } },
     );
     const solidMark = within(solid, ".kui-checkbox");
+    // REBASED 2026-12-05: inside glass an off mark draws the pane's glass line (Kushagra, of the
+    // solid grey outlines on glass), so the member's edge is that tint rather than the solid
+    // card's ramp step. What must still not arrive is the pane's opaque twin, asserted below.
     expect(
       computed(mark, "border-top-color"),
-      "the pane's opaque twin leaked into a member that has no veil",
-    ).toBe(computed(solidMark, "border-top-color"));
+      "an off mark inside glass lost the glass line",
+    ).toBe(colorOn(mark, "var(--material-glass-border)"));
+    expect(alphaOf(computed(mark, "border-top-color")), "the glass line went opaque").toBeLessThan(1);
     // The calibration: the value that must NOT have arrived is a real, different one, and the
     // ramp is where that is still true.
     expect(alphaOf(computed(solidMark, "border-top-color")), "the dress edge left the ramp too").
@@ -531,6 +536,35 @@ describe("a glass pane hands its missing border back as padding (§10, 2026-10-1
       expect(glass.x, `${step}: the content moved sideways`).toBeCloseTo(solid.x, 2);
       expect(glass.y, `${step}: the content moved down`).toBeCloseTo(solid.y, 2);
       expect(glass.h, `${step}: the pane changed height`).toBeCloseTo(solid.h, 2);
+    }
+  });
+});
+
+/**
+ * INSIDE GLASS, A LAYER IS A TINT (2026-12-05, Kushagra: "I think it has to do with fill"). A
+ * card or ground inside a glass pane used to repaint its own solid colour at the veil, so the
+ * picture's colour died one layer in. A card now lifts by the light tint and a ground dips by
+ * the dark one, in both modes.
+ */
+describe("inside glass a card lifts and a ground dips, by a tint", () => {
+  it("a card inside a glass pane paints the lift; a ground paints the dip", () => {
+    for (const appearance of APPEARANCES) {
+      const host = mounted(
+        <Card backdrop>
+          <Card data-t="card">Body</Card>
+          <Surface data-t="ground">Body</Surface>
+        </Card>,
+        { theme: { appearance, material: "3" } },
+      );
+      const card = host.querySelector<HTMLElement>('[data-t="card"]')!;
+      const ground = host.querySelector<HTMLElement>('[data-t="ground"]')!;
+      expect(card.dataset["material"], `${appearance}: wrong fixture`).toBe("on-glass");
+      expect(computed(card, "background-color"), `${appearance}: the card repainted itself`).toBe(
+        colorOn(card, "var(--material-glass-lift)"),
+      );
+      expect(computed(ground, "background-color"), `${appearance}: the ground repainted itself`).toBe(
+        colorOn(ground, "var(--material-glass-dip)"),
+      );
     }
   });
 });

@@ -72,6 +72,20 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
   on their own scale.
 - Size 2 on a touch screen is 44px tall, which is the touch target by default.
 - Size 1, and a denser theme, are deliberate choices. Don't apply touch-target or size rules to
+- One main action in words, one other at most. An action row says what the pane is for: the main action (loud) and at most one secondary (medium) carry words.
+- A tall pane scrolls inside. A pane taller than its space keeps its title and Close at the top and its actions at the bottom in view, and only the middle scrolls: a band, a `ScrollArea`, an action row.
+- A shortcut hint sits on its action: inside its button, its menu item or its tooltip, never in a header away from it.
+- Scroll bleeds. A scroller reaches the pane's edges, its scrollbar sits at the edge, and the padding moves inside it.
+- Glass goes where content passes behind. Floating bands, toolbars and controls over a picture are glass.
+- A pane's seams run wall to wall. A tab strip or a section rule across a pane reaches the pane's outer line; it never floats in the middle.
+- Nothing shifts. A list, an accordion or a panel keeps its width whatever is open in it, and a state change (Back appearing, a selection, a load) never moves what is already there.
+- Text rests at medium, never bold. Three weights; headings and page titles are medium.
+- Accent is pure. The accent never paints a faded fill: medium buttons and quiet hovers are neutral, and resting icons are neutral.
+- Rows choose, buttons do. Picking one thing from a list is rows in one column, never a grid of buttons.
+- A form has one grid. Each field reads label, control, description, error.
+- Function before looks. Never drop a control a real user needs to make a screen look calmer.
+- Name the real screen before you build. Every screen, example, figure and test page starts from a named moment in a real product (the Clock app's alarm list, a booking panel, Maps' place sheet): borrow its structure, never its look, and use only the controls that screen really has.
+- Narrow windows behave like phones. The sidebar becomes a tab bar; controls keep full touch height.
   them, and don't flag them.
 - No invisible hit area added around controls as a system mechanism. The mark family, controls
   that are their own mark such as Checkbox, is the one exception.
@@ -137,9 +151,23 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
   a grey tint; their colour is in the words. (2026-12-01, dark 2026-12-02)
 - A solid pane's light is even, top to bottom, in both modes. It never fades, so a box inside
   a box shows no second band. (2026-11-30, light too 2026-12-01)
-- A toolbar inside a glass dialog, sheet or popover has real glass buttons, with no prop: Close,
-  the tools beside it, a Navigator's Back, an action row written as a toolbar. This is the one
-  exception to "one glass per stack". Other controls in the panel keep the on-glass look.
+- Every toolbar inside glass has raised glass buttons, with no prop, when the theme's material
+  is glass: in a dialog, sheet or popover, on a glass card or ground, and on a card inside any
+  of them, at any depth. This is the one exception to "one glass per stack". Other controls in
+  glass keep the tint. (2026-11-25 for panels, every depth 2026-12-05)
+- Words: "raised glass" is a control with its own lens and rim, like a toolbar button over a
+  picture. "Tint" is the flat look a control or layer takes inside glass. (2026-12-05)
+- Inside glass, a layer tints what is under it and never repaints it: a card lifts by a light
+  tint, a ground dips by a dark one, wells and medium controls take a well tint, a notice its
+  family's colour at a share, and lines and rails the glass line. A well on glass draws no
+  line. (2026-12-05)
+- A ground straight on content takes the theme's glass, frosted, with no elevation: no cast, no
+  rim, no lens. (2026-12-05)
+- In dark, a raised medium button is a light tint, so the picture's hue runs through it; it is
+  never a grey slab. (2026-12-05)
+- An off switch, checkbox or radio straight on content is its own small glass: the well tint
+  with frost behind it. (2026-12-05)
+- A tab strip runs to the pane's outer line, like any seam. (2026-12-05)
 - A solid notice's own buttons, the action and the X, are real glass with no prop when the
   theme uses glass. A glass notice never holds real glass: its buttons keep the on-glass look.
   Dialogs, sheets and popovers are a different case, because of the scrim behind them.
@@ -244,6 +272,14 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
   page. A page in a narrow Shell pane outside a panel keeps the window's title size.
   (2026-11-27, corrected 2026-11-28)
 - A dialog, sheet or popover whose content scrolls can end with a toolbar for its action. That
+- In a grouped row, a text field, a select and a stepper are one box: each keeps its fill,
+  draws no edge, and all share the stepper's width at the row's end. This replaces Apple's
+  boxless field ("consistency for now"). A slider, a segmented control and a text area still
+  take the whole row. (2026-12-05)
+- A card has no Close. Write a card like a dialog: a top toolbar only when it has buttons, the
+  title and its description together below it, actions in a toolbar written last. (2026-12-05)
+- A pressable row that does something destructive, like Sign out, takes the destructive tone.
+  (2026-12-05)
   toolbar floats over the content like the top one. Give the scroll area `fade`.
 - A Notice has two distances, never one gap for everything: its icon and words are one group,
   its action and X are another. Inside a group the gap is small (8px by default); between the

@@ -12,6 +12,8 @@ import { Row } from "../row/row.tsx";
 import { Switch } from "../switch/switch.tsx";
 import { Field, FieldLabel } from "../field/field.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { NumberField } from "../number-field/number-field.tsx";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "../select/select.tsx";
 import { RowGroup } from "./row-group.tsx";
 
 function Group(props: { size?: (typeof SIZES)[number] }) {
@@ -144,5 +146,57 @@ describe("a grouped list", () => {
     const labelText = document.createRange();
     labelText.selectNodeContents(label);
     expect(Math.abs(labelText.getBoundingClientRect().left - column), "the label").toBeLessThan(1);
+  });
+});
+
+/**
+ * ONE BOX FOR EVERY ONE-LINE CONTROL IN A GROUPED ROW (2026-12-05, Kushagra: the stepper's shape
+ * is right; a text field "should also appear without its edge, like stepper appears", fixed
+ * width like the stepper, select the same, "consistency for now"). It reverses the iOS boxless
+ * field: a text field, a select and a stepper keep their fill, draw no edge, and share one width.
+ */
+describe("a text field, a select and a stepper in a grouped row are one box", () => {
+  it("each keeps its fill, draws no line, and all three are one width", () => {
+    const host = mounted(
+      <RowGroup>
+        <Row render={<div />} trailing={<TextField defaultValue="Apollo" aria-label="Name" data-t="text" />}>
+          Name
+        </Row>
+        <Row
+          render={<div />}
+          trailing={
+            <Select defaultValue="a" items={{ a: "Editor", b: "Viewer" }}>
+              <SelectTrigger aria-label="Role" data-t="select" />
+              <SelectContent>
+                <SelectItem value="a">Editor</SelectItem>
+                <SelectItem value="b">Viewer</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+        >
+          Role
+        </Row>
+        <Row render={<div />} trailing={<NumberField defaultValue={4} aria-label="Seats" data-t="number" />}>
+          Seats
+        </Row>
+      </RowGroup>,
+      {},
+    );
+    const boxes = ["text", "select", "number"].map((t) => {
+      const el = host.querySelector<HTMLElement>(`[data-t="${t}"]`)!;
+      return el.closest<HTMLElement>(".kui-field") ?? el;
+    });
+    const widths = boxes.map((b) => b.getBoundingClientRect().width);
+    for (const [i, box] of boxes.entries()) {
+      const s = getComputedStyle(box);
+      expect(s.backgroundColor, `${i}: no fill`).not.toBe("rgba(0, 0, 0, 0)");
+      expect(s.borderTopColor, `${i}: an edge is drawn`).toBe("rgba(0, 0, 0, 0)");
+      expect(Math.abs(widths[i]! - widths[2]!), `${i}: not the stepper's width`).toBeLessThan(1);
+    }
+    // The stepper's two pipes are lines too, and the row's separators are the only lines.
+    for (const step of boxes[2]!.querySelectorAll<HTMLElement>(".kui-number-field-step")) {
+      const s = getComputedStyle(step);
+      expect([s.borderInlineStartColor, s.borderInlineEndColor].every((c) => c === "rgba(0, 0, 0, 0)" || c === "")).toBe(true);
+    }
   });
 });

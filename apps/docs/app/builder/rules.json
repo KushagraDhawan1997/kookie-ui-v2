@@ -472,5 +472,45 @@
     "checkedBy": [
       "screen"
     ]
+  },
+  {
+    "id": "action-row",
+    "title": "One main action in words, one other at most",
+    "severity": "error",
+    "why": "An action row says what the pane is for. The main action and at most one secondary carry words; Cancel, Delete, Share and the like are icon buttons. Four full buttons in a row make the reader rank them.",
+    "rule": 30,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "contained-pane",
+    "title": "A tall pane scrolls inside",
+    "severity": "error",
+    "why": "A pane taller than the window keeps its title and its actions in view and scrolls only its middle. Nobody should scroll to find how to finish or leave.",
+    "rule": 31,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "shortcut-near-action",
+    "title": "A shortcut hint sits on its action",
+    "severity": "error",
+    "why": "A keyboard hint teaches the shortcut for one action, so it lives in that action's button, menu item or tooltip, never in a header away from it.",
+    "rule": 32,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "toolbar-glass",
+    "title": "Toolbar buttons are glass",
+    "severity": "error",
+    "why": "A button in a band takes the band's material. A quiet button has no face, so it can't be glass; leave it at the default emphasis and give the Toolbar backdrop.",
+    "rule": 4,
+    "checkedBy": [
+      "screen"
+    ]
   }
 ]

@@ -7,6 +7,7 @@ import * as React from "react";
 
 import type { Size } from "../../system/axes.ts";
 import { useSize } from "../../system/size.ts";
+import { useOnContent } from "../../theme/theme.tsx";
 
 export type RadioProps = ComponentRefusals & Omit<
   React.ComponentPropsWithoutRef<typeof BaseRadio.Root>,
@@ -90,6 +91,8 @@ export function RadioGroup({ className, ...props }: RadioGroupProps) {
 export function Radio({ size: sizeProp, className, ref, ...props }: RadioProps) {
   // §28 — a Field states the whole unit's index; an explicit prop here always wins.
   const size = useSize(sizeProp);
+  // Straight on content in a backdrop region, a mark is its own small glass (2026-12-05).
+  const onContent = useOnContent();
   return (
     <BaseRadio.Root
       ref={ref}
@@ -97,6 +100,7 @@ export function Radio({ size: sizeProp, className, ref, ...props }: RadioProps) 
         className ? `kui-control kui-mark kui-radio ${className}` : "kui-control kui-mark kui-radio"
       }
       data-size={size}
+      data-on-content={onContent || undefined}
       // Fixed identity, not API (Checkbox's pattern): the tone indirection needs a family to
       // resolve --tone-solid against for the ON state, and accent is what §11 assigns every
       // binary control. The resting box does NOT read this family — it wears the mark edge,

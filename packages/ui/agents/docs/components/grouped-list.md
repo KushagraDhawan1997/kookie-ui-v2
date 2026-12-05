@@ -63,6 +63,7 @@ Generated from the types. It lists what this component DECLARES: a prop that arr
 | --- | --- | --- |
 | `aria-label?` | `string` | The accessible name of the list, when nothing on screen names it. |
 | `aria-labelledby?` | `string` | The id of an element that names the list, usually the region's title. |
+| `backdrop?` | `boolean` | Set when a picture or other content sits behind the list, such as an image under a settings screen. |
 | `children?` | `React.ReactNode` | The groups, usually `RowGroup`s, and a title above them if the region has one. |
 | `className?` | `string` | Your classes, appended to the ones this component resolves rather than replacing them.  |
 | `fade?` | `boolean` | Fades the content at each edge that has more content beyond it. |

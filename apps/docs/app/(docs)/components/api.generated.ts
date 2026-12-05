@@ -2595,6 +2595,12 @@ export const API: Record<string, ApiEntry> = {
         "doc": "The id of an element that names the list, usually the region's title."
       },
       {
+        "name": "backdrop",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Set when a picture or other content sits behind the list, such as an image under a settings screen. Each group's box then takes the theme's glass, the way a `Card` with `backdrop` does. Unset, the list follows the nearest `<Box backdrop>` region."
+      },
+      {
         "name": "children",
         "type": "React.ReactNode",
         "optional": true,

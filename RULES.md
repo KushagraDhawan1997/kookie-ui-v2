@@ -59,7 +59,10 @@ the disagreement is a bug to report.
    (screen `band-inset`).
 4. **Toolbar buttons are glass.** Controls in a band use the band's material, not an opaque
    fill. In a glass dialog, sheet or popover they are real glass, not the flatter on-glass
-   look the panel's content gets. Enforced by: default inside `Toolbar`, review.
+   look the panel's content gets. Every `Toolbar` takes `backdrop`, and its buttons stay at the
+   default emphasis; a quiet button in a band has no face to be glass with. Kushagra: "We always
+   use glass buttons in toolbar as a rule". Enforced by: default inside `Toolbar`, check (screen
+   `toolbar-glass`), review.
 5. **Everything in a glass panel reads the glass.** Cards and controls inside a glass panel
    take the panel's material. An opaque `Surface` inside glass is a break. Enforced by: check
    (screen `opaque-in-glass`).
@@ -164,3 +167,67 @@ the disagreement is a bug to report.
     (RowGroup), check (screen `hover-with-separators`).
 29. **Every control has a name.** An icon-only button carries an `aria-label`, so a screen
     reader says what it does. Enforced by: check (screen `accessible-name`).
+
+## Added 5 December
+
+Gathered from every correction Kushagra has made, in the threads, the log and memory, plus the
+ones he made today. Most of these he said more than once.
+
+30. **One main action in words, one other at most.** An action row says what the pane is for:
+    the main action (loud) and at most one secondary (medium) carry words. Cancel, Delete,
+    Share, Copy and the like are quiet icon buttons, and Delete stands apart from the rest. A
+    dialog has no Cancel, because Close already does it. Medium is the default emphasis; loud
+    and quiet are the exceptions. Kushagra: "4 full size buttons? My main action is Save here
+    and secondary is Save draft. Why is cancel and delete not icon buttons?" Enforced by: check
+    (screen `action-row`), rule 8.
+31. **A tall pane scrolls inside.** A pane taller than its space keeps its title and Close at the
+    top and its actions at the bottom in view, and only the middle scrolls: a band, a
+    `ScrollArea`, an action row. Nobody scrolls to find how to finish or leave. Enforced by:
+    check (screen `contained-pane`).
+32. **A shortcut hint sits on its action**: inside its button, its menu item or its tooltip,
+    never in a header away from it. Enforced by: check (screen `shortcut-near-action`).
+33. **Scroll bleeds.** A scroller reaches the pane's edges, its scrollbar sits at the edge, and
+    the padding moves inside it. No native `overflow: auto` inside padding; tables scroll in a
+    `ScrollArea`; a carousel shows no scrollbar; code wraps rather than scrolling sideways.
+    Kushagra: "SCROLL BLEEDS. WHY IS EVERY AGENT MAKING THE SAME MISTAKE". Enforced by: review.
+34. **Glass goes where content passes behind.** Floating bands, toolbars and controls over a
+    picture are glass. The work area of an app never is; a flush pane never is, but its toolbar
+    buttons always are. No glass on glass, except toolbars in a dialog, sheet or popover. In a
+    solid theme nothing is see-through. Inside glass, layers tint what is under them rather
+    than paint their own colour. Enforced by: default, check (screen `opaque-in-glass`), review.
+35. **A pane's seams run wall to wall.** A tab strip or a section rule across a pane reaches
+    the pane's outer line; it never floats in the middle. (A divider inside a list starts on the
+    text edge instead: rule 15.) Kushagra: "tabs are floating in the middle". Enforced by:
+    review.
+36. **Nothing shifts.** A list, an accordion or a panel keeps its width whatever is open in it,
+    and a state change (Back appearing, a selection, a load) never moves what is already there.
+    Enforced by: review.
+37. **Text rests at medium, never bold.** Three weights; headings and page titles are medium.
+    A heading is a name, not a sentence, and has no full stop. Reading text keeps a measure of
+    about 80 characters. Icons are Hugeicons at stroke 1.5 (`iconStroke`). Enforced by: review.
+38. **Accent is pure.** The accent never paints a faded fill: medium buttons and quiet hovers
+    are neutral, and resting icons are neutral. A row is one colour; its icon matches its label.
+    A control on a tinted surface takes that surface's tint, never a grey patch. Chips keep a
+    grey tint; their colour is in the words. Enforced by: default, review.
+39. **Rows choose, buttons do.** Picking one thing from a list is rows in one column, never a
+    grid of buttons. A known set of icons with room to show them (AI models, GitHub, light and
+    dark, copy link) is icon buttons in a toolbar group, not a dropdown. Settings are standard
+    controls, such as a menu with radio and checkbox items, not a floating panel of switches.
+    Enforced by: review.
+40. **A form has one grid.** Each field reads label, control, description, error. Fields side by
+    side go in a `FieldRow`. Every box sticks out the same way and stacked boxes share one width.
+    A word value (a pick, a toggle) sits in a label and value row; a sentence gets a label above
+    a full-width field. A screen is grouped rows or loose fields, never both. Kushagra: "Every
+    row is standard, every label standard". Enforced by: default, review.
+41. **Function before looks.** Never drop a control a real user needs to make a screen look
+    calmer. A pro app stays dense; calm comes from hierarchy. Kushagra: "we must never
+    compromise on the user experience for pure looks". Enforced by: review.
+42. **Name the real screen before you build.** Every screen, example, figure and test page
+    starts from a named moment in a real product (the Clock app's alarm list, a booking panel,
+    Maps' place sheet): borrow its structure, never its look, and use only the controls that
+    screen really has. Show it in the region its pattern lives in, in its device's proportions.
+    No invented layouts, no cards of arbitrary controls on a picture. Kushagra: "This is not a
+    UI. This is assembly of arbitrary components." Enforced by: review (the `ui-reviewer` agent
+    asks for the named screen).
+43. **Narrow windows behave like phones.** The sidebar becomes a tab bar; controls keep full
+    touch height. Enforced by: default, review.

@@ -103,6 +103,8 @@ passing is necessary, not sufficient. Before step 1, check the panel and flow ru
 `RULES.md` (Close in the band, a real Toolbar, the band inset, full-width flow actions, glass all
 the way down); they are the ones these principles do not name.
 
+0. Name the real product screen this borrows its structure from (RULES.md 42). If you can't,
+   stop: you're assembling parts, not drawing a screen.
 1. Name each element's one-word job; cut the ones without one.
 2. Delete definitional captions; verify no eyebrows.
 3. One figure: exactly one loud accent action; destructive in its tone; everything else

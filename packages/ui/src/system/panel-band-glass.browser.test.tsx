@@ -87,9 +87,11 @@ describe("a toolbar in a glass panel is glass again, and nothing else in the pan
     expect(materialOf(panel.querySelector("[data-content-track]"))).toBe("on-glass");
     // A group in the band is the glass capsule, and its buttons stand on it.
     expect(materialOf(panel.querySelector("[data-grouped]"))).toBe("on-glass");
-    // A toolbar on a card inside the panel is the card's, not the panel's band: the card is
-    // a pane of its own, standing on the glass, and nothing on it is glass a second time.
-    expect(materialOf(panel.querySelector("[data-carded]"))).not.toMatch(/^g\d$/);
+    // EVERY TOOLBAR IN GLASS IS RAISED GLASS (REVERSED 2026-12-05, Kushagra: "Yes, when
+    // themes material allows", to toolbar buttons being raised glass however deep they sit).
+    // This line used to assert that a toolbar on a card inside the panel stays on-glass; the
+    // card is still a pane of its own, but its toolbar is raised glass like the panel's band.
+    expect(materialOf(panel.querySelector("[data-carded]"))).toMatch(/^g\d$/);
   });
 
   it.each(hosts)("%s, solid theme: nothing is glass", async (_name, ui, selector) => {

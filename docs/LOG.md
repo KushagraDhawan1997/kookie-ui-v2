@@ -8,6 +8,18 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 ---
 
+## 2026-12-05 Inside glass, layers tint; every toolbar in glass is raised glass
+
+Kushagra judged glass in light on the material test page and found the trouble was not blur but fill: a card on a ground, and a ground inside a card, each painted its own solid colour over the picture, so glass panes held opaque slabs ("I think it has to do with fill"). Inside glass a layer now tints what is under it instead: a card lifts by a light tint, a ground or plate dips by a dark one, wells and medium buttons take a well tint with their own hover and press, a notice takes its tone at a share, and lines and rails take the glass line. A ground placed straight on content takes the theme's glass with no elevation, the frosted look he picked ("it should feel more like ground, and shouldnt take elevation"). The pane blur went up four times (a trial he kept: calmer panes over text). An off mark (switch, checkbox, radio) straight on content is its own small glass, and a well on glass draws no line ("the outline seems like visually dated").
+
+Then toolbars. A panel's band was already raised glass (2026-11-25). He extended it twice the same day: a glass card's and a glass ground's toolbar ("Yeah"), then any toolbar at any depth when the theme is glass ("Yes, when themes material allows"). The panel-only test is gone; a solid theme still makes nothing glass. "Raised glass" is now his word for these buttons, and "tint" for the flat look inside glass. In dark a raised medium button painted an opaque grey that read as a hole ("too black"), then as grey on teal ("the hue of bg doesnt match"), so dark paints a see-through light tint instead.
+
+Grouped rows: the iOS boxless field was reversed. A text field, a select and a stepper in a grouped row each keep their fill, draw no edge, and share the stepper's width at the row's end ("The way we did stepper is right, text field should also appear without its edge ... consistency for now"). The stepper's border and two pipes were three extra lines in one row. Also: a tab strip runs to the pane's outer line, `GroupedList` takes `backdrop` for a list over a picture, and RULES 30 to 43 gather his repeated corrections, with screen checks for the action row, a tall pane, a shortcut's place and toolbar glass.
+
+**Rejected: a stronger border on glass fields.** It fixed contrast and lost the look ("Oh boy thats even worse").
+**Rejected: Apple's boxless row field.** Two shapes for one job in one group.
+**Rejected: a card header rule, so a card's description sits on the outer line.** The fix was composition, as a dialog does it: the band holds only buttons and the heading sits below.
+
 ## 2026-12-02 In dark the ground goes below the page
 
 Judging dark on the solid permutations page, Kushagra saw the ground and the card swapped: "Lighter tends to indicate elevation, and presently, ground is more elevated than card." The 2026-11-30 ground had stepped UP off the dark page (step 4) because the page was the ramp's floor, and a step-2 card sat below it. A ground is named for the lowest layer, and light already puts it below its white page, so dark followed: the page moved up to step 2 to make room, the ground went to step 1, and the card to step 3. The dark on-ground card lift was deleted, since every card now stands above a ground. Knock-ons: the alpha ramp is solved over the page (over the card its edges landed on the card's own colour), the edge and ink solves read the card from config, and a dead card recedes to the page's step.

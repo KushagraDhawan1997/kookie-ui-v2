@@ -948,7 +948,7 @@ export const glassFloatingFrost = bySheets([0.5, 0.75, 2, 3]);
  *  principles' music figure: a track's title read sharp through the mini player at every step).
  *  It rises with the step, so a clear step stays clear and a frosted one hides what is behind.
  *  Controls and panes on a scrim take none (2026-11-07, refraction.tsx). */
-export const glassBlur = bySheets([0, 1, 2, 4]);
+export const glassBlur = bySheets([0, 4, 8, 16]); // x4 trial (2026-12-04): calmer panes over text
 const high = (mode: "light" | "dark") => {
   const [a, b, c] = mode === "light"
     ? [bySheets([68, 72, 80, 86], 98), bySheets([74, 77, 84, 89], 98), bySheets([80, 82, 88, 92], 98)]
@@ -1463,6 +1463,26 @@ export const glassInk = {
     muted: "rgb(0 0 0 / 0.62)",
     faint: "rgb(0 0 0 / 0.42)",
     border: "rgb(0 0 0 / 0.12)",
+    /* A layer inside glass tints what is under it, never repaints it (2026-12-05, Kushagra:
+       "I think it has to do with fill"). A card lifts by a light tint, a ground dips by a dark
+       one, so the picture's colour runs through every layer. */
+    lift: "rgb(255 255 255 / 0.4)",
+    dip: "rgb(0 0 0 / 0.05)",
+    /* A well or a medium control inside glass: a tint away from the mode's page, rest/hover/press. */
+    well: "rgb(0 0 0 / 0.075)",
+    wellHover: "rgb(0 0 0 / 0.12)",
+    wellActive: "rgb(0 0 0 / 0.17)",
+    /* A tinted surface inside glass (a notice): its family's colour at this share, see-through. */
+    tint: "14%",
+    /* A raised glass control's own fill, where the mode needs one (2026-12-05, Kushagra: dark's
+       Close and Save draft looked "too black", then "the hue of bg doesnt match"). Dark's medium
+       source is an opaque grey, so a raised button read as a grey slab on teal. Dark's source is
+       a light ink instead, carried at the rung's control veil like any source, so the picture's
+       hue runs through it and high contrast still thickens it. Light keeps its own source:
+       `initial` here means "not set", and the recipe falls back to it. */
+    raise: "initial",
+    raiseHover: "initial",
+    raiseActive: "initial",
     disabled: "rgb(0 0 0 / 0.32)",
     wash: "rgb(0 0 0 / 0.05)",
     /* THE GRIP on a pane (2026-08-24, Kushagra: "Week is selected but its barely visible on
@@ -1494,6 +1514,15 @@ export const glassInk = {
     muted: "rgb(255 255 255 / 0.72)",
     faint: "rgb(255 255 255 / 0.45)",
     border: "rgb(255 255 255 / 0.16)",
+    lift: "rgb(255 255 255 / 0.06)",
+    dip: "rgb(0 0 0 / 0.25)",
+    well: "rgb(255 255 255 / 0.1)",
+    wellHover: "rgb(255 255 255 / 0.17)",
+    wellActive: "rgb(255 255 255 / 0.24)",
+    tint: "22%",
+    raise: "rgb(255 255 255 / 0.6)",
+    raiseHover: "rgb(255 255 255 / 0.8)",
+    raiseActive: "rgb(255 255 255 / 1)",
     disabled: "rgb(255 255 255 / 0.38)",
     wash: "rgb(255 255 255 / 0.12)",
     /* See light's note. Dark's pane is already dark, so the grip needs less white to stand

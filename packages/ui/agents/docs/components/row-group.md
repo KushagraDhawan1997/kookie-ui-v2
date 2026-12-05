@@ -16,7 +16,7 @@ Use a RowGroup for one group of settings, inside a `GroupedList`. It shows a lab
 
 The box is a ground: a shade off the region, with no border. It is only seen inside a `GroupedList`, and outside one it warns in development.
 
-The rows are ordinary `Row`s, and the box is their box, so a control in a row drops its own. A switch, a select, a number field, a checkmark or an arrow sits at the row's trailing edge. A text field starts right after the label. A slider, a segmented control or a text area takes the whole row, and the group's label names it. A number field keeps its box, because its − and + are what you press.
+The rows are ordinary `Row`s, and the box is their box, so the row's dividers are its only lines. A text field, a select and a number field each keep their fill, draw no edge and share one width at the row's trailing edge. A switch, a checkmark or an arrow sits there too. A slider, a segmented control or a text area takes the whole row, and the group's label names it.
 
 For a setting that turns on and off, render the Row as a `label` with a `Switch` in `trailing`, so a press anywhere on the row toggles it. For a row that goes somewhere, render it as a link with an arrow, or use a `NavigatorLink` inside a `Navigator`. Use the note for a consequence or a limit, not to repeat the label.
 

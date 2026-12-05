@@ -998,3 +998,28 @@ describe("a floating pane trims its lip per mode and leaves its mode's ground (Â
     );
   });
 });
+
+/**
+ * A RAISED BUTTON IN DARK IS A LIGHT TINT (2026-12-05, Kushagra, of dark's Close and Save draft
+ * on a glass card: "too black", then "the hue of bg doesnt match"). Dark's medium source is an
+ * opaque grey below the pane it sits on, so carried at the veil it read as a grey hole. Dark
+ * now carries a light ink instead; light keeps its own source, which is already lighter than
+ * its pane.
+ */
+describe("a raised medium button sits lighter than its glass, in both modes", () => {
+  it("dark carries a light ink at the veil; light keeps its source", () => {
+    for (const appearance of APPEARANCES) {
+      const btn = mounted(
+        <Button data-t="btn" backdrop>
+          Save draft
+        </Button>,
+        { theme: { appearance, material: "3" }, select: '[data-t="btn"]' },
+      );
+      const fill = rgba(computed(btn, "background-color"));
+      expect(fill.a, `${appearance}: the raised fill went opaque`).toBeLessThan(1);
+      expect(fill.a, `${appearance}: the raised fill never mixed`).toBeGreaterThan(0.02);
+      // Light in both: the channel is near white, never the grey source.
+      expect(Math.min(fill.r, fill.g, fill.b), `${appearance}: the raised fill is a dark grey`).toBeGreaterThan(0.85);
+    }
+  });
+});

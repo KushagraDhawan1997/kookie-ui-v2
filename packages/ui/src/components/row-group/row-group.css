@@ -55,33 +55,23 @@
   height: var(--kui-ct-h);
 }
 
-/* 1. Boxless: a text field, a select and a text area paint no fill and no edge. Said through
-   the dress roles, so a state remap (invalid, disabled) still reaches the box. */
-.kui-row-group-rows > .kui-row > [data-slot] > .kui-field:not(.kui-number-field),
-.kui-row-group-rows > .kui-row > [data-slot] > .kui-textarea {
-  --dress-field-fill: transparent;
-  --dress-field-fill-hover: transparent;
-  --dress-field-fill-active: transparent;
-  --dress-field-fill-solid: transparent;
-  --dress-field-fill-hover-solid: transparent;
-  --dress-field-fill-active-solid: transparent;
+/* 1 and 2. ONE BOX FOR EVERY ONE-LINE CONTROL IN A ROW (2026-12-05, Kushagra: the stepper's
+   shape is right; a text field "should also appear without its edge, like stepper appears", and
+   fixed width like the stepper, select the same, "consistency for now"). A text field, a select
+   and a stepper each keep their fill, draw no edge, and take one width at the row's end: the
+   stepper's natural width, four control heights. The row's separators are the group's only lines. */
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-field {
   --dress-field-edge: transparent;
+  --kui-ct-glass-edge: transparent;
+  inline-size: calc(4 * var(--kui-ct-h));
 }
 
-/* 2. A select's value is quiet and ends on the row's trailing edge, like a switch or a chevron. */
-.kui-row-group-rows > .kui-row > [data-slot] > .kui-select-trigger {
-  padding-inline-end: 0;
-  color: var(--color-text-muted);
-}
-
-/* 3 and 4. A typed field, a slider and a segmented control fill what the label leaves. */
-.kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-field:not(.kui-number-field):not(.kui-select-trigger)),
+/* 4. A slider and a segmented control fill what the label leaves. */
 .kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-slider),
 .kui-row-group-rows > .kui-row > [data-slot="trailing"]:has(> .kui-segmented) {
   flex: 1;
   min-inline-size: 0;
 }
-.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-field:not(.kui-number-field):not(.kui-select-trigger),
 .kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-slider,
 .kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-segmented {
   inline-size: 100%;
@@ -110,4 +100,16 @@
   block-size: auto;
   padding-inline: 0;
   padding-block: calc((var(--kui-ct-h) - 1lh) / 2);
+}
+
+/* The stepper's value takes what its zones leave of the row box, not its own wider default. */
+.kui-row-group-rows > .kui-row > [data-slot="trailing"] > .kui-number-field > .kui-number-field-input {
+  inline-size: 0;
+}
+
+
+/* A text area takes the whole row (below) and keeps its fill without an edge too. */
+.kui-row-group-rows > .kui-row > [data-slot] > .kui-textarea {
+  --dress-field-edge: transparent;
+  --kui-ct-glass-edge: transparent;
 }

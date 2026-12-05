@@ -843,7 +843,13 @@ describe("a control inside a glass control paints its OWN fill (§2, §10)", () 
     // control on glass resolves `on-glass` (2026-08-16), which is its own fill at its own
     // alpha. Compared against the field it sits in, which is what "inherit" would mean.
     expect(computed(button, "background-color")).not.toBe(computed(field, "background-color"));
-    const alpha = (c: string) => (c.includes("/") ? parseFloat(c.slice(c.lastIndexOf("/") + 1)) : 1);
+    const alpha = (c: string) => {
+      // Both spellings of a translucent colour: `color(... / a)` and `rgba(r, g, b, a)`. The
+      // inside-glass tints (2026-12-05) compute to the second, which the slash-only reader
+      // took for opaque.
+      const m = c.match(/\/\s*([\d.]+)\s*\)$/) ?? c.match(/^rgba\([^)]*,\s*([\d.]+)\)$/);
+      return m ? parseFloat(m[1]!) : 1;
+    };
     expect(alpha(computed(button, "background-color")), "a hosted control sealed itself onto the glass").toBeLessThan(1);
   });
 

@@ -1800,6 +1800,11 @@
   }
   .kui-control:where([data-material^="g"])[data-emphasis="medium"] {
     --kui-ct-light: var(--material-control-wash-medium, none);
+    /* Where the mode gives a raised button its own ink (dark), the veil carries that instead
+       of the grey source (config, glassInk.raise). */
+    --kui-ct-fill: color-mix(in srgb, var(--material-glass-raise, var(--kui-ct-fill-src)) var(--kui-m-material-control-alpha), transparent);
+    --kui-ct-fill-hover: color-mix(in srgb, var(--material-glass-raise-hover, var(--kui-ct-fill-src-hover)) var(--kui-m-material-control-alpha), transparent);
+    --kui-ct-fill-active: color-mix(in srgb, var(--material-glass-raise-active, var(--kui-ct-fill-src-active)) var(--kui-m-material-control-alpha), transparent);
   }
   /* Loud's filter runs HOT (rendered lab: saturate 2.2, brightness 1.1) — per thickness so
      the blur stays the cell's. Restated for :hover below the hover-media block would tie at
@@ -1973,6 +1978,17 @@
 .kui-segmented:where([data-material="on-glass"])::after {
   background: var(--material-glass-border);
 }
+/* NO LINE ON A WELL ON GLASS (2026-12-04, Kushagra: a field's faint edge beside the track's
+   glass hairline drew two edges on one pane; a hairline on both "seems like visually dated").
+   The track stands its ring down, the field its edge, and both read by fill alone. */
+.kui-toolbar-group:where([data-material="on-glass"])::after,
+.kui-segmented:where([data-material="on-glass"])::after {
+  background: transparent;
+}
+.kui-field[data-material="on-glass"],
+.kui-textarea[data-material="on-glass"] {
+  --kui-ct-glass-edge: transparent;
+}
 
 /* The segmented TRACK wears the same ring (2026-08-24, the glass lock): a glass track is a
    pane, and the well's "no edge" is about PIGMENT rank, not about the material's lip. It
@@ -2009,6 +2025,59 @@
   --kui-ct-fill: color-mix(in srgb, var(--kui-ct-fill-src) var(--on-glass-medium-mix), transparent);
   --kui-ct-fill-hover: color-mix(in srgb, var(--kui-ct-fill-src-hover) var(--on-glass-medium-mix-hover), transparent);
   --kui-ct-fill-active: color-mix(in srgb, var(--kui-ct-fill-src-active) var(--on-glass-medium-mix-active), transparent);
+}
+/* And a well or a medium control on glass is the same kind of tint (2026-12-05): away from the
+   mode's page (darker in light, lighter in dark), so it shows by the same amount on any glass. */
+.kui-field[data-material="on-glass"],
+.kui-textarea[data-material="on-glass"],
+.kui-segmented[data-material="on-glass"],
+.kui-control:where([data-material="on-glass"])[data-emphasis="medium"] {
+  --kui-ct-fill: var(--material-glass-well);
+  --kui-ct-fill-hover: var(--material-glass-well-hover);
+  --kui-ct-fill-active: var(--material-glass-well-active);
+}
+/* An off mark inside glass is the same well tint (2026-12-05). A mark carries no material of
+   its own, so it reads the pane around it; checked, it keeps its family's solid fill. */
+:where(.kui-surface[data-material^="g"], .kui-surface[data-material="on-glass"]) .kui-mark[data-unchecked] {
+  --kui-ct-fill: var(--material-glass-well);
+  --kui-ct-fill-hover: var(--material-glass-well-hover);
+  --kui-ct-fill-active: var(--material-glass-well-active);
+}
+/* And the lines inside glass are tints too (2026-12-05, Kushagra: the off switch's "weird
+   outline" and the PDF toggle's). The off switch keeps its border's width (a toggling box must
+   not change size) but, being a well, no line; a bordered toggle and an off checkbox or radio
+   draw the pane's glass line, not a solid grey. */
+:where(.kui-surface[data-material^="g"], .kui-surface[data-material="on-glass"]) .kui-switch[data-unchecked] {
+  --dress-mark-edge: transparent;
+}
+:where(.kui-surface[data-material^="g"], .kui-surface[data-material="on-glass"]) .kui-mark[data-unchecked]:not(.kui-switch) {
+  --dress-mark-edge: var(--material-glass-border);
+}
+/* Through the edge hooks, not the tone role, so the material section names no colour. */
+.kui-button[data-material="on-glass"][data-bordered] {
+  --kui-border-color: var(--material-glass-border);
+}
+/* A quiet control inside glass lights with the same tint under the pointer (2026-12-05 audit:
+   its hover moved the pane by under 2 lightness points), so every hover on glass is one step. */
+.kui-control:where([data-material="on-glass"])[data-emphasis="quiet"] {
+  --kui-ct-fill-hover: var(--material-glass-well-hover);
+  --kui-ct-fill-active: var(--material-glass-well-active);
+}
+/* An off mark straight on content is its own small glass (2026-12-05): the well tint with the
+   control's frost behind it, and the pane's glass line, the same as inside a glass pane. */
+.kui-mark[data-on-content][data-unchecked] {
+  --kui-ct-fill: var(--material-glass-well);
+  --kui-ct-fill-hover: var(--material-glass-well-hover);
+  --kui-ct-fill-active: var(--material-glass-well-active);
+  --dress-mark-edge: var(--material-glass-border);
+  backdrop-filter: var(--kui-lens, ) var(--kui-m-material-control-filter-frost);
+}
+.kui-switch[data-on-content][data-unchecked] {
+  --dress-mark-edge: transparent;
+}
+/* A chip inside glass: the well tint, no solid patch; its colour stays in the words. */
+.kui-atom[data-material="on-glass"] {
+  --kui-atom-fill: var(--material-glass-well);
 }
 
 /* Three conditions, one answer — see the surface arm in surfaces.css for why print and
