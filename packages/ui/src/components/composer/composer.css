@@ -91,7 +91,10 @@
   align-items: flex-end;
   gap: var(--layout-space-2);
   padding: var(--kui-cp-slot, var(--slot-inset-2));
-  min-block-size: var(--kui-cp-one);
+  /* No floor of its own (2026-12-05, Kushagra: "uneven spacing"): the input and the controls are
+     a line tall already, so the box is that line plus its padding and whatever border it really
+     draws. The floor it had counted a border on every composer, and a glass one draws none, so
+     its Send button sat two pixels lower than it sat in from the end. */
   /* One line is a capsule; more lines keep that capsule's END, not a taller pill. The corner is
      concentric with the controls' (their corner plus the inset and border around them), capped
      at half the one-line height, so a full-radius world reads as a stadium at rest and a box

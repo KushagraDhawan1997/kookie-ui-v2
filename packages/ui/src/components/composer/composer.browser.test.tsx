@@ -933,3 +933,30 @@ describe("with no row, a composer is one line (2026-11-07)", () => {
     expect([stopped, submitted]).toEqual([1, 0]);
   });
 });
+
+/**
+ * A BUTTON IN A ONE-LINE BAR HAS THE SAME SPACE ON EVERY SIDE (2026-12-05, Kushagra: "uneven
+ * spacing", of a reply bar over a photo). The box had a floor that counted a border on every
+ * composer, and a glass one draws none, so Send sat lower in the bar than it sat in from the end.
+ */
+describe("a one-line composer's control sits as far from the top, bottom and end", () => {
+  for (const theme of [{}, { material: "3" as const }]) {
+    it(theme.material ? "glass" : "solid", () => {
+      const host = mounted(
+        <Box backdrop>
+          <Composer data-t="bar">
+            <ComposerInput aria-label="Reply" />
+            <ComposerSend />
+          </Composer>
+        </Box>,
+        { theme },
+      );
+      const bar = host.querySelector<HTMLElement>('[data-t="bar"]')!.getBoundingClientRect();
+      const buttons = host.querySelectorAll<HTMLElement>('[data-t="bar"] .kui-button');
+      const send = buttons[buttons.length - 1]!.getBoundingClientRect();
+      const top = send.top - bar.top;
+      expect(Math.abs(bar.bottom - send.bottom - top), "top and bottom differ").toBeLessThan(0.5);
+      expect(Math.abs(bar.right - send.right - top), "the end differs from the top").toBeLessThan(0.5);
+    });
+  }
+});
