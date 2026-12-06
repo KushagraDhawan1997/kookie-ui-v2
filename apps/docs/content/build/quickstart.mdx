@@ -1,44 +1,38 @@
-On this page you'll build an invite dialog. Each step starts with a question, and the answer
-picks the component.
-
-## Ask what job the screen does
-
-Inviting someone is a short task that needs the person's full attention, so it belongs in a
-`Dialog`. A `Popover` would leave the page usable around it, which suits a filter, not a form
-someone has to finish.
-
-<Example name="quickstart.dialog" />
-
-The dialog has one loud button, because it has one main action. Cancel is quiet, and the outer
-`Stack` sets every distance.
-
-## Ask for the email
-
-A `Field` connects the label, the description and any error to the control inside it. You write
-no `id` and no `htmlFor`.
-
-<Example name="quickstart.email" />
-
-## Ask for the role
-
-There are three roles, and comparing them helps the person choose, so show them all with a
-`RadioGroup`. With many options, or no room to show them, a `Select` is right instead. Each
-component page's "Use instead" section gives this split.
-
-<Example name="quickstart.role" />
-
-Each `FieldItem` names its own radio and description, so the options need no wiring either.
-
-## Put it together
-
 <Example name="quickstart" />
+
+## What job does the screen do?
+
+Sharing is a short task that needs the person's attention until it's done, so it's a `Dialog`.
+On a phone, a dialog opens as a sheet from the bottom.
+
+## Collaborate, or send a copy?
+
+Two short options, both visible, one always chosen: a `SegmentedControl`.
+
+<Example name="quickstart.mode" />
+
+## Who can do what?
+
+Each setting has a few options and little room, so it's a `Select`. A copy is a file, so Send
+copy asks for its format instead.
+
+<Example name="quickstart.access" />
+
+## How does it go out?
+
+One button per way to send, at the end of the panel and set apart from the settings by more
+space. None is louder than the others, because the person picks whichever fits.
+
+<Example name="quickstart.send" />
 
 ## What you didn't write
 
-- **Colours, pixel sizes or breakpoints:** `emphasis` says which button is the main action, and
-  the theme works out the colour and size for each pointer and window size.
-- **Label wiring:** `Field` and `FieldItem` connect every label and description.
-- **Dialog behaviour:** focus, Escape, the scrim and the sheet in a narrow window come with `Dialog`.
+- **The top row:** the title and Close sit in a `Toolbar`, the row every panel has.
+- **Labels:** `Field` connects each label to its control, so you write no `id` and no `htmlFor`.
+- **Colours, pixel sizes or breakpoints:** `emphasis` says how much each control stands out, and
+  the theme sets the colour and the size for a mouse or a finger.
+- **The panel's behaviour:** focus, Escape, the scrim and the sheet on a phone come with
+  `Dialog`.
 
 ## Where to go next
 

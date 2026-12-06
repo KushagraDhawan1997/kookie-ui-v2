@@ -31,6 +31,24 @@ file, whereas a margin hidden inside a control is not.
 </Box>
 ```
 
+The parent sets every gap, at every level. A dialog sets the space from its toolbar to its
+title, from its header to its content, and from its content to its actions. A field sets the
+space between its label, its box and its note. No part carries a margin for its neighbour.
+
+## A pane has one line
+
+Every pane, such as a dialog, a sheet, a card or a Shell pane, has one edge for its content to
+start on. Toolbar buttons, a title written in a toolbar, every box (text fields, selects, text
+areas, number fields, the box of a grouped list), labels, notes, row text and body text all sit
+on it. Nothing sticks out past it.
+
+So a field's box starts where its label starts, and the toolbar's Close button ends on the same
+right edge as the field below it. You get this from the components. Don't
+add padding to line things up.
+
+A pane that pads its own way, such as a menu, a notice, a code block or the box of a grouped
+list, keeps one line.
+
 ## Choose a layout component
 
 `Box` accepts every layout prop: padding, margin, gap, size, position, overflow, and the flex and
@@ -41,6 +59,9 @@ of props. The shorter lists catch mistakes: `columns` on a `Flex` is a type erro
 - **`Flex`** places items in a row or a column, with the direction and alignment you choose.
 - **`Grid`** places items in rows and columns at the same time.
 - **`Box`** accepts every prop, so use it when you need one the others leave out.
+- **`Column`** holds a page's main content at a readable width and centres it. Its `size` caps
+  the width at 560, 704, 896 or 1152px. It's its own safe area, so a page's title, text and
+  boxes share its one edge.
 
 For a CSS property that has no prop, use `style`. It's applied last, so it wins.
 

@@ -3,11 +3,35 @@
     "width": 702,
     "height": 439
   },
+  "BoardBoxesFigure": {
+    "width": 702,
+    "height": 562
+  },
+  "BoardFigure": {
+    "width": 702,
+    "height": 562
+  },
+  "CalendarAppFigure": {
+    "width": 702,
+    "height": 439
+  },
+  "CalendarBoardFigure": {
+    "width": 1916,
+    "height": 1533
+  },
   "ColourFigure": {
     "width": 702,
     "height": 439
   },
   "CompositionFigure": {
+    "width": 702,
+    "height": 439
+  },
+  "ControlFigure": {
+    "width": 702,
+    "height": 527
+  },
+  "ControlPhotoFigure": {
     "width": 702,
     "height": 439
   },
@@ -54,6 +78,10 @@
   "OwnsTheJobFigure": {
     "width": 702,
     "height": 816
+  },
+  "PortfolioFigure": {
+    "width": 702,
+    "height": 439
   },
   "RankFigure": {
     "width": 702,

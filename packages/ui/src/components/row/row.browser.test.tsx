@@ -294,13 +294,11 @@ describe("the row's anatomy and its element (§21, ENGINEERING §3)", () => {
     const lead = within(row, '[data-slot="leading"]').getBoundingClientRect();
     const trail = within(row, '[data-slot="trailing"]').getBoundingClientRect();
     expect(lead.left - box.left, "the leading slot lost the gutter").toBeGreaterThan(0);
-    // The far edge is the row's own INSET away, not its text padding away (§21, 2026-08-16),
-    // so a boxed thing in the trailing slot sits equally off three edges. Measured against the
-    // row's block clearance rather than against a number.
-    const inset = parseFloat(computed(row, "padding-top")) +
-      parseFloat(computed(row, "border-top-width"));
-    expect(box.right - trail.right, "the trailing slot is not at the row's own inset").toBeCloseTo(
-      inset,
+    // A STANDING row's end mirrors its start (2026-12-06, Kushagra: "the padding from right is
+    // too low"): the trailing slot sits as far inside the fill as the leading one. The 2026-08-16
+    // concentric inset (a kbd equally off three edges) belongs to a floating row in its panel.
+    expect(box.right - trail.right, "the trailing slot is not as far in as the leading one").toBeCloseTo(
+      lead.left - box.left,
       0,
     );
   });
@@ -388,7 +386,8 @@ describe("the leading icon: rests in the label's ink, speaks the family when cur
       // THE CURRENT ROW'S ICON TAKES THE FAMILY BACK — at --tone-current, the per-mode
       // ink/glyph pick (2026-08-26: "the icon color and label not matching bothers me").
       const current = within(root, '[data-t="current"]');
-      expect(icon("current")).toBe(colorOn(current, "var(--accent-current)"));
+      // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
+      expect(icon("current")).toBe(colorOn(current, "var(--color-text)"));
       // Whatever the brand is: with the family's current role marked, the current icon paints
       // the mark and the resting one does not. (It read "current is not the plain ink" until
       // 2026-09-20, which a grey brand makes false in dark on a correct stylesheet.)
@@ -401,7 +400,7 @@ describe("the leading icon: rests in the label's ink, speaks the family when cur
       );
       const markedIcon = (t: string) =>
         computed(within(marked, `[data-t="${t}"] [data-slot="leading"]`), "color");
-      expect(markedIcon("current"), "the current icon settled for the neutral ink").toBe(colorOn(marked, MARKER));
+      expect(markedIcon("current"), "the current icon still reads the family").not.toBe(colorOn(marked, MARKER));
       expect(markedIcon("plain"), "a resting icon reads the family").not.toBe(colorOn(marked, MARKER));
       // AND THE MATCH IS THE POINT: the current row's icon and label are ONE colour, in
       // both appearances — which is what the shared role makes structural.
@@ -780,5 +779,32 @@ describe("a standing row's text sits on its container's axis; the fill hangs out
     text.selectNodeContents([...row.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!);
     expect(Math.abs(text.getBoundingClientRect().left - contentEdge), "the text is off the axis").toBeLessThan(1);
     expect(row.getBoundingClientRect().left, "the fill does not hang outside").toBeLessThan(contentEdge - 1);
+  });
+});
+
+/**
+ * A ROW'S HOVER REACHES THE OUTER LINE (2026-12-06, Kushagra: the outer line is reserved for cases
+ * yet to decide, then "Hover states for things like lists"): its words sit on the pane's inner
+ * line and its fill reaches out to the outer one.
+ */
+describe("a row's fill reaches the pane's outer line, its words stay on the inner one", () => {
+  it("in a card", async () => {
+    const { Card } = await import("../card/card.tsx");
+    const host = mounted(
+      <Card>
+        <p data-t="words" style={{ margin: 0 }}>Inbox</p>
+        <Row data-t="row">Drafts</Row>
+      </Card>,
+      {},
+    );
+    const card = host.getBoundingClientRect();
+    const cs = getComputedStyle(host);
+    const row = host.querySelector<HTMLElement>('[data-t="row"]')!.getBoundingClientRect();
+    const words = host.querySelector<HTMLElement>('[data-t="words"]')!.getBoundingClientRect();
+    const outer = card.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingTop);
+    expect(Math.abs(row.left - outer), "the fill doesn't reach the outer line").toBeLessThan(1.5);
+    const range = document.createRange();
+    range.selectNodeContents(host.querySelector('[data-t="row"]')!);
+    expect(Math.abs(range.getBoundingClientRect().left - words.left), "the row's words left the inner line").toBeLessThan(1);
   });
 });

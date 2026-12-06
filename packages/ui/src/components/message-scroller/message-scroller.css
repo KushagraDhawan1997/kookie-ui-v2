@@ -57,3 +57,40 @@
 .kui-message-scroller-dock:has(> [data-active="false"]) {
   opacity: 0;
 }
+
+/* A CHAT BUBBLE (2026-12-06, the Messages example; iMessage). Mine on the trailing side in the
+   accent with its paired ink, theirs on the leading side in a quiet fill. A bubble is as wide as
+   its words, up to three quarters of the transcript, so a long message still reads as a turn. */
+.kui-message-scroller-item[data-from] {
+  display: flex;
+}
+.kui-message-scroller-item[data-from="me"] {
+  justify-content: flex-end;
+}
+/* ROOM AROUND THE WORDS (2026-12-06, Kushagra: "Spacing around text is less, it doesnt look like
+   a proper message bubble"). Messages pads a bubble about half a line above and below and three
+   quarters of a line at the sides, so the words sit in a shape rather than on a tag: space 3
+   and space 4. The corner is the small surface corner, not a pill: a one-line bubble is short
+   enough that it still reads round, and a bubble of several lines keeps soft corners instead of
+   turning into a lozenge. Seven tenths of the transcript at most, so a long message wraps. */
+.kui-message-bubble {
+  box-sizing: border-box;
+  max-inline-size: 70%;
+  padding-block: var(--layout-space-3);
+  padding-inline: var(--layout-space-4);
+  border-radius: var(--radius-surface-1);
+  overflow-wrap: break-word;
+}
+.kui-message-scroller-item[data-from="them"] > .kui-message-bubble {
+  /* The neutral soft fill a medium button wears: a quiet step off the page in both modes. */
+  background-color: var(--kui-bed-soft, var(--tone-soft));
+  color: var(--color-text);
+}
+.kui-message-scroller-item[data-from="me"] > .kui-message-bubble {
+  background-color: var(--tone-solid);
+  color: var(--tone-contrast);
+  /* Words written inside take the bubble's ink, whatever role they ask for. */
+  --color-text: var(--tone-contrast);
+  --color-text-muted: var(--tone-contrast);
+  --color-text-faint: var(--tone-contrast);
+}

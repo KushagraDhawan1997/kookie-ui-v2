@@ -166,7 +166,7 @@ const DECLARED: Entry[] = [
       {"name":"tones","title":"Tones","why":"Give `AlertDialogAction` a `tone` only when the action carries a meaning. Deleting a file uses `destructive`, while publishing a page has no risk and keeps the default tone."},
       {"name":"controlled","title":"Controlled","why":"An alert that your app raises, such as a warning that a session is ending, needs no trigger. Pass `open` and `onOpenChange`, and set `open` from your own logic."},
       {"name":"from-a-menu","title":"Opened from a menu","why":"A menu item cannot contain a trigger, so the item sets `open` in its `onClick` instead. The menu closes and the alert opens in its place."},
-      {"name":"rtl","title":"Right to left","why":"The alert follows the text direction around it. In an Arabic, right-to-left region, the keep button sits on the right and the text starts at the right edge, with no extra prop."},
+      {"name":"rtl","title":"Right to left","why":"The alert follows the text direction around it. In a right-to-left region, the keep button sits on the right and the text starts at the right edge, with no extra prop. Switch between Arabic, Hebrew, Persian and Urdu."},
     ],
     topics: [
       { title: "Asking the question", symbols: ["AlertDialog", "AlertDialogTrigger"] },
@@ -271,7 +271,7 @@ const DECLARED: Entry[] = [
       {"name":"in-a-button","title":"As a menu trigger","why":"An avatar does not respond to a press. To open an account menu, put the avatar in an icon-only Button, which gives it the accessible name. The avatar fills the button."},
     ],
         abstract: "Avatar shows a person, a team or a thing as a small round picture, with initials or a generic figure until the picture loads.",
-    overview: ["An avatar shows a person, a team or a thing as a small round picture. Before the picture loads, or if it fails, the avatar shows its `fallback`, which is usually a person's initials. Without a `fallback`, it shows a generic person icon.","Use `AvatarGroup` to show several avatars that overlap. Use a `Chip` for a word beside a person, such as a role or a status. An avatar does not respond to a press, so for an account menu, put the avatar inside an icon-only Button.","Sizes 1 to 4 match the control heights, so an avatar is as tall as a Button of the same size and grows with density and on touch screens. Sizes 5 to 9 are larger, for a face that stands alone. If you leave `size` unset, the avatar uses the size of its group, and then the size of the nearest Theme.","Pass a `Badge` to `badge` to show a count or a dot at the top-end corner. The avatar positions the badge and cuts a ring in the surface colour around it, so the badge stays separate from the picture.","An avatar is a circle at every radius setting, and its fallback is always grey. Set `backdrop` when content passes behind the avatar, so the fallback uses your Theme's material; a loaded picture covers the material.","`alt` is empty by default, so a screen reader skips the avatar. That is correct when the person's name is written beside it. When the avatar is the only thing that identifies the person, write their name in `alt`, and the fallback then uses the same name."],
+    overview: ["An avatar shows a person, a team or a thing as a small round picture. Before the picture loads, or if it fails, the avatar shows its `fallback`, which is usually a person's initials. Without a `fallback`, it shows a generic person icon. An icon given as the `fallback` takes that icon's size, for a row that is not a person, such as a globe for \"Anyone with the link\".","Use `AvatarGroup` to show several avatars that overlap. Use a `Chip` for a word beside a person, such as a role or a status. An avatar does not respond to a press, so for an account menu, put the avatar inside an icon-only Button.","Sizes 1 to 4 match the control heights, so an avatar is as tall as a Button of the same size and grows with density and on touch screens. Sizes 5 to 9 are larger, for a face that stands alone. If you leave `size` unset, the avatar uses the size of its group, and then the size of the nearest Theme.","Pass a `Badge` to `badge` to show a count or a dot at the top-end corner. The avatar positions the badge and cuts a ring in the surface colour around it, so the badge stays separate from the picture.","An avatar is a circle at every radius setting, and its fallback is always grey. Set `backdrop` when content passes behind the avatar, so the fallback uses your Theme's material; a loaded picture covers the material.","`alt` is empty by default, so a screen reader skips the avatar. That is correct when the person's name is written beside it. When the avatar is the only thing that identifies the person, write their name in `alt`, and the fallback then uses the same name."],
     refusals: [
       { name: "A shape prop", why: "An avatar is a circle at every radius setting, so it is always recognisable as a person or a team. For a square picture, use an image in a Card or a Box." },
       { name: "`emphasis`", why: "No person on the screen is more important than another because of their avatar. Show order and importance with the position and the size of the avatars." },
@@ -506,7 +506,7 @@ const DECLARED: Entry[] = [
   Save changes
 </Button>`,
     variants: [
-      {"name":"emphasis","title":"Emphasis","why":"A row of actions from loud to quiet. Use one loud button for the main action, medium for the others, and quiet for actions such as Cancel. A quiet button with `bordered` sits between quiet and medium."},
+      {"name":"emphasis","title":"Emphasis","why":"A row of actions from loud to quiet. Use one loud button for the main action, medium for the others, and quiet for a minor action such as Skip. A quiet button with `bordered` sits between quiet and medium."},
       {"name":"tones","title":"Tones","why":"`tone` says what an action does: `accent` for your main brand action, `destructive` for one that deletes, `success` for one that approves. Every tone works at every emphasis."},
       {"name":"sizes","title":"Sizes","why":"The four sizes. One `size` sets the height, padding, corner, icon and text together. Use size 2 on most screens, and keep the controls in one row at the same size."},
       {"name":"with-icons","title":"With icons","why":"Put an icon before the label with `leading`, or after it with `trailing`. The button sizes the icon for you, so you don't set a width or height on it."},
@@ -547,7 +547,7 @@ const DECLARED: Entry[] = [
       {"name":"bleed","title":"Bleed to the edge","why":"Setting `mx=\"bleed\"` on the Box around the Separator lets it run from edge to edge. Use `mx` for the sides only, or `m` for all four edges."},
     ],
         abstract: "Surface is a quiet region of the page that holds other things, such as a group of cards.",
-    overview: ["A Surface is a region of the page that other things sit on. Where a Card is an object, a Surface is the area that holds objects. It has a fill that is slightly different from the page, a thin border and a rounded corner, and it casts no shadow.","Use a Surface for a bounded area that holds several cards, such as a board or a gallery. You can also use one inside a card for a quieter region, such as a code sample, a key or a group of settings. For a single thing that people read, open or press, use a Card.","The fill has one fixed value for light mode and one for dark mode. In dark mode the fill is very close to the page, so the border does most of the work of showing where the region is.","`size` sets the padding and the corner, and matches a Card at the same size. When a Surface sits inside a Card or another Surface, its corner shrinks automatically so it follows the outer corner. The Surface clips its content to that corner, and a child can reach the edge with `m=\"bleed\"`.","A Surface is always opaque, so a card placed on it is solid even inside a `backdrop` region. A child that sets its own `backdrop` still uses the theme's material. A Surface has no keyboard behaviour of its own, and `render` lets you choose its element, such as a `<section>`."],
+    overview: ["A Surface is a region of the page that other things sit on. Where a Card is an object, a Surface is the area that holds objects. It sits a step below the page, with a rounded corner and no border or shadow.","Use a Surface for a bounded area that holds several cards, such as a board or a gallery. You can also use one inside a card for a quieter region, such as a code sample, a key or a group of settings. For a single thing that people read, open or press, use a Card.","The fill has one fixed value for light mode and one for dark mode. In dark mode the fill is very close to the page, so the border does most of the work of showing where the region is.","`size` sets the padding and the corner, and matches a Card at the same size. When a Surface sits inside a Card or another Surface, its corner shrinks automatically so it follows the outer corner. The Surface clips its content to that corner, and a child can reach the edge with `m=\"bleed\"`.","A Surface is always opaque, so a card placed on it is solid even inside a `backdrop` region. A child that sets its own `backdrop` still uses the theme's material. A Surface has no keyboard behaviour of its own, and `render` lets you choose its element, such as a `<section>`."],
     refusals: [
       {
         name: "A fill or an edge prop",
@@ -574,7 +574,28 @@ const DECLARED: Entry[] = [
     level: "leaf",
     spec: "§9, §10",
     declaration: `<Card size="2">
-  …
+  <Stack gap="5">
+    <Toolbar>
+      <ToolbarTitle>Workspace</ToolbarTitle>
+    </Toolbar>
+    <Field>
+      <FieldLabel>Name</FieldLabel>
+      <TextField defaultValue="Kookie Studio" />
+      <FieldDescription>Shown on invitations and invoices.</FieldDescription>
+    </Field>
+    <Field>
+      <FieldLabel>Visibility</FieldLabel>
+      <SegmentedControl defaultValue="team">
+        <SegmentedItem value="private">Private</SegmentedItem>
+        <SegmentedItem value="team">Team</SegmentedItem>
+      </SegmentedControl>
+    </Field>
+    <Toolbar aria-label="Actions">
+      <Flex flexGrow="1" justify="flex-end">
+        <ToolbarButton emphasis="loud">Save</ToolbarButton>
+      </Flex>
+    </Toolbar>
+  </Stack>
 </Card>`,
     variants: [
       {"name":"sizes","title":"Sizes","why":"The four sizes. `size` changes the padding and the corner, and the content sets the height. Use a smaller size for dense content such as stats, and a larger one for a form."},
@@ -583,7 +604,7 @@ const DECLARED: Entry[] = [
       {"name":"choice","title":"Cards that select one option","why":"Each Radio sits in a `<Card render={<label />}>` inside a RadioGroup, so pressing anywhere on a card selects its option. The selected card gets an accent-coloured edge."},
       {"name":"disabled","title":"Disabled","why":"A card rendered as a disabled button fades its fill and text and stops showing a pointer. Say in the card's own text why it isn't available."},
       {"name":"responsive-grid","title":"Cards in a responsive grid","why":"Passing an object to Grid's `columns` changes the layout as the space grows. Here the cards stack in one column and move to three columns from `sm` up."},
-      {"name":"settings","title":"A settings form in a card","why":"A card that holds a whole task: a heading, a field and its actions, with one loud button for the card's main action."},
+      {"name":"settings","title":"An action beside the title","why":"A card that mostly shows something, with its one action in the same toolbar as the title. The button sits on the card's line, as a bottom action row would."},
     ],
         abstract: "Card sets one object apart from the rest of the page, such as a project, a plan or a group of settings.",
     overview: ["Card sets one object apart from the rest of the page, such as a project, a plan or a group of settings. It has a solid fill, a rounded corner and padding, and it holds whatever you put inside it. Arrange that content with Stack and Flex.","To hold several cards in one region, or to make a quieter region inside a card, use a Surface. For code inside a card, use a CodeBlock. Don't put a card inside another card, and a development build warns you if you do.","`size` sets the padding and the corner. The content decides how tall the card is. Whether cards cast a shadow is set for the whole app by the Theme's `depth`.","The element you pass to `render` decides what the card does. As an `<a>` or a `<button>`, the whole card is pressable, with the same hover, press, focus and disabled states as other controls. As a `<label>` around a Radio or a Checkbox, the whole card selects that control, and the card's edge turns the accent colour while the control is checked.","A card clips its content to its corner. To make a picture or a band reach the card's edge, put it in a Box with `m=\"bleed\"`, or with `mt=\"bleed\"` and `mx=\"bleed\"` for the top and sides only.","Set `backdrop` when an image, a map or a scrolling feed shows behind the card, so that it uses the theme's material. Without it, the card is solid. A card can only be focused when you render it as a link, a button or a label, and a screen reader then reads it as that element, so write its text to make sense read aloud as one name."],
@@ -610,7 +631,7 @@ const DECLARED: Entry[] = [
       },
       {
         name: "Header and footer slots",
-        why: "A title or a footer is just a layout, so you arrange it yourself with Stack and Flex. That leaves you free to build whatever layout the card needs.",
+        why: "A card has no slots of its own. Its actions go in a `Toolbar` written last, which the card puts on the same line as its content, and you arrange the rest with a `Stack`.",
       },
     ],
   },
@@ -688,9 +709,10 @@ const DECLARED: Entry[] = [
       {"name":"with-footer","title":"Status row at the bottom","why":"The `footer` row sits under terminal output. Use it for facts about the code above, such as an exit code or how long a command took."},
       {"name":"sizes","title":"Sizes","why":"The four sizes, one above the other. One `size` changes the padding, the corner and the text together, so a larger block stays in proportion."},
       {"name":"in-a-card","title":"In a card","why":"A CodeBlock inside a Card with a heading, a description and an action. The block is set into the card, so it doesn't look like a second card."},
+      {"name":"log","title":"A log","why":"A job's log with `lineNumbers`, and `mark` set to what is typed in the search field above it, so every match is marked in its line. The numbers are not copied with the code, and a long line wraps under its own code."},
     ],
         abstract: "CodeBlock shows several lines of code in a panel that is set into the page.",
-    overview: ["CodeBlock shows several lines of code in a panel that is set into the page, such as a command to run, a file to copy or a sample API response. For a short piece of code inside a sentence, such as a prop name or a file path, use `Code` instead.","Long lines wrap only at spaces, so names and paths are never split, and a line with no spaces scrolls sideways. Set `maxLines` to limit the height to that many lines. The rest of the code scrolls rather than being cut off, so every line can still be reached with the mouse, the keyboard or a screen reader.","`size` sets the padding, the corner and the text size together. The panel uses the same fill as a Surface rather than a Card, because code is part of the page rather than an object placed on it. When the block sits inside a panel of the same kind, such as a Surface, set `hosted` to drop its own fill, border and padding.","CodeBlock doesn't highlight code itself. Use any highlighter that has a CSS-variables mode and point it at the `--code-` variables. Those colours are already checked for contrast against the panel in both light and dark mode.","Use `topbar` for a row at the top of the block, such as a file name and a copy button. When that row spans the full width, also set `band` so the first line of code starts below it. Use `footer` for a row at the bottom, such as a status line."],
+    overview: ["CodeBlock shows several lines of code in a panel that is set into the page, such as a command to run, a file to copy or a sample API response. For a short piece of code inside a sentence, such as a prop name or a file path, use `Code` instead.","Long lines wrap only at spaces, so names and paths are never split, and a line with no spaces scrolls sideways. Set `maxLines` to limit the height to that many lines. The rest of the code scrolls rather than being cut off, so every line can still be reached with the mouse, the keyboard or a screen reader.","`size` sets the padding, the corner and the text size together. The panel uses the same fill as a Surface rather than a Card, because code is part of the page rather than an object placed on it. When the block sits inside a panel of the same kind, such as a Surface, set `hosted` to drop its own fill, border and padding.","CodeBlock doesn't highlight code itself. Use any highlighter that has a CSS-variables mode and point it at the `--code-` variables. Those colours are already checked for contrast against the panel in both light and dark mode.","Use `topbar` for a row at the top of the block, such as a file name and a copy button. When that row spans the full width, also set `band` so the first line of code starts below it. Use `footer` for a row at the bottom, such as a status line.","For a log, set `lineNumbers` to number each line, or pass a number to start from it. Set `mark` to the words someone searched for, and every place they appear is marked. Both work when the code is plain text, not spans from a highlighter."],
     refusals: [
       {
         name: "Highlighting",
@@ -701,8 +723,8 @@ const DECLARED: Entry[] = [
         why: "Lines always wrap at spaces, so names and paths are never split, and a line with no spaces scrolls. That works for every kind of code, so there is nothing to switch.",
       },
       {
-        name: "A copy button, line numbers, and a collapse",
-        why: "Put a copy button in `topbar`, and add line numbers in your highlighter. Long code scrolls with `maxLines` rather than collapsing, so no line is ever hidden.",
+        name: "A copy button and a collapse",
+        why: "Put a copy button in `topbar`. Long code scrolls with `maxLines` rather than collapsing, so no line is ever hidden.",
       },
       {
         name: "`tone` and `emphasis`",
@@ -792,6 +814,41 @@ const DECLARED: Entry[] = [
     ],
   },
   {
+    slug: "search-field",
+    name: "SearchField",
+    job: "Enter",
+    level: "leaf",
+    spec: "§20, §23",
+    abstract: "SearchField is a search box that keeps what you type and suggests matches under it.",
+    overview: ["Use a SearchField when people search by typing their own words, such as a dashboard's search or a help search. What they type stays in the field. Suggestions that match show in a list under it, and picking one fills the field with it.","It is built from the Combobox parts, without the arrow and the tick. A Combobox makes people pick one option from a list; a SearchField lets them type anything. Put a search icon in the input's `leading` slot and name the field with `aria-label`."],
+    declaration: `<SearchField items={pages}>
+  <SearchFieldInput aria-label="Search" placeholder="Search" />
+  <SearchFieldContent>
+    <SearchFieldEmpty>No results</SearchFieldEmpty>
+    <SearchFieldList>
+      {(page) => (
+        <SearchFieldItem value={page}>{page}</SearchFieldItem>
+      )}
+    </SearchFieldList>
+  </SearchFieldContent>
+</SearchField>`,
+    refusals: [
+      { name: "A chosen option", why: "The value is the text. When people must pick one option from a list, use a Combobox." },
+      { name: "An arrow to open the list", why: "The list only suggests, so it opens when there is something to suggest." },
+    ],
+    topics: [
+      { title: "Typing", symbols: ["SearchField", "SearchFieldInput"] },
+      { title: "Suggesting", symbols: ["SearchFieldContent", "SearchFieldList", "SearchFieldItem", "SearchFieldEmpty"] },
+    ],
+    parts: [
+      { part: "SearchFieldInput", blurb: "The field people type in. Put a search icon in `leading` and name it with `aria-label`" },
+      { part: "SearchFieldContent", blurb: "The panel of suggestions under the field. It opens when something matches" },
+      { part: "SearchFieldList", blurb: "The suggestions that match. It calls your function once for each one" },
+      { part: "SearchFieldItem", blurb: "One suggestion. Picking it fills the field with its text" },
+      { part: "SearchFieldEmpty", blurb: "What the panel says when nothing matches, such as \"No results\"" },
+    ],
+  },
+  {
     slug: "context-menu",
     name: "ContextMenu",
     job: "Act",
@@ -852,37 +909,29 @@ const DECLARED: Entry[] = [
     abstract: "Dialog shows a panel over a dimmed page for a short task that needs a person's full attention.",
     overview: ["Use a Dialog for a short task that must be finished or cancelled before a person goes back to the page, such as editing settings or renaming a project. To ask a yes-or-no question before a risky action, use `AlertDialog`. For a small panel that leaves the page usable, use `Popover`. For a panel attached to an edge of the window, use `Sheet`.","The panel looks like a `Card` with a slightly rounder corner, and the page behind it is dimmed. In a theme with `depth=\"elevated\"` it has the same shadow as a `Card`, and nothing more, because the dimmed page already shows that the dialog is on top. On a narrow window the panel is attached to the bottom edge of the screen instead of being centred.","Write the layout inside the panel yourself with `Stack` and `Flex`. `size` sets the panel's maximum width, padding and corner, and the text size of `DialogTitle` and `DialogDescription`. Any other text you add keeps its own size. There is no close button in the corner, so put a `DialogClose` button where your layout needs one.","Put the title in the panel's `Toolbar` beside Close, or write the `DialogTitle` as the next row under a `Toolbar` that holds only Close. Under the toolbar, the dialog gives the title the room its size needs, the same room a `Page` gives its title, and places a `DialogDescription` one small step below the title, so you add no space between them.","The panel grows with its content. To limit its height, set `maxHeight` in the `style` of `DialogContent` and put a `ScrollArea` inside, so the long content scrolls while the title and the buttons stay in view.","Open a dialog with `DialogTrigger`, or control it with `open` and `onOpenChange`. `onOpenChange` receives the reason for closing, such as `escape-key` or `outside-press`, and you can call `cancel()` to keep the dialog open, for example while a person has unsaved text.","When the dialog opens, focus moves into the panel and Tab stays inside it. Escape or a press outside the panel closes it, and focus then returns to the trigger. A screen reader announces the dialog by its `DialogTitle` and reads the `DialogDescription` with it, so always include a title.","The part names follow shadcn/ui's dialog (MIT), and the behaviour comes from Base UI's Dialog."],
     declaration: `<Dialog>
-  <DialogTrigger render={<Button>Project settings</Button>} />
-  <DialogContent>
+  <DialogTrigger render={<Button>Review privacy policy</Button>} />
+  <DialogContent style={{ maxHeight: "28rem" }}>
     <Toolbar>
       <ToolbarTitle />
       <DialogClose
         render={<ToolbarButton iconOnly aria-label="Close" />}
       />
     </Toolbar>
-    <DialogTitle>Project settings</DialogTitle>
-    <DialogDescription>
-      Changes apply to everyone in the workspace.
-    </DialogDescription>
-    <Stack gap="6">
-      <Field>
-        <FieldLabel>Name</FieldLabel>
-        <TextField defaultValue="Kookie" />
-        <FieldDescription>Up to 40 characters.</FieldDescription>
-      </Field>
-      <Field>
-        <FieldLabel>Visibility</FieldLabel>
-        <SegmentedControl defaultValue="team">
-          <SegmentedItem value="private">Private</SegmentedItem>
-          <SegmentedItem value="team">Team</SegmentedItem>
-        </SegmentedControl>
-      </Field>
-    </Stack>
+    <ScrollArea fade>
+      <DialogTitle>Updated privacy policy</DialogTitle>
+      <DialogDescription>
+        It takes effect on 1 January.
+      </DialogDescription>
+      <Stack gap="4">
+        <Text render={<p />}>We collect your name, email…</Text>
+        …
+      </Stack>
+    </ScrollArea>
     <Toolbar aria-label="Actions">
       <Flex flexGrow="1" justify="flex-end">
         <DialogClose
           render={
-            <ToolbarButton emphasis="loud">Save</ToolbarButton>
+            <ToolbarButton emphasis="loud">Accept</ToolbarButton>
           }
         />
       </Flex>
@@ -892,7 +941,6 @@ const DECLARED: Entry[] = [
     variants: [
       {"name":"in-a-form","title":"In a form","why":"A new label in a form inside the panel, with `open` held in state. Enter submits the form, and the dialog closes only after the submit handler runs."},
       {"name":"controlled","title":"Controlled","why":"A dialog with no `DialogTrigger`, opened from state when an export finishes. Use this when something other than a button opens the dialog."},
-      {"name":"scrolling-content","title":"Scrolling content","why":"Updated terms in a `ScrollArea` under the toolbar, with a `maxHeight` on `DialogContent`. The terms scroll, Accept stays in view, and the toolbar shows the title once it scrolls away."},
       {"name":"unsaved-changes","title":"Protect unsaved text","why":"`onOpenChange` calls `cancel()` when Escape or an outside press would close a dialog that holds a draft. The Discard and Send buttons still close it."},
       {"name":"from-a-menu","title":"Open from a menu row","why":"A `Menu` row that opens a rename dialog. The dialog sits outside the menu and is opened from state, because the menu closes as soon as the row is chosen."},
     ],
@@ -1101,7 +1149,7 @@ const DECLARED: Entry[] = [
       {"name":"standalone","title":"Standalone links","why":"A column of links outside any sentence, such as in a footer or a help panel. Each link has a size, and a short label names the group."},
     ],
     abstract: "Link takes people to another page or another place, inside a sentence or on its own line.",
-    overview: ["Use a Link to go somewhere, such as another page, a section or another site. To perform an action, such as saving or deleting, use a `Button`. A Link renders an `<a>` element, and its text stays selectable and wraps across lines like the sentence around it.","Without `size` and `weight`, a link matches the text around it. It uses the `accent` tone by default. Set `tone` when the destination carries a meaning, such as `destructive`, or `neutral` when the link should not draw attention.","A link is always underlined, because colour alone does not identify a link (WCAG 1.4.1) and a touch screen has no hover. The underline is a light grey line, and it changes to the colour of the text when the pointer is over the link.","To use your router's link component, or an anchor with `target` and `rel`, pass it to `render`. Link adds its text styles, underline and focus ring, and the element keeps its own attributes.","Tab moves focus to a link and Enter follows it. A screen reader announces it as a link and uses its text as its name, so write text that makes sense on its own, such as \"the plans on this workspace\" rather than \"click here\"."],
+    overview: ["Use a Link to go somewhere, such as another page, a section or another site. To perform an action, such as saving or deleting, use a `Button`. When the action sits in a line of text and has to read as part of it, such as Remove under an item in a bag, render the Link as a button with `render={<button type=\"button\" />}`: it keeps the link's look and drops the browser's button styles. A Link renders an `<a>` element, and its text stays selectable and wraps across lines like the sentence around it.","Without `size` and `weight`, a link matches the text around it. It uses the `accent` tone by default. Set `tone` when the destination carries a meaning, such as `destructive`, or `neutral` when the link should not draw attention.","A link is always underlined, because colour alone does not identify a link (WCAG 1.4.1) and a touch screen has no hover. The underline is a light grey line, and it changes to the colour of the text when the pointer is over the link.","To use your router's link component, or an anchor with `target` and `rel`, pass it to `render`. Link adds its text styles, underline and focus ring, and the element keeps its own attributes.","Tab moves focus to a link and Enter follows it. A screen reader announces it as a link and uses its text as its name, so write text that makes sense on its own, such as \"the plans on this workspace\" rather than \"click here\"."],
     refusals: [
       {
         name: "`emphasis`",
@@ -1264,8 +1312,8 @@ const DECLARED: Entry[] = [
     job: "Choose",
     level: "leaf",
     spec: "§20, §21, §23",
-    abstract: "Select is a form control that lets someone choose one option from a list.",
-    overview: ["Select lets someone pick one option from a list. The closed trigger shows the current choice, and pressing it opens a panel of options. Use it when there are too many options to show on the screen at once. When there are only a few, use a `SegmentedControl` or a `RadioGroup`, so people can see every option without opening anything. Use a `Combobox` when people need to type to filter a long list, and a `Menu` when the options are actions rather than a value.","The trigger is a button drawn like a field, with the same fill, border and height as a `TextField`, so the two sit side by side as the same kind of input. The panel is never narrower than the trigger, and when it opens, the chosen option sits over the trigger with the rest of the list above and below it.","Pass `items`, an object that maps each value to its label. The closed trigger uses it to show the chosen option's label, because the options themselves aren't rendered while the panel is closed. Without `items`, the trigger shows the raw value.","Select renders a hidden input, so `name` and `required` work in a form just as they do on a native select. Inside a `Field`, the `FieldLabel` names the trigger. Screen readers announce the trigger as a combobox and the panel as a listbox. The arrow keys move through the options, and typing a letter jumps to an option that starts with it.","The part names follow shadcn/ui's select (MIT)."],
+    abstract: "Select is a form control that lets someone choose one option, or several, from a list.",
+    overview: ["Select lets someone pick one option from a list. The closed trigger shows the current choice, and pressing it opens a panel of options. Use it when there are too many options to show on the screen at once. When there are only a few, use a `SegmentedControl` or a `RadioGroup`, so people can see every option without opening anything. Use a `Combobox` when people need to type to filter a long list, and a `Menu` when the options are actions rather than a value.","The trigger is a button drawn like a field, with the same fill, border and height as a `TextField`, so the two sit side by side as the same kind of input. The panel is never narrower than the trigger, and when it opens, the chosen option sits over the trigger with the rest of the list above and below it.","Pass `items`, an object that maps each value to its label. The closed trigger uses it to show the chosen option's label, because the options themselves aren't rendered while the panel is closed. Without `items`, the trigger shows the raw value.","Select renders a hidden input, so `name` and `required` work in a form just as they do on a native select. With `multiple`, the form sends each chosen value under the same `name`, as a native multiple select does. Inside a `Field`, the `FieldLabel` names the trigger. Screen readers announce the trigger as a combobox and the panel as a listbox. The arrow keys move through the options, and typing a letter jumps to an option that starts with it.","The part names follow shadcn/ui's select (MIT)."],
     declaration: `<Select defaultValue="banana" items={labels}>
   <SelectTrigger placeholder="Pick one" />
   <SelectContent>
@@ -1280,6 +1328,7 @@ const DECLARED: Entry[] = [
       {"name":"rtl","title":"Right to left","why":"Inside a right-to-left layout, the chevron moves to the other end of the trigger and the panel lines up with the other edge. You don't set anything on the Select itself."},
       {"name":"in-a-form","title":"In a form","why":"Inside a `Field`, the `FieldLabel` names the trigger. The hidden input makes `name` and `required` work with the form, just as they do on a native select."},
       {"name":"controlled","title":"Controlled","why":"Keep the value in your own state with `value` and `onValueChange`, here to update a sentence below the field. The callback can receive `null` when the chosen option leaves the list, so handle that case."},
+      {"name":"multiple","title":"Several values","why":"Set `multiple` to let people pick more than one option, such as the days an alarm repeats on. Each option toggles and the panel stays open. The trigger lists the picks, and `value` and `onValueChange` use an array."},
       {"name":"placeholder","title":"No choice yet","why":"With no `defaultValue`, the trigger shows the `placeholder` in a muted colour until someone picks an option. Use it when no option is a safe default."},
       {"name":"disabled-control","title":"The whole control disabled","why":"Set `disabled` on the `Select` to turn off the whole control. The panel can't open and the value isn't sent with the form, so explain why in a `FieldDescription`."},
       {"name":"long-list","title":"A long list in groups","why":"A long list scrolls inside the panel, and `SelectGroup` with `SelectLabel` divides it into sections. When the panel opens, the chosen option sits over the trigger, so it is the first thing people see."},
@@ -1315,10 +1364,6 @@ const DECLARED: Entry[] = [
       {
         name: "Scroll arrows",
         why: "The panel already scrolls with a wheel, a trackpad or the keyboard. Arrow buttons at the ends would only help a mouse user, so they aren't included.",
-      },
-      {
-        name: "`multiple`",
-        why: "Choosing several values changes how the trigger shows the value, how each option shows its state and what the form sends, so it is a different control. Use checkboxes in a `Field` for a short list.",
       },
     ],
     parts: [
@@ -1477,7 +1522,7 @@ const DECLARED: Entry[] = [
     level: "leaf",
     spec: "§29",
     abstract: "Notice tells people about a condition that is true right now, placed above the part of the page it affects.",
-    overview: ["Use a Notice to tell people about a condition that is true right now, such as an expiring certificate or a failed sync. Put it in the layout, directly above the region it is about. It takes up space and never floats, so it doesn't cover the content it describes.","A Notice stays for as long as the condition is true and never closes on a timer. It isn't a confirmation of something the person just did, because they didn't cause the condition. Give it at most one `action`, which fixes the condition, and pass `onDismiss` to show a ✕ that lets people acknowledge it.","The Notice keeps no state of its own. When someone presses the ✕, your `onDismiss` callback runs and your app removes the Notice. Store that choice wherever it needs to last, such as in user settings, so the Notice stays dismissed after a reload.","A Notice is `neutral` by default. Set `tone` for the kind of condition, such as `warning` or `destructive`, and the fill, the text and a `Button` in the `action` slot all change colour with it. `size` sets the padding, the corner, the text and the ✕, but a `Button` in `action` keeps its own size, so set it to match.","To ask a question instead, use `Confirmation`. It has the same look, with two answer buttons in words: a quiet no and a loud yes. It has no ✕, because closing a question doesn't answer it. Set `busy` while the work starts, and the yes button shows a spinner.","A Notice has `role=\"status\"`, so screen readers read its words when it appears without moving focus. The icon is hidden from screen readers, so the words must carry the meaning. Set `dismissLabel` to name the ✕ in your app's language. Use a `Card` when the message needs a heading and several paragraphs, and a `Dialog` when the person must answer before they continue."],
+    overview: ["Use a Notice to tell people about a condition that is true right now, such as an expiring certificate or a failed sync. Put it in the layout, directly above the region it is about. It takes up space and never floats, so it doesn't cover the content it describes.","A Notice stays for as long as the condition is true and never closes on a timer. It isn't a confirmation of something the person just did, because they didn't cause the condition. Give it at most one `action`, which fixes the condition, and pass `onDismiss` to show a ✕ that lets people acknowledge it.","The Notice keeps no state of its own. When someone presses the ✕, your `onDismiss` callback runs and your app removes the Notice. Store that choice wherever it needs to last, such as in user settings, so the Notice stays dismissed after a reload.","A Notice is `neutral` by default. Set `tone` for the kind of condition, such as `warning` or `destructive`, and the fill, the text and a `Button` in the `action` slot all change colour with it. `size` sets the padding, the corner, the text and the ✕, but a `Button` in `action` keeps its own size, so set it to match.","When the theme is glass, a solid Notice's own buttons, the action and the ✕, are real glass with no prop. A Notice that is itself glass keeps the flat tint on its buttons, because glass doesn't stack.","To ask a question instead, use `Confirmation`. It has the same look, with two answer buttons in words: a quiet no and a loud yes. It has no ✕, because closing a question doesn't answer it. Set `busy` while the work starts, and the yes button shows a spinner.","A Notice has `role=\"status\"`, so screen readers read its words when it appears without moving focus. The icon is hidden from screen readers, so the words must carry the meaning. Set `dismissLabel` to name the ✕ in your app's language. Use a `Card` when the message needs a heading and several paragraphs, and a `Dialog` when the person must answer before they continue."],
     refusals: [
       {
         name: "A position, and a Banner component",
@@ -1704,7 +1749,7 @@ const DECLARED: Entry[] = [
     level: "pattern",
     spec: "§45",
     abstract: "Toolbar is a row of app controls that the keyboard reaches as one stop, moving between the controls with the arrow keys.",
-    overview: ["A Toolbar is the row that holds an app's controls, such as the buttons at the top of an editor. The whole row is one tab stop, and the arrow keys move between the controls inside it, as toolbars do on every platform. That keyboard behaviour, which comes from Base UI's Toolbar, is the reason to use a Toolbar instead of a `Flex`.","Put `ToolbarButton` in the row, not `Button`. A plain `Button` can't join the row's keyboard group, so it adds its own tab stop and the arrow keys skip it. `ToolbarButton` accepts every `Button` prop, and with `render` it can become a link or a menu trigger.","The row is one control tall at its `size`. With no `size`, a Toolbar is one step above the app's size, which is size 3 in a default app, and every control in the row uses that size unless it sets its own. The row spaces its clusters for you: group controls with a `Flex`, and one cluster sits at the start, two go to the ends, and three sit at the start, the centre and the end.","`ToolbarGroup` draws a capsule around controls that belong together, such as bold, italic and underline, and the buttons inside it are quiet by default. A `ToolbarSeparator` divides loose controls. `ToolbarTitle` names the row, and `ToolbarOverflow` moves the controls that don't fit into a menu.","The row itself is transparent, so it has no `tone`, `emphasis` or `material`. Set `backdrop` on the row when content passes behind it, and every control in the row uses the theme's material. A `ToolbarGroup` also accepts `backdrop` for itself.","Screen readers announce the row as a toolbar. Give it an `aria-label` that says what the tools are for, and give every icon-only `ToolbarButton` its own `aria-label`."],
+    overview: ["A Toolbar is the row that holds an app's controls, such as the buttons at the top of an editor. The whole row is one tab stop, and the arrow keys move between the controls inside it, as toolbars do on every platform. That keyboard behaviour, which comes from Base UI's Toolbar, is the reason to use a Toolbar instead of a `Flex`.","Put `ToolbarButton` in the row, not `Button`. A plain `Button` can't join the row's keyboard group, so it adds its own tab stop and the arrow keys skip it. `ToolbarButton` accepts every `Button` prop, and with `render` it can become a link or a menu trigger.","The row is one control tall at its `size`. With no `size`, a Toolbar is one step above the app's size, which is size 3 in a default app, and every control in the row uses that size unless it sets its own. The row spaces its clusters for you: group controls with a `Flex`, and one cluster sits at the start, two go to the ends, and three sit at the start, the centre and the end.","`ToolbarGroup` draws a capsule around controls that belong together, such as bold, italic and underline, and the buttons inside it are quiet by default. A `ToolbarSeparator` divides loose controls. `ToolbarTitle` names the row, and `ToolbarOverflow` moves the controls that don't fit into a menu.","The row itself is transparent, so it has no `tone`, `emphasis` or `material`. Set `backdrop` on the row when content passes behind it, and every control in the row uses the theme's material. A `ToolbarGroup` also accepts `backdrop` for itself.","When the theme is glass, a toolbar inside glass has raised glass buttons with no prop: in a dialog, a sheet or a popover, on a glass card or ground, and on a card inside any of them. A toolbar written first or last in a panel or a card stands on the pane's line, so its edge buttons line up with the boxes and words below.","Screen readers announce the row as a toolbar. Give it an `aria-label` that says what the tools are for, and give every icon-only `ToolbarButton` its own `aria-label`."],
     declaration: `<Toolbar aria-label="Note tools">
   <Flex align="center" gap="2">
     <ToolbarButton iconOnly aria-label="Back">{back}</ToolbarButton>
@@ -1785,7 +1830,7 @@ const DECLARED: Entry[] = [
     level: "leaf",
     spec: "§20, §22, §31",
         abstract: "Popover opens a small panel beside the control that opened it, while the rest of the page stays usable.",
-    overview: ["Use a Popover to show a small panel next to a control without blocking the page behind it. It can hold whatever you put in it, such as a short form, a filter panel or a summary of a person.","Each floating component has its own job. A Menu lists actions, and a Select chooses one value. A Dialog holds a task that the person must finish before they continue, and an AlertDialog asks one question. A Tooltip shows a short label for a control.","Pass your own Button to `PopoverTrigger` through `render`, and the panel opens beside it. Set `side` and `align` on `PopoverContent` to choose where the panel prefers to open. When that side has no room, the panel moves to the opposite side, and it always stays on screen.","`size` on `Popover` sets the panel's padding and corner, together with the text size of `PopoverTitle` and `PopoverDescription`. Content that you add keeps the sizes you give it. The panel uses the material that your `Theme` sets, so it is glass when the theme's material is glass and solid otherwise.","Give every panel a `PopoverTitle`, because screen readers announce the panel by its title and read `PopoverDescription` with it. The panel spaces the two as a Dialog does, so you add no space between them or under the panel's `Toolbar`. Escape or a press outside the panel closes it and returns focus to the trigger. For a close or save action inside the panel, wrap your own Button in `PopoverClose`. To open and close the panel from your own code, use `open` and `onOpenChange`."],
+    overview: ["Use a Popover to show a small panel next to a control without blocking the page behind it. It can hold whatever you put in it, such as a short form, a filter panel or a summary of a person.","Each floating component has its own job. A Menu lists actions, and a Select chooses one value. A Dialog holds a task that the person must finish before they continue, and an AlertDialog asks one question. A Tooltip shows a short label for a control.","Pass your own Button to `PopoverTrigger` through `render`, and the panel opens beside it. Set `side` and `align` on `PopoverContent` to choose where the panel prefers to open. When that side has no room, the panel moves to the opposite side, and it always stays on screen.","`size` on `Popover` sets the panel's padding and corner, together with the text size of `PopoverTitle` and `PopoverDescription`. Content that you add keeps the sizes you give it. The panel uses the material that your `Theme` sets, so it is glass when the theme's material is glass and solid otherwise.","Give every panel a `PopoverTitle`, because screen readers announce the panel by its title and read `PopoverDescription` with it. The panel spaces the two as a Dialog does, so you add no space between them or under the panel's `Toolbar`. Opened with the keyboard, the panel focuses its first control; opened with a pointer, it focuses the panel itself, so a field inside shows no focus ring until someone uses it. Escape or a press outside the panel closes it and returns focus to the trigger. For a close or save action inside the panel, wrap your own Button in `PopoverClose`. To open and close the panel from your own code, use `open` and `onOpenChange`."],
     declaration: `<Popover>
   <PopoverTrigger render={<Button>Rename</Button>} />
   <PopoverContent>
@@ -1835,6 +1880,187 @@ const DECLARED: Entry[] = [
       { part: "PopoverTitle", blurb: "The visible heading of the panel, which is also the name that a screen reader announces" },
       { part: "PopoverDescription", blurb: "A supporting line that a screen reader reads after the title, so avoid repeating the title's words in it" },
       { part: "PopoverClose", blurb: "Closes the panel when pressed. Pass your own Button to it through `render`" },
+    ],
+  },
+  {
+    slug: "artwork",
+    name: "Artwork",
+    job: "Know",
+    level: "leaf",
+    spec: "§11",
+    declaration: `<Artwork src="/cover.jpg" ratio="1" />`,
+    abstract: "Artwork shows a picture at a fixed shape, such as an album cover, a poster or a photo in a grid.",
+    overview: ["Use Artwork for a picture that is the thing itself, such as an album cover or a film poster. It is as wide as its container and keeps its `ratio`, square by default, so a grid of covers lines up and never jumps while pictures load. The picture is cropped to fill the shape.","It has the small surface corner and a hairline edge, so a white cover still has an edge on a white page. While the picture loads, or if it fails, the shape stays and shows a soft grey fill.","Set `alt` when the picture is the only thing that names it. Leave it empty when a title beside it already does, as an album's name does under its cover."],
+    refusals: [
+      { name: "`size`", why: "The width is the container's, so set it on the grid or box that holds the artwork. Small thumbnails in a row are not part of Artwork yet." },
+      { name: "`onClick`", why: "Artwork only shows. To make a cover you can press, put it in a `Card` or a `Button`." },
+    ],
+  },
+  {
+    slug: "chart",
+    name: "Chart",
+    job: "Know",
+    level: "leaf",
+    spec: "§11",
+    declaration: `<Chart values={[12, 18, 9, 22]} labels={["10:00", "10:05", "10:10", "10:15"]} aria-label="Errors every five minutes" />`,
+    abstract: "Chart draws one series of numbers as bars or a line, such as errors per minute or a price over a week.",
+    overview: ["Use a Chart when the shape of a series matters more than any one number in it, such as a spike in errors or a price going up. Bars, the default, suit counts in each period. Set `kind=\"line\"` for a value that moves over time.","Bars start at zero, so their lengths compare honestly. A line runs from the series' lowest value at the bottom to its highest at the top, so a small move in a price still shows. The chart is as wide as its container. Put the number that matters above it in a Text, as a dashboard card does.","`labels` names each value, such as its time. The first and last names show under the chart, and a screen reader hears every value with its name after your `aria-label`.","The chart uses your app's accent colour. Set `tone` to a colour such as `blue` when the colour stands for something, such as one service."],
+    refusals: [
+      { name: "`series`", why: "A chart draws one series, so it reads at a glance. To compare two, put two charts side by side." },
+      { name: "Axes and tooltips", why: "The chart is a picture of a series. Show exact numbers in a Table." },
+      { name: "`size`", why: "The width is the container's and the height is set, so charts on one page line up." },
+    ],
+  },
+  {
+    slug: "color-field",
+    name: "ColorField",
+    job: "Enter",
+    level: "leaf",
+    spec: "§4, §11",
+    declaration: `<ColorField defaultValue="#1e88e5" aria-label="Fill" />`,
+    abstract: "ColorField takes a colour as a hex code, with a swatch that opens the system's colour picker.",
+    overview: ["Use a ColorField for a colour someone sets, such as a fill or a stroke in an inspector. It is a TextField that shows the hex code, with the colour itself as a swatch at the start. Pressing the swatch opens the system's own colour picker.","A typed code takes effect when it is a whole colour, on Enter or when the field loses focus. Three digits work too, so `1e8` becomes `11EE88`. A code that is not a colour goes back to the last one. `onValueChange` gets a lowercase `#rrggbb` code, and never a half-typed one.","It has a TextField's size, fill and edge, so it sits in a column of fields and its code lines up with theirs. Name it with a `FieldLabel` or `aria-label`. Keyboard users type the code; the swatch is for the pointer."],
+    refusals: [
+      { name: "Opacity", why: "A colour field holds one colour. For opacity, put a `NumberField` beside it." },
+      { name: "A picker panel", why: "The system's colour picker already has wheels, sliders, an eyedropper and saved colours." },
+    ],
+  },
+  {
+    slug: "date-picker",
+    name: "DatePicker",
+    job: "Choose",
+    level: "leaf",
+    spec: "§20, §22, §23",
+    declaration: `<DatePicker placeholder="No due date" aria-label="Due date" />`,
+    abstract: "DatePicker lets someone pick one day from a month, such as a due date or a check-in day.",
+    overview: ["Use a DatePicker for a single day, such as a task's due date. It looks like a Select: a field you press, which shows the day or a muted `placeholder`. Pressing it opens a month. The chosen day is filled in the accent colour and today has a soft fill.","Picking a day closes the month and calls `onValueChange` with the day as `YYYY-MM-DD`. `value`, `defaultValue`, `min` and `max` use the same form. Days outside `min` and `max` still show, but can't be pressed. With `name`, the form sends the day.","The arrow keys move a day or a week, Page Up and Page Down move a month, and Enter picks. Month and day names follow `locale`, or the browser's language, and so does the first day of the week."],
+    refusals: [
+      { name: "Ranges", why: "A picker holds one day. For a stay or a trip, use two pickers, such as Check-in and Check-out." },
+      { name: "Time", why: "A day has no time. Put a time field beside it." },
+      { name: "Typing a date", why: "Date formats differ between countries, so the day is picked from the month rather than typed." },
+    ],
+  },
+  {
+    slug: "map-view",
+    name: "MapView",
+    job: "Know",
+    level: "leaf",
+    spec: "§10, §11",
+    declaration: `<MapView src="/map.png" alt="Map of Lisbon">
+  <MapPin x={0.68} y={0.46} selected>€95</MapPin>
+  <MapCallout x={0.68} y={0.46}>Alfama loft</MapCallout>
+</MapView>`,
+    abstract: "MapView places pins and a callout on a map picture your app supplies, such as stays on a search map.",
+    overview: ["Use a MapView to show places on a map, such as stays beside a list of results. Your app supplies the map as a picture through `src`, such as a static map image, and places each `MapPin` with `x` and `y`: fractions of the map's width and height from its top-left corner.","A pin with words, such as a price, is a glass button, so it reads on any map. A pin with no words is a dot; name it with `aria-label`. Set `selected` on the pin the person picked: it takes the accent and sits above the others. A `MapCallout` is a glass card that stands above its point, for the picked place's name and facts.","The map fills its parent, so set the size on the pane or box that holds it. It is a picture: it doesn't pan or zoom."],
+    refusals: [
+      { name: "Panning, zooming and tiles", why: "That needs a map engine and a tile provider, which the library doesn't ship. Draw the map with your provider and pass the picture." },
+      { name: "Latitude and longitude", why: "Your app knows its map's projection, so it converts places to `x` and `y`." },
+    ],
+    topics: [
+      { title: "The map", symbols: ["MapView"] },
+      { title: "Places on it", symbols: ["MapPin", "MapCallout"] },
+    ],
+    parts: [
+      { part: "MapPin", blurb: "A place on the map: a glass button with a price or name, or a dot" },
+      { part: "MapCallout", blurb: "A glass card standing above a point, for the picked place" },
+    ],
+  },
+  {
+    slug: "section",
+    name: "Section",
+    job: "Arrange",
+    level: "leaf",
+    spec: "§15, §26",
+    declaration: `<Section title="Fill" actions={<Button iconOnly emphasis="quiet" aria-label="Add fill">…</Button>}>
+  <ColorField aria-label="Fill colour" />
+</Section>`,
+    abstract: "Section gives part of a panel a title, with room for its actions at the end, such as an inspector's Fill with an add button.",
+    overview: ["Use a Section to split a panel into named parts, such as Layer, Fill and Export in an inspector. The `title` is a small heading, the same as a RowGroup's label, and screen readers use it to name the section.","Put a section's actions in `actions`, such as a quiet icon Button that adds a fill. They sit at the end of the title line.","The content sits one label step under the title. A section adds no space around itself, so put sections in a Stack and let it set the gap between them, usually `6`."],
+    refusals: [
+      { name: "Collapsing", why: "A section is always open. For parts people open and close, use an `Accordion`." },
+      { name: "A description", why: "Put a sentence the content needs in a Text inside the section." },
+    ],
+  },
+  {
+    slug: "rating",
+    name: "Rating",
+    job: "Know",
+    level: "leaf",
+    spec: "§11",
+    declaration: `<Rating value={4.6} />`,
+    abstract: "Rating shows a score as a row of stars, such as an app's 4.6 out of 5.",
+    overview: ["Use a Rating to show a score that people read as stars, such as an app's or a hotel's rating. Part of a star fills for a fraction, so 4.6 shows four stars and most of the fifth. `max` sets how many stars the scale has; it is 5 by default.","The stars are the size of the text around them, so put the Rating in a Text beside the number and the count. They use the text's colour, and the empty stars use the track colour. Set `tone`, such as `amber`, when your design colours them.","A screen reader hears \"4.6 out of 5\". Set `aria-label` to say more."],
+    refusals: [
+      { name: "Rating something", why: "A Rating only shows a score. A control that takes one is a different component." },
+      { name: "`size`", why: "The stars take the size of the text they sit in." },
+    ],
+  },
+  {
+    slug: "selection-mark",
+    name: "SelectionMark",
+    job: "Know",
+    level: "leaf",
+    spec: "§11",
+    declaration: `<SelectionMark x={60} y={50} width={200} height={80} label="200 × 80" />`,
+    abstract: "SelectionMark shows what is selected on a canvas: a box on its edges, a handle on each corner and a label such as its size.",
+    overview: ["Use a SelectionMark on a design canvas, such as a frame in a design tool, to show which layer is selected. Put it inside the canvas's positioned box and give it the layer's `x`, `y`, `width` and `height` in pixels. Set `rotation` when the layer is turned, and `label` for a line under it, such as the size.","To mark something that is already laid out, such as a button on a page being edited, wrap it instead: `<SelectionMark><Button /></SelectionMark>`.","The mark uses the selection colour and takes no clicks, so a click lands on the layer under it. Screen readers skip it: say what is selected in the layer list."],
+    refusals: [
+      { name: "Moving and resizing", why: "The handles show the corners. Dragging them is your canvas's work, because only it knows its zoom and snapping." },
+      { name: "`tone`", why: "A selection always uses the selection colour, so it reads the same on every canvas." },
+    ],
+  },
+  {
+    slug: "facts",
+    name: "Facts",
+    job: "Know",
+    level: "leaf",
+    spec: "§15, §44",
+    declaration: `<Facts>
+  <Fact label="Kind">PDF document</Fact>
+  <Fact label="Size">2.4 MB</Fact>
+</Facts>`,
+    variants: [
+      {"name":"across","title":"Across","why":"With `direction=\"across\"` the facts sit side by side, each label above its value, like a place card's Hours, Ratings and Cost. They spread to fill the line and wrap when it runs out."},
+    ],
+    abstract: "Facts lists labels with their values, such as a file's kind, size and location.",
+    overview: ["Use Facts for details people read rather than change, such as a file's kind and size or a place's hours and price. Each `Fact` takes a `label` and its value as children. The value can be text, a link or a badge.","By default each label sits beside its value, one fact per line, with the labels in one column. Set `direction` to `across` to put the facts side by side, each label above its value.","Facts is a description list, so a screen reader announces each label with its value."],
+    refusals: [
+      { name: "Editing a value", why: "Facts are for reading. When people change a value, use a Field with a control." },
+      { name: "`size`", why: "Facts take the size of the text around them, so they match the panel they sit in." },
+    ],
+    topics: [
+      { title: "The list", symbols: ["Facts"] },
+      { title: "One fact", symbols: ["Fact"] },
+    ],
+    parts: [
+      { part: "Fact", blurb: "One label and its value. Pass the label as `label` and the value as children" },
+    ],
+  },
+  {
+    slug: "visually-hidden",
+    name: "VisuallyHidden",
+    job: "Read",
+    level: "leaf",
+    spec: "§44",
+    declaration: `<TableHead><VisuallyHidden>Hour</VisuallyHidden></TableHead>`,
+    abstract: "VisuallyHidden holds words that screen readers read and the screen doesn't show.",
+    overview: ["Use VisuallyHidden when something needs a name that the design leaves out, such as a table column with a blank heading or an icon whose meaning the layout shows. The words stay in the page's text, so a screen reader reads them in order and finds them by search, but they take no room and draw nothing.","When the name belongs to a control, such as an icon button, use the control's `aria-label` instead."],
+    refusals: [
+      { name: "Showing on focus", why: "Words that appear on focus are a skip link, which is a link with its own look, not hidden text." },
+    ],
+  },
+  {
+    slug: "range-bar",
+    name: "RangeBar",
+    job: "Know",
+    level: "leaf",
+    spec: "§11",
+    declaration: `<RangeBar min={9} max={17} low={6} high={22} current={13} aria-label="Low 9°, high 17°" />`,
+    abstract: "RangeBar shows a low-to-high range on a scale shared by a list, such as each day's temperatures in a forecast.",
+    overview: ["Use a RangeBar at the end of a row when every row has a low and a high on one shared scale, such as a ten-day forecast. Give each bar its own `min` and `max`, and every bar the same `low` and `high`, so the bars line up as a column you can compare at a glance. Set `current` to mark a value on the range with a dot, such as the temperature now.","Name it for screen readers with `aria-label`, such as \"Low 9°, high 17°\"; it defaults to the range."],
+    refusals: [
+      { name: "`size`", why: "A range bar has the progress bar's one thickness and one length, so every row's bar is the same and the column reads as a chart." },
+      { name: "`tone`", why: "The fill uses the accent colour, like a progress bar's." },
     ],
   },
   {
@@ -2372,7 +2598,7 @@ const DECLARED: Entry[] = [
       {"name":"side-by-side","title":"Side by side","why":"Put columns in a `Flex` to lay out a page in columns. They share the row evenly, and each one keeps its own edge. They don't stack on a narrow screen yet."},
     ],
     abstract: "Column holds part of a page at a readable width, centred in the space around it.",
-    overview: ["Use a Column for a page's main content, such as a form, an article or a settings page. It is as wide as its pane until the pane is wider than its `size`, then it stops growing and sits in the middle. Inside it, it works like a `Stack`.","`size` sets the widest it gets: 560, 704, 896 or 1152px for 1 to 4. Size 2 is a comfortable reading width.","A Column is its own safe area. A page title, its text and the boxes below it all start on the column's edge, wherever the column sits in the pane."],
+    overview: ["Use a Column for a page's main content, such as a form, an article or a settings page. It is as wide as its pane until the pane is wider than its `size`, then it stops growing and sits in the middle. Inside it, it works like a `Stack`.","`size` sets the widest it gets: 560, 704, 896 or 1152px for 1 to 4. Size 2 is a comfortable reading width.","A Column is its own safe area. A page title and its text start on the column's edge, wherever the column sits in the pane, and a field's box sticks out past the words by its own padding, as it does everywhere."],
     refusals: [{ name: "`maxWidth`", why: "The width is a step on a scale, so columns across an app line up. Use `size`." }],
   },
   {
@@ -2454,7 +2680,7 @@ const DECLARED: Entry[] = [
     level: "leaf",
     spec: "§11, §36",
         abstract: "Table shows data in rows and columns, and it scrolls sideways when the columns need more room than the page has.",
-    overview: ["Use a Table for data that people compare across rows and columns, such as invoices or members. It renders a real `table` element, so a screen reader can move by row and by column and read out the header for each cell.","The Table draws the lines between rows, the space inside each cell and a header row in a muted colour, and nothing else. Its rows don't react to hover or presses. For sorting, put a `Button` in a header cell and sort the rows in your own code.","When the columns need more room than the page has, the Table scrolls sideways inside its own box rather than widening the page. That box can take keyboard focus only while it scrolls. Name it with `aria-label` or `aria-labelledby` so a screen reader announces it as a named region, and add a `TableCaption` to name the table itself.","`size` sets the cell padding and the text size together, from 1 to 4, and the padding also follows the density setting. The first and last columns have no padding on their outer edge, so the text lines up with the content around the table.","Use `align` on `TableHead` and `TableCell` to set `start`, `center` or `end`, and set the same value for every cell in a column. Put words at the start and numbers at the end so the digits line up."],
+    overview: ["Use a Table for data that people compare across rows and columns, such as invoices or members. It renders a real `table` element, so a screen reader can move by row and by column and read out the header for each cell.","The Table draws the lines between rows, the space inside each cell and a header row in a muted colour, and nothing else. Plain rows don't react to hover or presses. For rows that people open or pick, use `TableRowButton` in place of `TableRow`. For sorting, put a `Button` in a header cell and sort the rows in your own code.","When the columns need more room than the page has, the Table scrolls sideways inside its own box rather than widening the page. That box can take keyboard focus only while it scrolls. Name it with `aria-label` or `aria-labelledby` so a screen reader announces it as a named region, and add a `TableCaption` to name the table itself.","`size` sets the cell padding and the text size together, from 1 to 4, and the padding also follows the density setting. The first and last columns have no padding on their outer edge, so the text lines up with the content around the table.","Use `align` on `TableHead` and `TableCell` to set `start`, `center` or `end`, and set the same value for every cell in a column. Put words at the start and numbers at the end so the digits line up."],
     declaration: `<Table aria-label="Invoices">
   <TableCaption>Invoices this month</TableCaption>
   <TableHeader>
@@ -2476,11 +2702,12 @@ const DECLARED: Entry[] = [
       {"name":"wide","title":"Wide columns","why":"When the columns are wider than the space, the table scrolls sideways inside its own box and the page stays the same width. The `aria-label` names the scrolling box when it takes focus."},
       {"name":"labelled-by-heading","title":"Named by a heading","why":"Set `aria-labelledby` to the `id` of a visible heading, and a screen reader uses the heading as the name of the table's region. Use `aria-label` when there is no visible heading."},
       {"name":"with-actions","title":"With actions","why":"Put a `Button` in a cell for an action on that row. Give each icon-only button an `aria-label` that names the row, such as the file name, because the row itself doesn't respond to a press."},
+      {"name":"pressable-rows","title":"Rows you can press","why":"`TableRowButton` makes the whole row one tab stop that Enter and Space press. `selected` lights the row that is open, with the fill alone, so the text keeps its colour."},
       {"name":"in-a-card","title":"In a card","why":"A table in a `Card` sits under a heading that names it. A `Chip` in a cell shows each member's status in a tone, and the table has no fill of its own, so the card's fill shows through."},
     ],
     topics: [
       { title: "Laying out the table", symbols: ["Table", "TableHeader", "TableBody"] },
-      { title: "Rows and cells", symbols: ["TableRow", "TableHead", "TableCell"] },
+      { title: "Rows and cells", symbols: ["TableRow", "TableRowButton", "TableHead", "TableCell"] },
       { title: "Naming it", symbols: ["TableCaption"] },
     ],
     refusals: [
@@ -2488,7 +2715,6 @@ const DECLARED: Entry[] = [
         name: "A ScrollArea around it",
         why: "The Table already scrolls sideways by itself and takes focus only when it overflows. A `ScrollArea` needs a fixed height, which a table rarely has.",
       },
-      { name: "Hover, selection and a press on rows", why: "A row that people can select or open needs keyboard support and an accessible name of its own. That will be a separate component, so this Table's rows stay static." },
       { name: "`tone` and `emphasis`", why: "A table as a whole has no meaning to colour. To show a status, put a tone on a `Text` or a `Chip` inside a cell." },
       { name: "A sticky header", why: "Components never decide their own position on the page. For a tall table with a pinned header, put it in a `ScrollArea` and pin the header there." },
       { name: "Sorting and column controls", why: "Sorting needs state and keyboard handling that belong to your app. Put a `Button` in the header cell, sort the data yourself, and the Table draws the rows in the order you give it." },
@@ -2496,7 +2722,8 @@ const DECLARED: Entry[] = [
     parts: [
       { part: "TableHeader", blurb: "The header section of the table. Its cells are `TableHead`s, drawn in the muted text colour at medium weight so the column names sit back behind the data" },
       { part: "TableBody", blurb: "The body section of the table. Its last row has no line under it, because the table ends there" },
-      { part: "TableRow", blurb: "One row of the table. It doesn't respond to hover, selection or presses, so use a different component for rows that people pick" },
+      { part: "TableRow", blurb: "One row of the table. It doesn't respond to hover, selection or presses, so use `TableRowButton` for rows that people pick" },
+      { part: "TableRowButton", blurb: "A row people press to open or pick it. It is one tab stop, Enter and Space press it, hover and press fill the whole row, and `selected` keeps the fill on and sets `aria-selected`" },
       { part: "TableHead", blurb: "A header cell. It sets `scope=\"col\"` unless you pass a different `scope`, and it takes `align` for its column" },
       { part: "TableCell", blurb: "A body cell. Use `align` to put words at the start and numbers at the end" },
       { part: "TableCaption", blurb: "Says what the table is. It sits under the table in the muted text colour and is also the table's accessible name" },

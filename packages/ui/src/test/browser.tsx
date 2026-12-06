@@ -67,6 +67,17 @@ import rowGroupCss from "../components/row-group/row-group.css?raw";
 import popoverCss from "../components/popover/popover.css?raw";
 import selectCss from "../components/select/select.css?raw";
 import progressCss from "../components/progress/progress.css?raw";
+import rangeBarCss from "../components/range-bar/range-bar.css?raw";
+import artworkCss from "../components/artwork/artwork.css?raw";
+import chartCss from "../components/chart/chart.css?raw";
+import colorFieldCss from "../components/color-field/color-field.css?raw";
+import datePickerCss from "../components/date-picker/date-picker.css?raw";
+import mapViewCss from "../components/map-view/map-view.css?raw";
+import sectionCss from "../components/section/section.css?raw";
+import ratingCss from "../components/rating/rating.css?raw";
+import selectionMarkCss from "../components/selection-mark/selection-mark.css?raw";
+import factsCss from "../components/facts/facts.css?raw";
+import visuallyHiddenCss from "../components/visually-hidden/visually-hidden.css?raw";
 import radioCss from "../components/radio/radio.css?raw";
 import scrollAreaCss from "../components/scroll-area/scroll-area.css?raw";
 import segmentedControlCss from "../components/segmented-control/segmented-control.css?raw";
@@ -142,6 +153,17 @@ export function installStyles(): void {
     selectCss,
     popoverCss,
     progressCss,
+    rangeBarCss,
+    artworkCss,
+    chartCss,
+    colorFieldCss,
+    datePickerCss,
+    mapViewCss,
+    sectionCss,
+    ratingCss,
+    selectionMarkCss,
+    factsCss,
+    visuallyHiddenCss,
     radioCss,
     separatorCss,
     sheetCss,

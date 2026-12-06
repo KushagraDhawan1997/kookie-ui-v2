@@ -37,7 +37,9 @@ import {
 import type { Size } from "../../system/axes.ts";
 import { Button } from "../button/button.tsx";
 import { Row } from "../row/row.tsx";
-import { Toolbar, ToolbarButton } from "../toolbar/toolbar.tsx";
+import { Toolbar, ToolbarButton, ToolbarTitle } from "../toolbar/toolbar.tsx";
+import { TextField } from "../text-field/text-field.tsx";
+import { Avatar } from "../avatar/avatar.tsx";
 import { SegmentedControl, SegmentedItem } from "../segmented-control/segmented-control.tsx";
 import { Separator } from "../separator/separator.tsx";
 import { Box } from "../box/box.tsx";
@@ -3077,7 +3079,7 @@ describe("the derivation: what a non-flush pane BECOMES is read off the content 
       const shell = mounted(
         <Shell contained style={{ height: 600, width: 900 }} size={size}>
           <ShellSidebar aria-label="Primary">
-            <ShellPaneHeader data-testid="ph">
+            <ShellPaneHeader float={false} data-testid="ph">
               <span>chrome</span>
             </ShellPaneHeader>
             <ShellScroll>rows</ShellScroll>
@@ -3190,7 +3192,7 @@ describe("the derivation: what a non-flush pane BECOMES is read off the content 
           </ShellPaneFooter>
         </ShellSidebar>
         <ShellContent>
-          <ShellPaneHeader data-testid="plain">
+          <ShellPaneHeader float={false} data-testid="plain">
             <span>in flow</span>
           </ShellPaneHeader>
           <ShellScroll>c</ShellScroll>
@@ -3294,7 +3296,7 @@ describe("the derivation: what a non-flush pane BECOMES is read off the content 
     const pinned = mounted(
       <Shell contained style={{ height: 400, width: 900 }}>
         <ShellSidebar aria-label="Primary">
-          <ShellPaneHeader data-testid="pinned">chrome</ShellPaneHeader>
+          <ShellPaneHeader float={false} data-testid="pinned">chrome</ShellPaneHeader>
           <ShellScroll>rows</ShellScroll>
         </ShellSidebar>
         <ShellContent>c</ShellContent>
@@ -3565,13 +3567,14 @@ describe("the sidebar's own anatomy: the scrolling region and the nav row (§21,
     // a row that lost `data-tone="accent"` and fell back to neutral fails here rather than
     // passing on a role name that resolves to whatever is in scope. (--tone-current since
     // 2026-08-26: the per-mode ink/glyph pick the icon shares.)
-    expect(computed(currentRow, "color"), "the current row's label is not accent").toBe(
-      colorOn(currentRow, "var(--accent-current)"),
+    // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
+    expect(computed(currentRow, "color"), "the current row's label left the ink").toBe(
+      colorOn(currentRow, "var(--color-text)"),
     );
     expect(
       computed(currentRow, "color"),
-      "current and plain rows read the same ink, so nothing says which is current",
-    ).not.toBe(computed(plain, "color"));
+      "the current row's text differs from a plain row's; the fill alone says current",
+    ).toBe(computed(plain, "color"));
     // THE RANKING, stated as a measurement: a hovered plain row paints LESS than the current
     // row's rest — visible, but visibly lighter.
     const alphaOf = (color: string): number => {
@@ -3637,8 +3640,9 @@ describe("the sidebar's own anatomy: the scrolling region and the nav row (§21,
     // The current row's icon takes the family back — at --tone-current, the per-mode
     // ink/glyph pick, and it MATCHES the label beside it (2026-08-26: "the icon color and
     // label not matching bothers me").
-    expect(icon(currentRow), "the current icon is not the family's current colour").toBe(
-      colorOn(currentRow, "var(--accent-current)"),
+    // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
+    expect(icon(currentRow), "the current icon left the ink").toBe(
+      colorOn(currentRow, "var(--color-text)"),
     );
     expect(icon(currentRow), "the current icon and label disagree").toBe(
       computed(currentRow, "color"),
@@ -3660,7 +3664,7 @@ describe("the sidebar's own anatomy: the scrolling region and the nav row (§21,
       { theme: { appearance } },
     );
     const [markedCurrent, markedPlain] = [...marked.querySelectorAll<HTMLElement>(".kui-shell-nav-item")];
-    expect(icon(markedCurrent!), "current and resting icons agree — nothing says here").toBe(colorOn(marked, MARKER));
+    expect(icon(markedCurrent!), "the current icon still reads the family").not.toBe(colorOn(marked, MARKER));
     expect(icon(markedPlain!), "a resting icon reads the family").not.toBe(colorOn(marked, MARKER));
   });
 
@@ -3674,8 +3678,9 @@ describe("the sidebar's own anatomy: the scrolling region and the nav row (§21,
     expect(computed(plain, "color"), "an ordinary nav label went accent").toBe(
       colorOn(plain, "var(--color-text)"),
     );
-    expect(computed(currentRow, "color")).toBe(colorOn(currentRow, "var(--accent-current)"));
-    expect(computed(currentRow, "color")).not.toBe(computed(plain, "color"));
+    // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
+    expect(computed(currentRow, "color")).toBe(colorOn(currentRow, "var(--color-text)"));
+    expect(computed(currentRow, "color")).toBe(computed(plain, "color"));
   });
 
   it("a group HEADING is not a group member — it carries a weight step", () => {
@@ -3944,10 +3949,10 @@ describe("the rail: a column of squares whose width is not the app's to state (�
     // split. They are one again: the control layer's own rungs moved to the ink that day, for
     // the reason the rows moved (on a chroma family `--tone-label` is a brown), so a square, a
     // row and a button now name one colour.
-    expect(computed(currentItem!, "color"), "the current square's glyph is not accent").toBe(
-      colorOn(currentItem!, "var(--accent-current)"),
+    // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
+    expect(computed(currentItem!, "color"), "the current square's glyph left the ink").toBe(
+      colorOn(currentItem!, "var(--color-text)"),
     );
-    expect(computed(currentItem!, "color")).not.toBe(computed(plain!, "color"));
     await userEvent.hover(plain!);
     expect(
       computed(plain!, "background-color"),
@@ -4626,12 +4631,12 @@ describe("a floating band in the work area clears the frame's safe area (§27, �
     const flush = mounted(<Frame flush />, { theme: {}, select: ".kui-shell" });
     const padOf = (root: HTMLElement) =>
       parseFloat(computed(root.querySelector(".kui-pane-header")!, "padding-inline-start"));
-    // On the pane's OUTER line since 2026-11-29 (it was one layout step outside the content's
-    // edge from 2026-11-02), with no reach added when the panes tile.
-    const outer = parseFloat(
-      tokenOn(flush.querySelector(".kui-shell-content")!, "--kui-sf-out"),
+    // On the pane's one line, the content's, since 2026-12-05 (the outer line from 2026-11-29,
+    // a step outside the content from 2026-11-02), with no reach added when the panes tile.
+    const line = parseFloat(
+      tokenOn(flush.querySelector(".kui-shell-content")!, "--kui-sf-p"),
     );
-    expect(padOf(flush)).toBeCloseTo(outer, 1);
+    expect(padOf(flush)).toBeCloseTo(line, 1);
     expect(padOf(floating)).toBeGreaterThan(padOf(flush));
   });
 
@@ -4804,22 +4809,28 @@ describe("the scroller fades across the band it passes under (§27, 2026-09-06)"
     </Shell>
   );
 
-  it("a floating band hands its reach to the scroller", () => {
+  it("a floating band's fade ends at the band's edge, never below it", () => {
+    // 2026-12-05, Kushagra: "IF THERE'S FADE, THEN IT SHOULD BE THE BG OF TOOLBAR, NOT BELOW IT".
     const root = mounted(<Frame float />, { theme: {}, select: ".kui-shell" });
     const pane = root.querySelector(".kui-shell-content")!;
     const scroller = root.querySelector(".kui-shell-scroll")!;
-    expect(parseFloat(tokenOn(scroller, "--kui-sa-fade-start"))).toBeCloseTo(
-      parseFloat(tokenOn(pane, "--kui-pane-inset-block-start")),
-      1,
-    );
+    // The band's row is reserved at the pane's control height, so its edge is that row's bottom:
+    // at or below the toolbar it holds, and a full step above where the content starts.
+    const bar = root.querySelector(".kui-pane-header")!.lastElementChild!.getBoundingClientRect();
+    const fade = parseFloat(tokenOn(scroller, "--kui-sa-fade-start"));
+    const contentStart = parseFloat(tokenOn(pane, "--kui-pane-inset-block-start"));
+    const step = parseFloat(tokenOn(pane, "--kui-sf-out"));
+    expect(fade, "the fade stops above the band's own row").toBeGreaterThanOrEqual(bar.bottom - pane.getBoundingClientRect().top - 0.5);
+    expect(fade, "the fade runs below the band").toBeLessThanOrEqual(contentStart - step + 0.5);
+    expect(step, "fixture: the band has a step under it").toBeGreaterThan(0);
   });
 
-  it("and the fade it hands over is the whole band, not the designed 32", () => {
+  it("and the fade it hands over is the band, not the designed 32", () => {
+    // Reach less the step under the band (2026-12-05): still the band's depth, not the token.
     const root = mounted(<Frame float />, { theme: {}, select: ".kui-shell" });
     const scroller = root.querySelector(".kui-shell-scroll")!;
-    expect(parseFloat(tokenOn(scroller, "--kui-sa-fade-start"))).toBeGreaterThan(
-      parseFloat(tokenOn(scroller, "--scrollbar-fade")),
-    );
+    const band = root.querySelector(".kui-pane-header")!.lastElementChild!.getBoundingClientRect();
+    expect(parseFloat(tokenOn(scroller, "--kui-sa-fade-start"))).toBeGreaterThan(band.height);
   });
 });
 
@@ -4878,8 +4889,8 @@ describe("a floating band can hold a second row, and both rows float as one (§2
     const top = root.querySelector(".kui-shell-content")!.getBoundingClientRect().top;
     const rowBottom = within(root, "[data-testid='row2']").getBoundingClientRect().bottom - top;
     expect(hold, "the fade holds through the second row").toBeGreaterThanOrEqual(rowBottom - 0.5);
-    expect(fade, "and finishes at the band's edge").toBeCloseTo(reach(root), 1);
-    expect(fade).toBeGreaterThan(hold);
+    // And stops at the band's edge, as the band's own background (2026-12-05): no ramp below it.
+    expect(fade, "the fade runs below the band").toBeLessThanOrEqual(rowBottom + 0.5);
   });
 
   it("a one-row band keeps its ramp from the top — the hold is only a two-row fact", () => {
@@ -5680,3 +5691,279 @@ describe("a stacked sidebar moves with the frame (2026-11-03)", () => {
     expect(getComputedStyle(sidebar).translate).toBe(getComputedStyle(content).translate);
   });
 });
+
+/**
+ * A READABLE WIDTH (2026-12-05, Kushagra: "shouldnt there be a good max width", then "YES"): on
+ * a wide work pane the scrolled content stops at the column's middle width and stays centred,
+ * iPadOS's readable content width; a Column inside keeps its own width.
+ */
+describe("the work pane's content stops at a readable width", () => {
+  it("wide pane: the content is capped and centred; a Column keeps its own size", async () => {
+    const { Column } = await import("../column/column.tsx");
+    const frame = (inner: React.ReactNode) =>
+      mounted(
+        <div style={{ inlineSize: 1600 }}>
+          <Shell contained style={{ height: 500 }}>
+            <ShellContent>
+              <ShellScroll>{inner}</ShellScroll>
+            </ShellContent>
+          </Shell>
+        </div>,
+        {},
+      );
+    const capped = frame(<Row data-t="row">A reminder</Row>);
+    const content = capped.querySelector<HTMLElement>(".kui-shell-content .kui-scroll-content")!.getBoundingClientRect();
+    const pane = capped.querySelector<HTMLElement>(".kui-shell-content")!.getBoundingClientRect();
+    const probe = document.createElement("div");
+    probe.style.inlineSize = "var(--column-w-2)";
+    capped.append(probe);
+    const readable = probe.getBoundingClientRect().width;
+    probe.remove();
+    expect(content.width, "the content ran edge to edge").toBeLessThanOrEqual(readable + 0.5);
+    expect(Math.abs(content.left - pane.left - (pane.right - content.right)), "not centred").toBeLessThan(2);
+    const withColumn = frame(<Column size="4"><Row>A reminder</Row></Column>);
+    expect(withColumn.querySelector<HTMLElement>(".kui-column")!.getBoundingClientRect().width, "a Column lost its own width").toBeGreaterThan(readable + 1);
+  });
+});
+
+/**
+ * BANDS FLOAT BY DEFAULT (2026-12-05, Kushagra: "TOOLBAR NEEDS TO FLOAT ON TOP DUDE SO CONTENT
+ * SCROLLS AT THE BACK!"): a pane band written with no prop floats, content scrolls behind it, its
+ * fade ends at its edge, and at rest the first content sits below it.
+ */
+describe("a pane band floats by default", () => {
+  it("content scrolls behind the band and starts below it at rest", () => {
+    const root = mounted(
+      <Shell contained style={{ height: 500, width: 600 }}>
+        <ShellContent>
+          <ShellPaneHeader>
+            <Toolbar>
+              <ToolbarButton>Notifications</ToolbarButton>
+            </Toolbar>
+          </ShellPaneHeader>
+          <ShellScroll fade>
+            <div data-t="first">First row</div>
+            <div style={{ blockSize: "2000px" }}>body</div>
+          </ShellScroll>
+        </ShellContent>
+      </Shell>,
+      { theme: {}, select: ".kui-shell" },
+    );
+    const header = root.querySelector<HTMLElement>(".kui-pane-header")!;
+    expect(header.hasAttribute("data-float"), "the band is pinned by default").toBe(true);
+    const band = header.getBoundingClientRect();
+    const scroller = root.querySelector<HTMLElement>(".kui-shell-scroll")!;
+    expect(scroller.getBoundingClientRect().top, "the scroller stops at the band: rows will be cut").toBeLessThan(band.bottom - 1);
+    expect(root.querySelector('[data-t="first"]')!.getBoundingClientRect().top, "content sits under the band at rest").toBeGreaterThanOrEqual(band.bottom - 0.5);
+  });
+});
+
+/**
+ * A PICTURE GROUND (2026-12-06, the Weather example): `media` fills the work pane edge to edge
+ * behind everything, the pane paints no fill over it, and the band over it is glass when the
+ * theme is.
+ */
+describe("a work pane can stand on a picture", () => {
+  it("the picture fills the pane, sits behind the scroller, and the band is glass", () => {
+    const root = mounted(
+      <Shell contained style={{ height: 500, width: 600 }}>
+        <ShellContent media={<div data-t="sky" style={{ background: "steelblue" }} />}>
+          <ShellPaneHeader>
+            <Toolbar>
+              <ToolbarButton data-t="btn">Locations</ToolbarButton>
+            </Toolbar>
+          </ShellPaneHeader>
+          <ShellScroll>
+            <p data-t="words">Lisbon</p>
+          </ShellScroll>
+        </ShellContent>
+      </Shell>,
+      { theme: { material: "3" }, select: ".kui-shell" },
+    );
+    const pane = root.querySelector<HTMLElement>(".kui-shell-content")!;
+    const sky = root.querySelector<HTMLElement>('[data-t="sky"]')!.getBoundingClientRect();
+    const p = pane.getBoundingClientRect();
+    expect(Math.abs(sky.width - p.width) + Math.abs(sky.height - p.height), "the picture doesn't fill the pane").toBeLessThan(1);
+    expect(getComputedStyle(pane).backgroundColor, "the pane paints over its picture").toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    const words = root.querySelector('[data-t="words"]')!.getBoundingClientRect();
+    expect(document.elementFromPoint(words.left + 2, (words.top + words.bottom) / 2)?.closest('[data-t="sky"]'), "the picture covers the content").toBeNull();
+    expect(root.querySelector('[data-t="btn"]')!.getAttribute("data-material"), "the band over the picture is not glass").toMatch(/^g\d$/);
+    // Words on the picture take the light ink of the dark appearance (2026-12-06).
+    const ink = getComputedStyle(root.querySelector('[data-t="words"]')!).color;
+    const light = [...ink.replace(/^[a-z]+\(\s*(display-p3|srgb)?/i, "").matchAll(/[\d.]+/g)].slice(0, 3).map((m) => Number(m[0]));
+    const scale = /^rgba?\(/.test(ink) ? 255 : 1;
+    expect(Math.min(...light.map((v) => v / scale)), `words on the picture are dark: ${ink}`).toBeGreaterThan(0.7);
+  });
+});
+
+describe("a sidebar never scrolls sideways (2026-12-06, the screen loop: 7px on every sidebar)", () => {
+  it("nav items' press areas stay inside the scroller", () => {
+    const root = mounted(
+      <Shell contained style={{ height: 500, width: 900 }}>
+        <ShellSidebar aria-label="Places">
+          <ShellScroll>
+            <ShellNavGroup label="Places">
+              <ShellNavItem current>Lisbon</ShellNavItem>
+              <ShellNavItem>Porto</ShellNavItem>
+            </ShellNavGroup>
+          </ShellScroll>
+        </ShellSidebar>
+        <ShellContent>Work</ShellContent>
+      </Shell>,
+      { theme: {}, select: ".kui-shell" },
+    );
+    const vp = root.querySelector<HTMLElement>(".kui-shell-sidebar .kui-scroll-viewport")!;
+    expect(vp.scrollWidth, "the sidebar scrolls sideways").toBeLessThanOrEqual(vp.clientWidth);
+  });
+});
+
+
+/**
+ * A SIDEBAR'S ROWS AND ITS BAND (2026-12-06, Kushagra on Weather's sidebar: "Why is something as
+ * simple as a sidebar failing"). Two library defaults, measured on one mount:
+ * - a row's fill runs from the outer line to the outer line, and its text starts on the inner
+ *   line, the same distance in from the pane's edge on both sides, and the pane never scrolls
+ *   sideways because of it;
+ * - the first thing under a floating title band starts one section step (space 6) under the
+ *   band's control row, not a whole band's reach plus the pane's padding.
+ */
+describe("a sidebar's rows and its band (2026-12-06)", () => {
+  for (const appearance of APPEARANCES) {
+    it(`${appearance}: the row fill is symmetric, the text on the inner line, and content sits one section step under the band`, async () => {
+      const shell = mounted(
+        <Shell contained style={{ height: 500, width: 900 }}>
+          <ShellSidebar aria-label="Places">
+            <ShellPaneHeader>
+              <Toolbar>
+                <ToolbarTitle>Weather</ToolbarTitle>
+                <ToolbarButton aria-label="More">•</ToolbarButton>
+              </Toolbar>
+            </ShellPaneHeader>
+            <ShellScroll>
+              <TextField aria-label="Search" placeholder="Search" />
+              <ShellNavGroup>
+                <ShellNavItem current trailing={<span>18°</span>}>Lisbon</ShellNavItem>
+                <ShellNavItem trailing={<span>8°</span>}>Tokyo</ShellNavItem>
+                <ShellNavItem leading={<span>▲</span>}>Inbox</ShellNavItem>
+                <ShellNavItem leading={<Avatar size="2" fallback="L" />}>Leo</ShellNavItem>
+                <ShellNavItem current leading={<Avatar size="2" fallback="M" />}>Mum</ShellNavItem>
+              </ShellNavGroup>
+            </ShellScroll>
+          </ShellSidebar>
+          <ShellContent>c</ShellContent>
+        </Shell>,
+        { theme: { appearance }, select: ".kui-shell" },
+      );
+      const pane = within(shell, ".kui-shell-sidebar");
+      const row = within(pane, ".kui-shell-nav-item[aria-current]");
+      const p = pane.getBoundingClientRect();
+      const r = row.getBoundingClientRect();
+      const out = parseFloat(tokenOn(pane, "--kui-sf-out"));
+      const inner = parseFloat(tokenOn(pane, "--kui-sf-p"));
+      const edge = parseFloat(getComputedStyle(pane).borderRightWidth || "0");
+      const left = r.left - p.left;
+      const right = p.right - r.right - edge;
+      expect(Math.abs(left - right), `fill ${left}px from the start edge but ${right}px from the end`).toBeLessThan(1);
+      expect(Math.abs(left - out), "the fill does not start on the outer line").toBeLessThan(1);
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      let words: Node | null = walker.nextNode();
+      while (words && !words.textContent?.includes("Lisbon")) words = walker.nextNode();
+      const range = document.createRange();
+      range.selectNodeContents(words!);
+      expect(Math.abs(range.getBoundingClientRect().left - p.left - inner), "the text is off the inner line").toBeLessThan(1);
+      // The end mirrors the start (Kushagra: "the padding from right is too low"): the trailing
+      // value sits as far inside the fill as the text does.
+      const tail = document.createRange();
+      tail.selectNodeContents(within(row, '[data-slot="trailing"]'));
+      const startInset = range.getBoundingClientRect().left - r.left;
+      const endInset = r.right - tail.getBoundingClientRect().right;
+      expect(Math.abs(startInset - endInset), `text ${startInset}px inside the fill's start, trailing ${endInset}px inside its end`).toBeLessThan(1);
+      // A row with a leading icon reaches the same outer line (App Store's sidebar, 6 Dec).
+      const iconRow = [...pane.querySelectorAll<HTMLElement>(".kui-shell-nav-item")].find((e) => e.textContent?.includes("Inbox"))!;
+      expect(Math.abs(iconRow.getBoundingClientRect().left - p.left - out), "an icon row's fill is off the outer line").toBeLessThan(1);
+      // ONE ROW, ONE RULE (Kushagra: "WHEN IT MATCHES ON FUCKING WEATHER"): every row's fill,
+      // whatever its leading slot holds (nothing, an icon, an avatar), starts and ends on the
+      // outer line, exactly where the search box does.
+      const fieldBox = within(pane, ".kui-field").getBoundingClientRect();
+      for (const each of pane.querySelectorAll<HTMLElement>(".kui-shell-nav-item")) {
+        const b = each.getBoundingClientRect();
+        expect(Math.abs(b.left - fieldBox.left), `${each.textContent}'s fill starts off the search box's edge`).toBeLessThan(1);
+        expect(Math.abs(b.right - fieldBox.right), `${each.textContent}'s fill ends off the search box's edge`).toBeLessThan(1);
+      }
+      // And a current row's avatar is still a disc: one step above the row's fill.
+      const mum = [...pane.querySelectorAll<HTMLElement>(".kui-shell-nav-item")].find((e) => e.textContent?.includes("Mum"))!;
+      expect(getComputedStyle(within(mum, ".kui-avatar")).backgroundColor, "the avatar vanished into the selected row").not.toBe(getComputedStyle(mum).backgroundColor);
+      const viewport = within(pane, ".kui-scroll-viewport");
+      expect(viewport.scrollWidth, "the pane scrolls sideways").toBeLessThanOrEqual(viewport.clientWidth);
+      // The press area reaches the wall on both sides and no further.
+      const press = getComputedStyle(row, "::after");
+      expect(Math.abs(r.left + parseFloat(press.left) - p.left), "the press area misses the start wall").toBeLessThan(1);
+      // One section step under the band's control row.
+      // Every box reaches the outer line too (Kushagra: "but search also, and toolbar too").
+      const field = within(pane, ".kui-field").getBoundingClientRect();
+      expect(Math.abs(field.left - p.left - out), "the search box is off the outer line at its start").toBeLessThan(1);
+      expect(Math.abs(p.right - field.right - edge - right), "the search box is off the outer line at its end").toBeLessThan(1);
+      const more = within(pane, '.kui-pane-header [aria-label="More"]').getBoundingClientRect();
+      expect(Math.abs(p.right - more.right - edge - right), "the band's last control is off the outer line").toBeLessThan(1);
+      const title = within(pane, ".kui-toolbar-title");
+      const t = document.createRange();
+      t.selectNodeContents(title);
+      expect(Math.abs(t.getBoundingClientRect().left - p.left - inner), "the band title is off the inner line").toBeLessThan(1);
+      const band = within(pane, ".kui-pane-header .kui-toolbar").getBoundingClientRect();
+      const first = field;
+      const gap = first.top - band.bottom;
+      expect(Math.abs(gap - parseFloat(tokenOn(pane, "--layout-space-6"))), `content sits ${gap}px under the band's row`).toBeLessThan(1);
+    });
+  }
+});
+
+/**
+ * GLASS OVER A PICTURE GROUND SEES THE PICTURE (2026-12-06, Kushagra on Weather: "its not
+ * refracting, no blur"). A glass plate blurs only what is inside its nearest backdrop root, and a
+ * mask, a filter, an opacity under 1 or a clip path each make one. The scroller's fade mask was
+ * one, so the plates blurred an empty layer and the photo showed sharp. Measured: from a glass
+ * card in the scroller up to the element that holds the picture, nothing may start a backdrop
+ * root; and the picture really is behind the card.
+ */
+describe("glass over a picture ground (2026-12-06)", () => {
+  it("nothing between a glass card and the pane's picture starts a backdrop root", () => {
+    const shell = mounted(
+      <Shell contained style={{ height: 500, width: 900 }}>
+        <ShellContent media={<div data-testid="pic" style={{ inlineSize: "100%", blockSize: "100%" }} />}>
+          <ShellPaneHeader>
+            <Toolbar>
+              <ToolbarTitle>Lisbon</ToolbarTitle>
+            </Toolbar>
+          </ShellPaneHeader>
+          <ShellScroll fade>
+            <Card data-testid="glass">Forecast</Card>
+            <div style={{ blockSize: 1200 }} />
+          </ShellScroll>
+        </ShellContent>
+      </Shell>,
+      { theme: { material: "3" }, select: ".kui-shell" },
+    );
+    const card = within(shell, '[data-testid="glass"]');
+    expect(getComputedStyle(card).backdropFilter, "the card over the picture is not glass").not.toBe("none");
+    const media = within(shell, ".kui-shell-media");
+    const pane = media.parentElement!;
+    const roots: string[] = [];
+    for (let e = card.parentElement; e && e !== pane; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      const starts =
+        (s.maskImage && s.maskImage !== "none") ||
+        (s.webkitMaskImage && s.webkitMaskImage !== "none") ||
+        s.filter !== "none" ||
+        parseFloat(s.opacity) < 1 ||
+        s.clipPath !== "none" ||
+        s.backdropFilter !== "none" ||
+        s.mixBlendMode !== "normal";
+      if (starts) roots.push(e.className);
+    }
+    expect(roots, "a backdrop root hides the picture from the glass").toEqual([]);
+    const c = card.getBoundingClientRect();
+    const m = media.getBoundingClientRect();
+    expect(m.left <= c.left && m.right >= c.right && m.top <= c.top && m.bottom >= c.bottom, "the picture is not behind the card").toBe(true);
+  });
+});
+

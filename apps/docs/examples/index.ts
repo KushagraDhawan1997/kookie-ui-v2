@@ -51,9 +51,9 @@ import CompositionOneActionExample from "./composition.one-action";
 import CompositionGroupingExample from "./composition.grouping";
 import CompositionToneExample from "./composition.tone";
 import InsteadTabsSegmentedExample from "./instead.tabs-segmented";
-import QuickstartDialogExample from "./quickstart.dialog";
-import QuickstartEmailExample from "./quickstart.email";
-import QuickstartRoleExample from "./quickstart.role";
+import QuickstartAccessExample from "./quickstart.access";
+import QuickstartModeExample from "./quickstart.mode";
+import QuickstartSendExample from "./quickstart.send";
 import ToolbarExample from "./toolbar";
 /* VARIANTS (2026-09-05, Kushagra, against shadcn's page: "I can't learn that RTL is handled by
    looking at a gear icon"). A knob sweeps an AXIS — nobody sends a colleague to size 3 — and a
@@ -98,6 +98,19 @@ import NoticeExample from "./notice";
 import NumberFieldExample from "./number-field";
 import PopoverExample from "./popover";
 import ProgressExample from "./progress";
+import RangeBarExample from "./range-bar";
+import ArtworkExample from "./artwork";
+import ChartExample from "./chart";
+import ColorFieldExample from "./color-field";
+import DatePickerExample from "./date-picker";
+import MapViewExample from "./map-view";
+import SectionExample from "./section";
+import RatingExample from "./rating";
+import SearchFieldExample from "./search-field";
+import SelectionMarkExample from "./selection-mark";
+import FactsExample from "./facts";
+import FactsAcrossExample from "./facts.across";
+import VisuallyHiddenExample from "./visually-hidden";
 import RadioGroupExample from "./radio-group";
 import RadioExample from "./radio";
 import RowExample from "./row";
@@ -140,6 +153,9 @@ import AlertDialogTonesExample from "./alert-dialog.tones";
 import AlertDialogControlledExample from "./alert-dialog.controlled";
 import AlertDialogFromAMenuExample from "./alert-dialog.from-a-menu";
 import AlertDialogRtlExample from "./alert-dialog.rtl";
+import AlertDialogRtlExampleHE from "./alert-dialog.rtl.he";
+import AlertDialogRtlExampleFA from "./alert-dialog.rtl.fa";
+import AlertDialogRtlExampleUR from "./alert-dialog.rtl.ur";
 import AttachmentStatesExample from "./attachment.states";
 import AttachmentSizesExample from "./attachment.sizes";
 import AttachmentLiveUploadExample from "./attachment.live-upload";
@@ -216,6 +232,7 @@ import CodeBlockMaxLinesExample from "./code-block.max-lines";
 import CodeBlockWithFooterExample from "./code-block.with-footer";
 import CodeBlockSizesExample from "./code-block.sizes";
 import CodeBlockInACardExample from "./code-block.in-a-card";
+import CodeBlockLogExample from "./code-block.log";
 import CodeInheritedSizeExample from "./code.inherited-size";
 import CodeTonesExample from "./code.tones";
 import CodeEmphasisExample from "./code.emphasis";
@@ -246,7 +263,6 @@ import ContextMenuDisabledExample from "./context-menu.disabled";
 import ContextMenuPerRowExample from "./context-menu.per-row";
 import DialogInAFormExample from "./dialog.in-a-form";
 import DialogControlledExample from "./dialog.controlled";
-import DialogScrollingContentExample from "./dialog.scrolling-content";
 import DialogUnsavedChangesExample from "./dialog.unsaved-changes";
 import DialogFromAMenuExample from "./dialog.from-a-menu";
 import FieldRequiredExample from "./field.required";
@@ -356,6 +372,7 @@ import SegmentedControlInAToolbarExample from "./segmented-control.in-a-toolbar"
 import SelectInAFormExample from "./select.in-a-form";
 import SelectControlledExample from "./select.controlled";
 import SelectPlaceholderExample from "./select.placeholder";
+import SelectMultipleExample from "./select.multiple";
 import SelectDisabledControlExample from "./select.disabled-control";
 import SelectLongListExample from "./select.long-list";
 import SelectBesideATextFieldExample from "./select.beside-a-text-field";
@@ -417,6 +434,7 @@ import TableAlignmentExample from "./table.alignment";
 import TableWideExample from "./table.wide";
 import TableLabelledByHeadingExample from "./table.labelled-by-heading";
 import TableWithActionsExample from "./table.with-actions";
+import TablePressableRowsExample from "./table.pressable-rows";
 import TableInACardExample from "./table.in-a-card";
 import TabsWithPanelsExample from "./tabs.with-panels";
 import TabsSizesExample from "./tabs.sizes";
@@ -510,9 +528,9 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "composition.grouping": CompositionGroupingExample,
   "composition.tone": CompositionToneExample,
   "instead.tabs-segmented": InsteadTabsSegmentedExample,
-  "quickstart.dialog": QuickstartDialogExample,
-  "quickstart.email": QuickstartEmailExample,
-  "quickstart.role": QuickstartRoleExample,
+  "quickstart.access": QuickstartAccessExample,
+  "quickstart.mode": QuickstartModeExample,
+  "quickstart.send": QuickstartSendExample,
   "toolbar": ToolbarExample,
   attachment: AttachmentExample,
   "avatar": AvatarExample,
@@ -552,6 +570,19 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "number-field": NumberFieldExample,
   "popover": PopoverExample,
   "progress": ProgressExample,
+  "range-bar": RangeBarExample,
+  "artwork": ArtworkExample,
+  "chart": ChartExample,
+  "color-field": ColorFieldExample,
+  "date-picker": DatePickerExample,
+  "map-view": MapViewExample,
+  "section": SectionExample,
+  "rating": RatingExample,
+  "search-field": SearchFieldExample,
+  "selection-mark": SelectionMarkExample,
+  "facts": FactsExample,
+  "facts.across": FactsAcrossExample,
+  "visually-hidden": VisuallyHiddenExample,
   "radio-group": RadioGroupExample,
   "radio": RadioExample,
   "row": RowExample,
@@ -592,6 +623,9 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "alert-dialog.controlled": AlertDialogControlledExample,
   "alert-dialog.from-a-menu": AlertDialogFromAMenuExample,
   "alert-dialog.rtl": AlertDialogRtlExample,
+  "alert-dialog.rtl.he": AlertDialogRtlExampleHE,
+  "alert-dialog.rtl.fa": AlertDialogRtlExampleFA,
+  "alert-dialog.rtl.ur": AlertDialogRtlExampleUR,
   "attachment.states": AttachmentStatesExample,
   "attachment.sizes": AttachmentSizesExample,
   "attachment.live-upload": AttachmentLiveUploadExample,
@@ -668,6 +702,7 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "code-block.with-footer": CodeBlockWithFooterExample,
   "code-block.sizes": CodeBlockSizesExample,
   "code-block.in-a-card": CodeBlockInACardExample,
+  "code-block.log": CodeBlockLogExample,
   "code.inherited-size": CodeInheritedSizeExample,
   "code.tones": CodeTonesExample,
   "code.emphasis": CodeEmphasisExample,
@@ -699,7 +734,6 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "context-menu.per-row": ContextMenuPerRowExample,
   "dialog.in-a-form": DialogInAFormExample,
   "dialog.controlled": DialogControlledExample,
-  "dialog.scrolling-content": DialogScrollingContentExample,
   "dialog.unsaved-changes": DialogUnsavedChangesExample,
   "dialog.from-a-menu": DialogFromAMenuExample,
   "field.required": FieldRequiredExample,
@@ -809,6 +843,7 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "select.in-a-form": SelectInAFormExample,
   "select.controlled": SelectControlledExample,
   "select.placeholder": SelectPlaceholderExample,
+  "select.multiple": SelectMultipleExample,
   "select.disabled-control": SelectDisabledControlExample,
   "select.long-list": SelectLongListExample,
   "select.beside-a-text-field": SelectBesideATextFieldExample,
@@ -872,6 +907,7 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "table.wide": TableWideExample,
   "table.labelled-by-heading": TableLabelledByHeadingExample,
   "table.with-actions": TableWithActionsExample,
+  "table.pressable-rows": TablePressableRowsExample,
   "table.in-a-card": TableInACardExample,
   "tabs.with-panels": TabsWithPanelsExample,
   "tabs.sizes": TabsSizesExample,

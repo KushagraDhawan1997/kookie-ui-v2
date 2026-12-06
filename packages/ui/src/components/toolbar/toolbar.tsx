@@ -2,9 +2,12 @@
 
 import type { ComponentRefusals } from "../../system/refused.ts";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
+import { Popover as BasePopover } from "@base-ui/react/popover";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import * as React from "react";
 
 import type { Size } from "../../system/axes.ts";
+import { FloatingDirectionContext, PortalScope, SIDE_OFFSET, useAmbientDirection } from "../../system/floating.tsx";
 import { useLensRef } from "../../system/refraction.tsx";
 import { rootsInButton, unwrapLazy, type RenderElement } from "../../system/render.ts";
 import { BackdropContext, GlassScope, PanelBandScope, useMaterial } from "../../theme/theme.tsx";
@@ -80,8 +83,23 @@ export type ToolbarProps = ComponentRefusals & Omit<React.ComponentPropsWithoutR
    * A `backdrop` prop on a control overrides it.
    */
   backdrop?: boolean;
+  /**
+   * Floats the toolbar over the page, attached to this: a text selection's `Range`, an element,
+   * or anything with `getBoundingClientRect()`. The toolbar is then one glass capsule above it,
+   * or below when there is no room above, and it follows the anchor as the page scrolls.
+   * It never takes focus, so a selection under it stays selected. `null` hides it.
+   */
+  anchor?: ToolbarAnchor | null;
+  /** Called when a floating toolbar is dismissed with Escape or a press outside it. */
+  onDismiss?: () => void;
   ref?: React.Ref<HTMLDivElement>;
 };
+
+/** What a floating toolbar attaches to. */
+export type ToolbarAnchor =
+  | Element
+  | Range
+  | { getBoundingClientRect(): DOMRect; contextElement?: Element };
 
 /**
  * A row of controls with one keyboard tab stop, which is the reason it is a component at all.
@@ -96,6 +114,8 @@ export function Toolbar({
   orientation = "horizontal",
   className,
   backdrop,
+  anchor,
+  onDismiss,
   children,
   ...props
 }: ToolbarProps) {
@@ -106,6 +126,22 @@ export function Toolbar({
   // caller's size becomes undefined.
   const app = useSize();
   const size = sizeProp ?? BAND_STEP[app];
+  // A stated anchor, even `null`, makes it the floating toolbar: the same row, drawn as one
+  // capsule over the page instead of in a band.
+  if (anchor !== undefined) {
+    return (
+      <FloatingToolbar
+        anchor={anchor}
+        size={size}
+        orientation={orientation}
+        {...(onDismiss === undefined ? {} : { onDismiss })}
+        {...(className === undefined ? {} : { className })}
+        {...props}
+      >
+        {children}
+      </FloatingToolbar>
+    );
+  }
   // In a glass dialog, sheet or popover a band's controls are glass again. The scope itself
   // knows whether the nearest pane is such a panel (theme.tsx, PanelBandScope).
   const marked =
@@ -127,6 +163,117 @@ export function Toolbar({
         </ToolbarOrientation.Provider>
       </SizeScopeContext.Provider>
     </BaseToolbar.Root>
+  );
+}
+
+type PositionerAnchor = React.ComponentProps<typeof BasePopover.Positioner>["anchor"];
+
+/** A `Range` is measured afresh on every update, and scrolls with the element that holds it. */
+function toPositionerAnchor(anchor: ToolbarAnchor): PositionerAnchor {
+  if (typeof Range !== "undefined" && anchor instanceof Range) {
+    const node = anchor.commonAncestorContainer;
+    const holder = node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement;
+    return {
+      getBoundingClientRect: () => anchor.getBoundingClientRect(),
+      getClientRects: () => anchor.getClientRects(),
+      ...(holder ? { contextElement: holder } : {}),
+    };
+  }
+  return anchor as PositionerAnchor;
+}
+
+type FloatingToolbarProps = Omit<ToolbarProps, "anchor" | "size" | "backdrop" | "orientation"> & {
+  anchor: ToolbarAnchor | null;
+  size: Size;
+  orientation: "horizontal" | "vertical";
+};
+
+/**
+ * The toolbar off the page's flow: an edit bar over a selection, actions over a picked object.
+ *
+ * It is a popover's placement with a toolbar's body. The pane is ONE capsule, the group's own
+ * well in glass, because a floating bar is a cluster of tools and not a card holding content:
+ * no card padding, no card corner, no second box around the group. The controls inside rest
+ * quiet, as in any group. It opens without moving focus and presses on it are held, so the
+ * selection it acts on is still there when a button runs.
+ */
+function FloatingToolbar({ anchor, onDismiss, size, orientation, className, children, ref, ...props }: FloatingToolbarProps) {
+  const dir = useAmbientDirection();
+  const positioned = React.useMemo(() => (anchor === null ? undefined : toPositionerAnchor(anchor)), [anchor]);
+  return (
+    <FloatingDirectionContext.Provider value={dir}>
+      <DirectionProvider direction={dir.direction}>
+        <BasePopover.Root
+          open={positioned !== undefined}
+          onOpenChange={(open) => {
+            if (!open) onDismiss?.();
+          }}
+        >
+          <BasePopover.Portal>
+            <PortalScope>
+              <BasePopover.Positioner
+                anchor={positioned}
+                side="top"
+                align="center"
+                sideOffset={SIDE_OFFSET}
+                className="kui-toolbar-positioner"
+              >
+                <FloatingToolbarPopup
+                  size={size}
+                  orientation={orientation}
+                  {...(className === undefined ? {} : { className })}
+                  {...(ref === undefined ? {} : { ref })}
+                  {...props}
+                >
+                  {children}
+                </FloatingToolbarPopup>
+              </BasePopover.Positioner>
+            </PortalScope>
+          </BasePopover.Portal>
+        </BasePopover.Root>
+      </DirectionProvider>
+    </FloatingDirectionContext.Provider>
+  );
+}
+
+/** Split out so the material is read inside the portal, as every floating popup's is. */
+function FloatingToolbarPopup({
+  size,
+  orientation,
+  className,
+  children,
+  ref,
+  onMouseDown,
+  ...props
+}: Omit<FloatingToolbarProps, "anchor" | "onDismiss">) {
+  const material = useMaterial({ backdrop: true });
+  const lensRef = useLensRef<HTMLDivElement>(material, ref);
+  const cls = "kui-control kui-toolbar-group kui-floating kui-toolbar-floating";
+  return (
+    <BasePopover.Popup
+      initialFocus={false}
+      finalFocus={false}
+      render={<BaseToolbar.Root orientation={orientation} />}
+      {...props}
+      role="toolbar"
+      ref={lensRef}
+      data-size={size}
+      data-material={material === "solid" ? undefined : material}
+      className={className ? `${cls} ${className}` : cls}
+      onMouseDown={(event: React.MouseEvent<HTMLDivElement>) => {
+        onMouseDown?.(event);
+        // A press on the bar must not collapse the selection it acts on, or move focus off it.
+        event.preventDefault();
+      }}
+    >
+      <SizeScopeContext.Provider value={size}>
+        <ToolbarOrientation.Provider value={orientation}>
+          <GlassScope material={material}>
+            <InToolbarGroup.Provider value>{children}</InToolbarGroup.Provider>
+          </GlassScope>
+        </ToolbarOrientation.Provider>
+      </SizeScopeContext.Provider>
+    </BasePopover.Popup>
   );
 }
 

@@ -92,6 +92,8 @@ import {
   InteractionFigure,
   OneFormFigure,
   CompositionFigure,
+  CalendarBoardFigure,
+  ControlFigure,
   CraftFigure,
   FitPersonFigure,
   ServeFigure,
@@ -305,6 +307,10 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </Figure>
     ),
     ReviewRules,
+    /* A prompt for the person to give their agent (2026-11-24, Kushagra: prompts sit on the
+       recipe page). Shown here with a copy button; `markdown.ts` drops it from the twin, because
+       an agent reading "Regroup this screen" in its own copy would take it as an order. */
+    Prompt: ({ text }: { text: string }) => <Blockquote>{text}</Blockquote>,
     /* The colour chapter's figures: the palette drawn from its own tokens, in both modes. */
     ColorScales: () => (
       <Figure>
@@ -335,6 +341,11 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         <CompositionFigure />
       </Figure>
     ),
+    CalendarBoardFigure: () => (
+      <Figure>
+        <CalendarBoardFigure />
+      </Figure>
+    ),
     CraftFigure: () => (
       <Figure>
         <CraftFigure />
@@ -348,6 +359,11 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ServeFigure: () => (
       <Figure>
         <ServeFigure />
+      </Figure>
+    ),
+    ControlFigure: () => (
+      <Figure>
+        <ControlFigure />
       </Figure>
     ),
     ColourFigure: () => (

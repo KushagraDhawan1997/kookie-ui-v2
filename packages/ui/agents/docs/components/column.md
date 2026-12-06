@@ -16,7 +16,7 @@ Use a Column for a page's main content, such as a form, an article or a settings
 
 `size` sets the widest it gets: 560, 704, 896 or 1152px for 1 to 4. Size 2 is a comfortable reading width.
 
-A Column is its own safe area. A page title, its text and the boxes below it all start on the column's edge, wherever the column sits in the pane.
+A Column is its own safe area. A page title and its text start on the column's edge, wherever the column sits in the pane, and a field's box sticks out past the words by its own padding, as it does everywhere.
 
 ## Not supported
 
@@ -30,6 +30,7 @@ import {
   Column,
   Field,
   FieldLabel,
+  Flex,
   Heading,
   Stack,
   TextField,
@@ -50,7 +51,9 @@ export default function Example() {
           <FieldLabel>Email</FieldLabel>
           <TextField type="email" defaultValue="asha@example.com" />
         </Field>
-        <Button emphasis="loud">Save</Button>
+        <Flex justify="flex-end">
+          <Button emphasis="loud">Save</Button>
+        </Flex>
       </Stack>
     </Column>
   );

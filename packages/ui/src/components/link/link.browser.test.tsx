@@ -154,3 +154,27 @@ describe("the refusals hold as computed values, not as absent props", () => {
     expect(computed(real, "outline-offset")).toBe(tokenOn(real, "--focus-ring-offset"));
   });
 });
+
+describe("a link rendered as a button wears no button chrome (2026-12-06, link-as-button-chrome)", () => {
+  it("reads exactly as the anchor beside it", () => {
+    const host = mounted(
+      <Text size="3">
+        <Link href="#a">Save for later</Link> <Link render={<button type="button" />}>Remove</Link>
+      </Text>,
+      { theme: {} },
+    );
+    const a = host.querySelector("a.kui-link")!;
+    const b = host.querySelector("button.kui-link")!;
+    for (const prop of ["font-family", "font-size", "font-weight", "line-height", "color", "background-color", "padding-left", "padding-top", "border-top-width", "text-decoration-line"]) {
+      expect(computed(b, prop), prop).toBe(computed(a, prop));
+    }
+    expect(Math.round(b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom), "on the anchor's line").toBeLessThanOrEqual(3);
+    const plain = mounted(
+      <Text size="3">
+        <Link href="#a">Save for later</Link> <Link href="#b">Remove</Link>
+      </Text>,
+      { theme: {} },
+    );
+    expect(host.getBoundingClientRect().height, "the line is no taller than with two anchors").toBe(plain.getBoundingClientRect().height);
+  });
+});

@@ -1,0 +1,119 @@
+/* THE COMPOSITION FIGURE'S TEAM CHAT (chat-app.tsx). */
+
+.kd-chat-shell {
+  --shell-sidebar-w: 240px;
+  --shell-inspector-w: 400px;
+}
+
+/* A pane that is a transcript over its composer: the transcript scrolls, the composer stays. */
+.kd-chat-column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  block-size: 100%;
+  /* The column runs to the pane's edges and puts the pane's padding back inside, so a tinted
+     message's fill has room to hang outside the text edge instead of being cut by the scroller. */
+  margin-inline: calc(-1 * var(--kui-sf-p));
+}
+
+.kd-chat-transcript,
+.kd-chat-foot {
+  box-sizing: border-box;
+  padding-inline: var(--kui-sf-p);
+}
+
+/* Under a pinned band the pane stacks the band and the column, and the column takes the rest. */
+.kui-shell-pane:has(> .kd-chat-column-under-band) {
+  display: flex;
+  flex-direction: column;
+}
+
+.kd-chat-column-under-band {
+  block-size: auto;
+}
+
+.kd-chat-scroll {
+  flex: 1;
+  min-block-size: 0;
+}
+
+/* The transcript sits on its composer, as a chat with history above it does. */
+.kd-chat-scroll .kui-scroll-content {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.kd-chat-transcript {
+  margin-block-start: auto;
+  inline-size: 100%;
+  padding-block: calc(var(--kui-pane-inset-block-start, 0px) + var(--space-4)) var(--space-5);
+}
+
+/* The composer sits on the transcript's edges, in the pane's own padding. */
+.kd-chat-foot {
+  flex: none;
+}
+
+.kd-chat-thread {
+  margin-block-start: 0;
+}
+
+/* A message: the avatar in its own column, everything the person said beside it. */
+.kd-chat-message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-4);
+}
+
+/* The message whose thread is open, and one that mentions the reader, sit on a quiet tint that
+   reaches past the text edge, so the words keep their edge. */
+.kd-chat-message[data-current],
+.kd-chat-message[data-mention] {
+  /* The fill hangs out on both sides into the transcript's own padding, so it never overflows
+     the scroller (which drew a horizontal scrollbar when it did). */
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-surface-1);
+  background-color: var(--neutral-a4);
+}
+
+/* A mention of the reader is for them, so it takes the warning tone's tint, as chats do. */
+.kd-chat-message[data-mention] {
+  background-color: var(--amber-a3);
+}
+
+.kd-chat-mention {
+  color: var(--amber-11);
+  font-weight: 500;
+}
+
+.kd-chat-photo {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: calc(10 * var(--space-7));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-surface-1);
+}
+
+.kd-chat-rule {
+  flex: 1;
+}
+
+/* An unread channel or person reads in full ink and medium weight; read ones recede. */
+.kd-chat-unread {
+  font-weight: 500;
+}
+
+/* Reactions' fills hang outside the text edge, so the first emoji starts where the words do. */
+.kd-chat-reactions {
+  margin-inline-start: calc(-1 * var(--kui-ct-px-pill));
+}
+
+.kd-chat-replies-link {
+  inline-size: fit-content;
+}
+

@@ -338,6 +338,43 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "Artwork": {
+    "element": null,
+    "props": [
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "doc": "What the picture shows, for a screen reader. Defaults to empty, which is right when the title next to it already names it, as an album's name does under its cover."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "ratio",
+        "type": "ArtworkRatio",
+        "values": [
+          "1",
+          "4/3",
+          "3/2",
+          "16/9",
+          "3/4",
+          "2/3"
+        ],
+        "optional": true,
+        "doc": "The shape, width to height. Defaults to square. The width is the container's."
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "doc": "The picture, such as an album cover, a poster or a photo."
+      }
+    ]
+  },
   "Attachment": {
     "element": null,
     "props": [
@@ -468,7 +505,7 @@ export const API: Record<string, ApiEntry> = {
         "name": "fallback",
         "type": "React.ReactNode",
         "optional": true,
-        "doc": "The content that shows when there is no picture, usually initials. Unset, the avatar shows a person icon. A string scales with the avatar. Other content shows as you give it."
+        "doc": "The content that shows when there is no picture, usually initials. Unset, the avatar shows a person icon. A string scales with the avatar, and so does an icon, at the person icon's size: use it for a row that is not a person, such as \"Anyone with the link\"."
       },
       {
         "name": "size",
@@ -1067,6 +1104,65 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "Chart": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": false,
+        "doc": "What the chart shows, for a screen reader, such as \"Requests per minute, last hour\"."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "kind",
+        "type": "ChartKind",
+        "values": [
+          "bar",
+          "line"
+        ],
+        "optional": true,
+        "doc": "`bar` draws one bar per value, for counts such as requests per minute. `line` joins the values, for a trend such as a price. Defaults to `bar`."
+      },
+      {
+        "name": "labels",
+        "type": "readonly string[]",
+        "optional": true,
+        "doc": "A name for each value, such as its time. The first and the last are shown under the chart and every name is read out with its value."
+      },
+      {
+        "name": "tone",
+        "type": "Tone",
+        "values": [
+          "neutral",
+          "accent",
+          "destructive",
+          "blue",
+          "green",
+          "orange",
+          "amber",
+          "pink",
+          "purple",
+          "success",
+          "warning",
+          "info"
+        ],
+        "optional": true,
+        "doc": "The colour family, for a chart that stands for one series, such as `blue`. Defaults to the app's accent."
+      },
+      {
+        "name": "values",
+        "type": "readonly number[]",
+        "optional": false,
+        "doc": "The numbers to draw, in order, such as a count for each minute or a price for each day."
+      }
+    ]
+  },
   "Checkbox": {
     "element": null,
     "props": [
@@ -1218,6 +1314,18 @@ export const API: Record<string, ApiEntry> = {
         "doc": "Removes the block's own background, border and padding. Set it when the block is already inside a panel of the same kind, such as a `Surface`. The parent panel then supplies the background, the corner and the padding."
       },
       {
+        "name": "lineNumbers",
+        "type": "boolean | number",
+        "optional": true,
+        "doc": "Numbers each line in a column before it, such as the lines of a build log. Pass a number to start from it instead of 1. Works when the code is plain text; the numbers are not copied and a screen reader does not read them."
+      },
+      {
+        "name": "mark",
+        "type": "string",
+        "optional": true,
+        "doc": "Marks every place this text appears, ignoring case, such as the words someone searched a log for. Works when the code is plain text."
+      },
+      {
         "name": "maxLines",
         "type": "number",
         "optional": true,
@@ -1328,6 +1436,83 @@ export const API: Record<string, ApiEntry> = {
         ],
         "optional": true,
         "doc": "The font weight, by name. `semibold` is the heaviest. There's no default: unset, the code takes the weight of the text around it."
+      }
+    ]
+  },
+  "ColorField": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "doc": "What the colour is for, such as \"Fill\", when no `FieldLabel` names it."
+      },
+      {
+        "name": "backdrop",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Set `backdrop` when content passes behind the field, as on a TextField."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "doc": "The colour at the start, when the field controls its own value. Defaults to `#000000`."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Turns off the field and the swatch."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "doc": "The id of the field, so a label's `htmlFor` can point at it."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "doc": "The name the form sends the colour under, as `#rrggbb`."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "optional": true,
+        "doc": "Called with the new colour, as a lowercase `#rrggbb` code, when someone picks one from the swatch or finishes typing a valid code. A half-typed code is never reported."
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "optional": true,
+        "doc": "The field's size. Inside a `Field`, the field's size applies when you don't set this."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "doc": "The colour, as a hex code such as `#1e88e5`, when you control it. Use it with `onValueChange`."
       }
     ]
   },
@@ -2231,6 +2416,89 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "DatePicker": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "doc": "What the day is for, such as \"Due date\", when no `FieldLabel` names it."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "doc": "The day at the start, as `YYYY-MM-DD`, when the picker controls its own value."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Turns off the field."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "doc": "The id of the field, so a label's `htmlFor` can point at it."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "doc": "The language for the month and day names, such as `en-GB`. Defaults to the browser's."
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "optional": true,
+        "doc": "The latest day that can be picked, as `YYYY-MM-DD`."
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "optional": true,
+        "doc": "The earliest day that can be picked, as `YYYY-MM-DD`. Earlier days show but can't be pressed."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "doc": "The name the form sends the day under, as `YYYY-MM-DD`."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "optional": true,
+        "doc": "Called with the picked day as `YYYY-MM-DD`."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "doc": "The text the field shows, in a muted colour, while no day is chosen."
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "optional": true,
+        "doc": "The field's and the calendar's size. Inside a `Field`, the field's size applies when you don't set this."
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "optional": true,
+        "doc": "The chosen day as `YYYY-MM-DD`, when you control it. Use it with `onValueChange`."
+      }
+    ]
+  },
   "DialogClose": {
     "element": "button",
     "props": [
@@ -2408,6 +2676,50 @@ export const API: Record<string, ApiEntry> = {
         "type": "React.CSSProperties",
         "optional": true,
         "doc": ""
+      }
+    ]
+  },
+  "Fact": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The fact's value: text, or a link, a badge or a control."
+      },
+      {
+        "name": "label",
+        "type": "React.ReactNode",
+        "optional": false,
+        "doc": "What the fact is, such as \"Size\" or \"Hours\"."
+      }
+    ]
+  },
+  "Facts": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The facts: one `<Fact>` each."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "direction",
+        "type": "\"across\" | \"down\"",
+        "values": [
+          "across",
+          "down"
+        ],
+        "optional": true,
+        "doc": "How the facts are laid out. `down` (the default) puts each label beside its value, one fact per line, such as a file's Kind, Size and Where. `across` puts the facts side by side with each label above its value, such as a place's Hours, Ratings and Cost."
       }
     ]
   },
@@ -2956,6 +3268,99 @@ export const API: Record<string, ApiEntry> = {
         ],
         "optional": true,
         "doc": "Sets the font weight. The default is `regular`, and `semibold` is the heaviest. A nested list without a `weight` uses its parent's weight."
+      }
+    ]
+  },
+  "MapCallout": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "What the callout says about the place: a title, a line of facts, an action."
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "doc": "How far across the map the point is, from 0 at the left edge to 1 at the right."
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "doc": "How far down the map the point is, from 0 at the top edge to 1 at the bottom."
+      }
+    ]
+  },
+  "MapPin": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "doc": "The pin's name for a screen reader, needed for a dot, such as \"Time Out Market\"."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The pin's words, such as a price or a place's name. Leave it out for a dot."
+      },
+      {
+        "name": "onClick",
+        "type": "(event: React.MouseEvent<HTMLButtonElement>) => void",
+        "optional": true,
+        "doc": "Called when the pin is pressed."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Marks the pin the person picked. It takes the accent and rises above the others."
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "doc": "How far across the map the point is, from 0 at the left edge to 1 at the right."
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "doc": "How far down the map the point is, from 0 at the top edge to 1 at the bottom."
+      }
+    ]
+  },
+  "MapView": {
+    "element": null,
+    "props": [
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": false,
+        "doc": "What the map shows, for a screen reader, such as \"Map of central Lisbon\"."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "`MapPin` and `MapCallout` elements, placed on the picture."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "doc": "The map picture your app supplies, such as a rendered tile or a static map image."
       }
     ]
   },
@@ -3508,6 +3913,16 @@ export const API: Record<string, ApiEntry> = {
     "element": "div",
     "props": [
       {
+        "name": "from",
+        "type": "\"me\" | \"them\"",
+        "values": [
+          "me",
+          "them"
+        ],
+        "optional": true,
+        "doc": "Draws the message as a chat bubble, as iMessage does: `\"me\"` for the person's own message, in the accent colour at the trailing side, and `\"them\"` for everyone else's, in a quiet fill at the leading side. Leave it out for a transcript that is not a chat, such as an assistant's replies."
+      },
+      {
         "name": "messageId",
         "type": "string",
         "optional": true,
@@ -3720,6 +4135,12 @@ export const API: Record<string, ApiEntry> = {
         "doc": ""
       },
       {
+        "name": "description",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "A line under the title, as a `Page` takes: what the screen is about, such as an app's developer or an episode's date."
+      },
+      {
         "name": "title",
         "type": "string",
         "optional": false,
@@ -3734,7 +4155,7 @@ export const API: Record<string, ApiEntry> = {
         "name": "currentId",
         "type": "string | null",
         "optional": true,
-        "doc": "The id of the node for the current page. That row gets `aria-current=\"page\"` and shows in the accent colour. A nav tree has no selection."
+        "doc": "The id of the node for the current page. That row gets `aria-current=\"page\"` and a fill; its text keeps its colour. A nav tree has no selection."
       },
       {
         "name": "defaultExpandedIds",
@@ -4283,6 +4704,102 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "RangeBar": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "doc": "What the bar says, for a screen reader, such as \"Low 9°, high 17°\". Defaults to the range."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "current",
+        "type": "number",
+        "optional": true,
+        "doc": "A value to mark with a dot on the range, such as the temperature now."
+      },
+      {
+        "name": "high",
+        "type": "number",
+        "optional": false,
+        "doc": "The high end of the scale every bar in the list shares, such as the week's highest."
+      },
+      {
+        "name": "low",
+        "type": "number",
+        "optional": false,
+        "doc": "The low end of the scale every bar in the list shares, such as the week's lowest."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": false,
+        "doc": "The high end of this item's range, such as a day's highest temperature."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": false,
+        "doc": "The low end of this item's range, such as a day's lowest temperature."
+      }
+    ]
+  },
+  "Rating": {
+    "element": null,
+    "props": [
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "doc": "What the stars say, for a screen reader. Defaults to \"4.6 out of 5\"."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "doc": "How many stars the scale has. Defaults to `5`."
+      },
+      {
+        "name": "tone",
+        "type": "Tone",
+        "values": [
+          "neutral",
+          "accent",
+          "destructive",
+          "blue",
+          "green",
+          "orange",
+          "amber",
+          "pink",
+          "purple",
+          "success",
+          "warning",
+          "info"
+        ],
+        "optional": true,
+        "doc": "The stars' colour family, such as `amber`. Defaults to the text's own colour."
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "doc": "The rating, such as `4.6`. Part of a star fills for a fraction."
+      }
+    ]
+  },
   "RowGroup": {
     "element": null,
     "props": [
@@ -4462,6 +4979,88 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "SearchField": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "A `<SearchFieldInput>` and a `<SearchFieldContent>`."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "doc": "The text at the start, when the field controls its own text."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Turns off the field."
+      },
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "doc": "The suggestions, as strings or `{ value, label }` objects. The list shows the ones that match the typed text."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "optional": true,
+        "doc": "Called with the text whenever it changes, by typing or by picking a suggestion."
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "optional": true,
+        "doc": "Sets the size of the field and the panel. Inside a `Field`, the field's size applies when you don't set this."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "doc": "The typed text, when you control it. Picking a suggestion fills it with the suggestion's label."
+      }
+    ]
+  },
+  "Section": {
+    "element": null,
+    "props": [
+      {
+        "name": "actions",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Controls at the end of the title line, such as a quiet icon Button that adds a row."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The section's content: fields, rows, a list."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "doc": "The section's name, such as \"Fill\" or \"Export\". It names the section for screen readers too."
+      }
+    ]
+  },
   "SegmentedControl": {
     "element": null,
     "props": [
@@ -4545,6 +5144,59 @@ export const API: Record<string, ApiEntry> = {
         "type": "React.CSSProperties",
         "optional": true,
         "doc": ""
+      }
+    ]
+  },
+  "SelectionMark": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The thing that is selected, when the mark should wrap it, such as a button on a page being edited. Leave it out to place the mark with `x`, `y`, `width` and `height`."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": true,
+        "doc": "The height of the selected thing, in pixels."
+      },
+      {
+        "name": "label",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "A short line under the mark, such as the size \"120 × 40\"."
+      },
+      {
+        "name": "rotation",
+        "type": "number",
+        "optional": true,
+        "doc": "Turns the mark with the thing it marks, in degrees, around its centre."
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": true,
+        "doc": "The width of the selected thing, in pixels."
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": true,
+        "doc": "The left edge of the selected thing, in pixels from the left of the positioned parent."
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": true,
+        "doc": "The top edge of the selected thing, in pixels from the top of the positioned parent."
       }
     ]
   },
@@ -4638,6 +5290,12 @@ export const API: Record<string, ApiEntry> = {
         "type": "Record<string, React.ReactNode>",
         "optional": true,
         "doc": "Maps each value to the label that the closed trigger shows. The trigger reads its text only from this map, not from the option you clicked. Without it, the trigger shows the raw value. You can leave it out if each value is the same as its label."
+      },
+      {
+        "name": "multiple",
+        "type": "false",
+        "optional": true,
+        "doc": "Lets the person pick several values, such as the days an alarm repeats on."
       },
       {
         "name": "name",
@@ -5036,6 +5694,12 @@ export const API: Record<string, ApiEntry> = {
         "doc": "Sets whether this pane joins the app frame. The default is `true`. A flush pane sits against its neighbours with one hairline between them. Set `flush={false}` to pull the pane off the frame. The pane then floats over the content if the content is flush. Otherwise it becomes a separate panel on the app background. This prop does not change the material. Use `backdrop` for that."
       },
       {
+        "name": "media",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "A picture or video that fills the pane edge to edge behind everything in it, such as a weather app's sky. The pane's bands and controls then sit over it as glass when the theme's material is glass. Pass the element itself, such as an `<img>`; it is cropped to cover the pane and hidden from screen readers. Everything over it takes the dark appearance, so words written on the picture are light, as Apple Weather's are."
+      },
+      {
         "name": "size",
         "type": "Size",
         "values": [
@@ -5197,7 +5861,7 @@ export const API: Record<string, ApiEntry> = {
         "name": "leading",
         "type": "React.ReactNode",
         "optional": true,
-        "doc": "Sets the icon before the label. It uses the label's neutral colour, and the accent colour on the current row."
+        "doc": "Sets the icon before the label. It uses the label's colour, on the current row too: the row's fill is what shows it is current."
       },
       {
         "name": "render",
@@ -5311,7 +5975,7 @@ export const API: Record<string, ApiEntry> = {
         "name": "float",
         "type": "boolean",
         "optional": true,
-        "doc": "Makes the row float over the pane's scrolling content, so the content passes behind it. The pane then sets `--kui-pane-inset-block-start` (or `--kui-pane-inset-block-end` for a footer) to the row's height. Use it to pad content that must not go under the row. Use it with the `fade` prop of `ScrollArea` to keep the row legible."
+        "doc": "The row floats over the pane's scrolling content, so the content passes behind it. On by default since 2026-12-05 (Kushagra: \"TOOLBAR NEEDS TO FLOAT ON TOP DUDE SO CONTENT SCROLLS AT THE BACK!\"); `float={false}` pins it above the scroller, for a pane with nothing that scrolls. The pane then sets `--kui-pane-inset-block-start` (or `--kui-pane-inset-block-end` for a footer) to the row's height. Use it to pad content that must not go under the row. Use it with the `fade` prop of `ScrollArea` to keep the row legible."
       }
     ]
   },
@@ -5322,7 +5986,7 @@ export const API: Record<string, ApiEntry> = {
         "name": "float",
         "type": "boolean",
         "optional": true,
-        "doc": "Makes the row float over the pane's scrolling content, so the content passes behind it. The pane then sets `--kui-pane-inset-block-start` (or `--kui-pane-inset-block-end` for a footer) to the row's height. Use it to pad content that must not go under the row. Use it with the `fade` prop of `ScrollArea` to keep the row legible."
+        "doc": "The row floats over the pane's scrolling content, so the content passes behind it. On by default since 2026-12-05 (Kushagra: \"TOOLBAR NEEDS TO FLOAT ON TOP DUDE SO CONTENT SCROLLS AT THE BACK!\"); `float={false}` pins it above the scroller, for a pane with nothing that scrolls. The pane then sets `--kui-pane-inset-block-start` (or `--kui-pane-inset-block-end` for a footer) to the row's height. Use it to pad content that must not go under the row. Use it with the `fade` prop of `ScrollArea` to keep the row legible."
       }
     ]
   },
@@ -5971,6 +6635,17 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "TableRowButton": {
+    "element": "tr",
+    "props": [
+      {
+        "name": "selected",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Marks the row as the chosen one, such as the open file in a list."
+      }
+    ]
+  },
   "TableRow": {
     "element": "tr",
     "props": []
@@ -6140,6 +6815,12 @@ export const API: Record<string, ApiEntry> = {
         ],
         "optional": true,
         "doc": "The emphasis level of the text, which sets its colour. Defaults to `loud`, the full text colour. `medium` is muted and `quiet` is faint. Don't use `quiet` for text that people must read, because its contrast is low."
+      },
+      {
+        "name": "lines",
+        "type": "1 | 2 | 3",
+        "optional": true,
+        "doc": "Cuts the text off with an ellipsis after this many lines, such as a list row's one-line name or two-line preview. Leave it out to let the text wrap in full."
       },
       {
         "name": "render",
@@ -6658,10 +7339,22 @@ export const API: Record<string, ApiEntry> = {
     "element": "div",
     "props": [
       {
+        "name": "anchor",
+        "type": "ToolbarAnchor | null",
+        "optional": true,
+        "doc": "Floats the toolbar over the page, attached to this: a text selection's `Range`, an element, or anything with `getBoundingClientRect()`. The toolbar is then one glass capsule above it, or below when there is no room above, and it follows the anchor as the page scrolls. It never takes focus, so a selection under it stays selected. `null` hides it."
+      },
+      {
         "name": "backdrop",
         "type": "boolean",
         "optional": true,
         "doc": "Set `backdrop` when content passes behind the row, such as in a floating header. Every control in the row then uses the theme's material. The row itself stays transparent. A `backdrop` prop on a control overrides it."
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "optional": true,
+        "doc": "Called when a floating toolbar is dismissed with Escape or a press outside it."
       },
       {
         "name": "orientation",
@@ -6877,6 +7570,17 @@ export const API: Record<string, ApiEntry> = {
         ],
         "optional": true,
         "doc": "Sets the size step of the rows. The default is the `size` of the nearest `Theme`, which is `2` by default."
+      }
+    ]
+  },
+  "VisuallyHidden": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": false,
+        "doc": "The words a screen reader reads and the screen does not show, such as \"Hour\" for a table column whose heading is left blank."
       }
     ]
   }

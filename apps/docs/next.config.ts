@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // 2026-08-06 audit: a dev run wrote one and the next session picked it up.) The tree
   // stays authored; the Next docs remain in node_modules for anyone who wants them.
   agentRules: false,
+  /* The overnight server builds into a second folder and swaps, so a failed build never breaks the served one (eval/screens/rebuild.sh). */
+  distDir: process.env.KUI_DIST_DIR || ".next",
+  devIndicators: false,
   /* THE DEV SERVER SERVES A PHONE ON THE LAN (2026-09-08, Kushagra: "unable to use this on
      mobile, js doesn't load"). Since Next 16 the dev server answers `/_next/*` with 403 for any
      browser origin it was not told about — measured from an emulated phone at

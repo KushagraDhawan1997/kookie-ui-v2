@@ -13,7 +13,7 @@ export default function Example({
       <Text size="3">
         Run <Code weight={weight} tone={tone}>pnpm run ci</Code> before claiming a task done.
       </Text>
-      <Text size="1">
+      <Text size="2" emphasis="medium">
         The flag is <Code weight={weight} tone={tone}>--experimental-strip-types</Code>.
       </Text>
     </Stack>

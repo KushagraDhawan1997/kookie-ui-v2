@@ -1,0 +1,37 @@
+/* Artwork (2026-12-06): a picture at a fixed shape, the container's width, cropped to cover. The
+   small surface corner (the message bubble's, one family of soft shapes) and the material's
+   hairline drawn inside, so a pale cover keeps its edge on a pale page. The neutral soft fill
+   holds the shape while the picture loads or when it fails. */
+.kui-artwork {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-surface-1);
+  background-color: var(--kui-bed-soft, var(--tone-soft));
+}
+.kui-artwork[data-ratio="1"] { aspect-ratio: 1; }
+.kui-artwork[data-ratio="4/3"] { aspect-ratio: 4 / 3; }
+.kui-artwork[data-ratio="3/2"] { aspect-ratio: 3 / 2; }
+.kui-artwork[data-ratio="16/9"] { aspect-ratio: 16 / 9; }
+.kui-artwork[data-ratio="3/4"] { aspect-ratio: 3 / 4; }
+.kui-artwork[data-ratio="2/3"] { aspect-ratio: 2 / 3; }
+
+.kui-artwork-image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.kui-artwork[data-state="loading"] > .kui-artwork-image {
+  opacity: 0;
+}
+
+.kui-artwork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--border-width) solid var(--color-border);
+  pointer-events: none;
+}

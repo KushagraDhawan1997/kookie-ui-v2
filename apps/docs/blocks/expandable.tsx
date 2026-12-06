@@ -30,6 +30,7 @@ export function Expandable({
   topbar,
   band,
   hosted,
+  style,
   children,
 }: {
   size: Size;
@@ -42,6 +43,8 @@ export function Expandable({
   band?: boolean;
   /** Passed straight through — whether the well draws its own pane is the host's answer. */
   hosted?: boolean;
+  /** Passed straight through — the line-number column's width rides on it. */
+  style?: React.CSSProperties | undefined;
   children: React.ReactNode;
 }) {
   const [expanded, setExpanded] = React.useState(false);
@@ -53,6 +56,7 @@ export function Expandable({
       {...(band ? { band } : {})}
       {...(hosted ? { hosted } : {})}
       {...(className ? { className } : {})}
+      {...(style ? { style } : {})}
       footer={
         <Flex justify="center">
           <Button

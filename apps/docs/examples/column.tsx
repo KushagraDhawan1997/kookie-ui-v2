@@ -3,6 +3,7 @@ import {
   Column,
   Field,
   FieldLabel,
+  Flex,
   Heading,
   Stack,
   TextField,
@@ -23,7 +24,9 @@ export default function Example() {
           <FieldLabel>Email</FieldLabel>
           <TextField type="email" defaultValue="asha@example.com" />
         </Field>
-        <Button emphasis="loud">Save</Button>
+        <Flex justify="flex-end">
+          <Button emphasis="loud">Save</Button>
+        </Flex>
       </Stack>
     </Column>
   );

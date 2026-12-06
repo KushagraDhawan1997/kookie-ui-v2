@@ -56,18 +56,10 @@ export type SelectOpenChangeReason =
 /** The second argument to a select's `onOpenChange`: the reason, the native event, and `cancel()`. */
 export type SelectOpenChangeDetails = OpenChangeDetails<SelectOpenChangeReason>;
 
-export type SelectProps = ComponentRefusals & {
-  /**
-   * Sets the size step of the trigger and the panel. The rows, the icons and the text all use it.
-   * Inside a `Field`, the field's size applies when you don't set this.
-   */
-  size?: Size;
-  /**
-   * Maps each value to the label that the closed trigger shows. The trigger reads its text only
-   * from this map, not from the option you clicked. Without it, the trigger shows the raw value.
-   * You can leave it out if each value is the same as its label.
-   */
-  items?: Record<string, React.ReactNode>;
+/** One value: the trigger shows it, the panel closes when you pick. */
+type SelectOne = {
+  /** Lets the person pick several values, such as the days an alarm repeats on. */
+  multiple?: false;
   /**
    * The chosen value, when you control it. Use it with `onValueChange`. The trigger shows this
    * value, or its label from `items`.
@@ -81,6 +73,35 @@ export type SelectProps = ComponentRefusals & {
    * longer include the current value, for example a region list that changes with the country.
    */
   onValueChange?: (value: string | null) => void;
+};
+
+/** Several values: each option toggles, the panel stays open, the trigger lists the picks. */
+type SelectMany = {
+  /**
+   * Lets the person pick several values, such as the days an alarm repeats on. Each option
+   * toggles and the panel stays open; the trigger lists the picks, separated by commas.
+   */
+  multiple: true;
+  /** The chosen values, in the order of the options, when you control them. */
+  value?: readonly string[];
+  /** The values at the start, when the select controls its own values. */
+  defaultValue?: readonly string[];
+  /** Called with every chosen value when the person picks or unpicks one. */
+  onValueChange?: (value: string[]) => void;
+};
+
+export type SelectProps = ComponentRefusals & (SelectOne | SelectMany) & {
+  /**
+   * Sets the size step of the trigger and the panel. The rows, the icons and the text all use it.
+   * Inside a `Field`, the field's size applies when you don't set this.
+   */
+  size?: Size;
+  /**
+   * Maps each value to the label that the closed trigger shows. The trigger reads its text only
+   * from this map, not from the option you clicked. Without it, the trigger shows the raw value.
+   * You can leave it out if each value is the same as its label.
+   */
+  items?: Record<string, React.ReactNode>;
   /** The name of the field when a form is submitted. The select sends its value through a hidden input. */
   name?: string;
   /** Makes a value necessary before the form can submit, as on a native `<select>`. The browser does the check. */
@@ -128,14 +149,20 @@ export type SelectProps = ComponentRefusals & {
 
 /** Renders no DOM — state and wiring only (Base UI Root, the size context, direction). */
 export function Select({ size: sizeProp, onValueChange, onOpenChange, children, ...props }: SelectProps) {
+  const many = props.multiple === true;
   // §28 — a Field states the whole unit's index; an explicit prop here always wins.
   const size = useSize(sizeProp);
   const dir = useAmbientDirection();
   // CHANGES 2026-08-26: `v == null` guards `String(v)`. Base UI's own value-reset (a dependent
   // select whose option set is replaced) calls back with `null`, and stringifying it reported
   // the literal "null" as a chosen value — which a controlled consumer writes straight back in.
+  // Several values report as strings in a fresh array, empty when none is picked.
   const report = onValueChange
-    ? { onValueChange: (v: unknown) => onValueChange(v == null ? null : String(v)) }
+    ? {
+        onValueChange: many
+          ? (v: unknown) => (onValueChange as (v: string[]) => void)(Array.isArray(v) ? v.map(String) : [])
+          : (v: unknown) => (onValueChange as (v: string | null) => void)(v == null ? null : String(v)),
+      }
     : {};
   return (
     <SelectSizeContext.Provider value={size}>
@@ -145,7 +172,9 @@ export function Select({ size: sizeProp, onValueChange, onOpenChange, children, 
           <BaseSelect.Root
             {...report}
             {...(onOpenChange !== undefined ? { onOpenChange: openChange(onOpenChange) } : {})}
-            {...props}
+            // The two shapes meet Base UI's one generic root here: its value is a string or an
+            // array of them, and `multiple` says which.
+            {...(props as Omit<React.ComponentProps<typeof BaseSelect.Root>, "onValueChange">)}
           >
             {children}
           </BaseSelect.Root>

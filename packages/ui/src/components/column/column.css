@@ -6,6 +6,7 @@
    by its own padding: that rule is the field's. */
 .kui-column {
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   inline-size: 100%;
   max-inline-size: var(--kui-column-w);
   margin-inline: auto;

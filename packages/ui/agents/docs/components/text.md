@@ -202,6 +202,7 @@ Generated from the types. It lists what this component DECLARES: a prop that arr
 | --- | --- | --- |
 | `className?` | `string` | Your classes, appended to the ones this component resolves rather than replacing them. |
 | `emphasis?` | `"loud" \| "medium" \| "quiet"` | The emphasis level of the text, which sets its colour. |
+| `lines?` | `1 \| 2 \| 3` | Cuts the text off with an ellipsis after this many lines, such as a list row's one-line name or two-line preview. |
 | `render?` | `RenderElement` | Renders the text as a different element, such as a `<p>` or a `<label>`. |
 | `size?` | `"1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "9"` | The text size step, from `1` to `9`. |
 | `style?` | `React.CSSProperties` | Inline styles, merged last, so your value wins over anything the component resolved. |

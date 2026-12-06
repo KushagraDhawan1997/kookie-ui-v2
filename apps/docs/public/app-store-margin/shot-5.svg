@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3550"/><stop offset="1" stop-color="#4a2f45"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#d)"/>
+<rect x="80" y="70" width="1440" height="780" rx="22" fill="#1d1d20"/>
+<path d="M80 92 a22 22 0 0 1 22 -22 h318 v780 h-318 a22 22 0 0 1 -22 -22z" fill="#26262a"/>
+<circle cx="112" cy="104" r="9" fill="#ee6a5f"/><circle cx="140" cy="104" r="9" fill="#f5bd4f"/><circle cx="168" cy="104" r="9" fill="#61c454"/>
+<rect x="104" y="150" width="292" height="44" rx="12" fill="#333338"/><text x="124" y="179" font-size="20" fill="#8b8b92" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Search notes</text>
+<text x="120" y="264" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Today</text><text x="120" y="316" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Inbox</text><text x="120" y="368" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Thesis</text><text x="120" y="420" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Reading</text><text x="120" y="472" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Recipes</text><rect x="96" y="496" width="300" height="42" rx="10" fill="#3a3a40"/><text x="120" y="524" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Travel</text><text x="120" y="576" font-size="22" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Ideas</text>
+<g transform="translate(420 70)">
+<text x="80" y="110" font-size="44" font-weight="600" fill="#e8e6e1" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Kyoto, April</text>
+<rect x="80" y="160" width="860" height="14" rx="7" fill="#5a5a60"/><rect x="80" y="194" width="780" height="14" rx="7" fill="#5a5a60"/><rect x="80" y="228" width="520" height="14" rx="7" fill="#5a5a60"/>
+<rect x="80" y="280" width="620" height="330" rx="16" fill="#3b4a6b"/><path d="M80 560 L260 400 L380 500 L500 380 L700 560 L700 594 a16 16 0 0 1 -16 16 H96 a16 16 0 0 1 -16 -16z" fill="#6b5a7a"/><circle cx="600" cy="350" r="34" fill="#f5c46a"/>
+<rect x="80" y="650" width="860" height="14" rx="7" fill="#5a5a60"/><rect x="80" y="684" width="700" height="14" rx="7" fill="#5a5a60"/></g></svg>

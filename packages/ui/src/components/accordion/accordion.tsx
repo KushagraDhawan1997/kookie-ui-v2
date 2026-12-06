@@ -6,6 +6,7 @@ import * as React from "react";
 
 import type { Size } from "../../system/axes.ts";
 import { glyphStroke } from "../../tokens/config.ts";
+import { CHEVRON_FORWARD_PATH } from "../../system/glyphs.ts";
 import { useSize } from "../../system/size.ts";
 import { themeDefaults } from "../../theme/theme.tsx";
 
@@ -127,7 +128,7 @@ export function AccordionTrigger({ headingLevel = 3, className, children, ...pro
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
-              d="M6 4l4 4-4 4"
+              d={CHEVRON_FORWARD_PATH}
               stroke="currentColor"
               strokeWidth={glyphStroke}
               strokeLinecap="round"

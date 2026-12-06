@@ -30,6 +30,7 @@ import { ENTRIES, JOBS, PAIRS, alternativesFor } from "./registry";
 import { EXAMPLES } from "../../../examples";
 import { CHAPTERS } from "../chapters";
 import { humanLabel } from "../label";
+import { LANGUAGE_SETS } from "../language-sets";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const packageIndex = join(here, "../../../../../packages/ui/src/index.ts");
@@ -403,6 +404,8 @@ describe("every entry has a live specimen, and every specimen belongs to an entr
       ),
       ...CHAPTERS.flatMap((chapter) => chapter.examples ?? []),
       ...PAIRS.flatMap((pair) => (pair.example ? [pair.example] : [])),
+      // A variant written once per language belongs to that variant (2026-12-02).
+      ...Object.values(LANGUAGE_SETS).flatMap((set) => set.map((l) => l.example)),
     ]);
     expect(Object.keys(EXAMPLES).filter((name) => !known.has(name))).toEqual([]);
   });

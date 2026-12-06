@@ -42,11 +42,16 @@ quiet buttons, checkboxes, `Progress`, `Separator` and the `Tabs` bar. A checked
 light but casts no shadow, because it fills in place rather than lifting. To raise a form, place
 it inside a `Card`. To rank buttons, use `emphasis` rather than depth.
 
+A ground, such as a `Surface` or the box of a grouped list, sits below the page rather than
+above it. It casts nothing and draws no line: its fill is its edge.
+
 A disabled `Card` loses its shadow, because it no longer sits above the page.
 
 Glass is the exception in an elevated app. A control shows glass only when content passes
-behind it, so a glass button, field or toolbar group casts a soft shadow. A control inside a glass card casts nothing,
-because the card is the part that floats.
+behind it, so a glass button, field or toolbar group casts a soft shadow. A control inside a
+glass card casts nothing, because the card is the part that floats. A toolbar's buttons are the
+one exception: they are raised glass at any depth when the theme is glass, so they keep their
+own small shadow. A ground straight over content is frosted glass with no shadow.
 
 ## Handles and keys cast a shadow in every app
 

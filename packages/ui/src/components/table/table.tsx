@@ -110,6 +110,38 @@ export function TableRow(props: TableRowProps) {
   return <tr {...props} />;
 }
 
+export type TableRowButtonProps = ComponentRefusals & Omit<React.ComponentPropsWithoutRef<"tr">, "color"> & {
+  /** Marks the row as the chosen one, such as the open file in a list. */
+  selected?: boolean;
+  ref?: React.Ref<HTMLTableRowElement>;
+};
+/**
+ * A row you press, such as a file, a track or a log line that opens (2026-12-06, the screen
+ * loop: every file list, track list and log table needed it). The interactive row is its own
+ * component, not a prop on `TableRow` (§36). It lights under the pointer, is one tab stop, and
+ * Enter or Space presses it as a click does. `selected` marks the chosen row.
+ */
+export function TableRowButton({ selected, onClick, onKeyDown, className, ...props }: TableRowButtonProps) {
+  return (
+    <tr
+      tabIndex={0}
+      data-tone="neutral"
+      {...(selected ? { "aria-selected": true, "data-selected": "" } : {})}
+      className={className ? `kui-table-row-button ${className}` : "kui-table-row-button"}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.currentTarget.click();
+        }
+      }}
+      {...props}
+    />
+  );
+}
+
 type CellAlign = {
   /**
    * Sets the horizontal alignment of the cell content. The default is `start`. Use `end` for

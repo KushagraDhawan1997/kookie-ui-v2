@@ -327,3 +327,18 @@ describe("glass, and the avatar that is a button (§10, §35)", () => {
   });
       }
 });
+
+describe("an icon stands in at the person glyph's size (2026-12-06, `no-icon-tile`)", () => {
+  it("a globe given as the fallback is the same size as the person icon", () => {
+    const root = mounted(
+      <div>
+        <Avatar size="3" />
+        <Avatar size="3" fallback={<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="9" /></svg>} />
+      </div>,
+      { theme: {} },
+    );
+    const [person, globe] = [...root.querySelectorAll<SVGElement>(".kui-avatar svg")].map((s) => s.getBoundingClientRect());
+    expect(globe!.width, "the icon kept its own size").toBeCloseTo(person!.width, 0);
+    expect(globe!.height).toBeCloseTo(person!.height, 0);
+  });
+});

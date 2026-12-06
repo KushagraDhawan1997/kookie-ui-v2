@@ -2,6 +2,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
   Button,
+  Field,
+  FieldLabel,
   Flex,
   Sheet,
   SheetClose,
@@ -10,7 +12,6 @@ import {
   SheetTitle,
   SheetTrigger,
   Stack,
-  Text,
   TextField,
   Toolbar,
   ToolbarButton,
@@ -35,10 +36,10 @@ export default function Example() {
         </Toolbar>
         <Stack gap="6">
           <SheetDescription>Narrow the deploys shown on this page.</SheetDescription>
-          <Stack gap="3">
-            <Text size="2" weight="medium">Branch</Text>
-            <TextField placeholder="main" aria-label="Branch" />
-          </Stack>
+          <Field>
+            <FieldLabel>Branch</FieldLabel>
+            <TextField placeholder="main" />
+          </Field>
         </Stack>
         <Toolbar aria-label="Actions">
           <Flex flexGrow="1" justify="flex-end" gap="3">

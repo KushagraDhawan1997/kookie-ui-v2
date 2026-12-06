@@ -1,3 +1,6 @@
+"use client";
+
+import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
@@ -5,31 +8,30 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
-  Field,
-  FieldDescription,
-  FieldItem,
-  FieldLabel,
-  Flex,
-  Radio,
-  RadioGroup,
   Stack,
-  TextField,
   Toolbar,
   ToolbarButton,
   ToolbarTitle,
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-export default function Invite() {
+import Access from "./quickstart.access";
+import Format from "./quickstart.format";
+import Mode, { type ShareMode } from "./quickstart.mode";
+import Send from "./quickstart.send";
+
+/** A share panel in the shape of the Share panel in Apple's Pages: work on it together or
+ *  send a copy, who can access it, then how it goes out. Placeholder document. */
+export default function Share() {
+  const [mode, setMode] = React.useState<ShareMode>("collaborate");
   return (
     <Dialog>
-      <DialogTrigger render={<Button>Invite teammate</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">Share</Button>} />
       <DialogContent>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>Invite a teammate</ToolbarTitle>
+          <ToolbarTitle render={<DialogTitle />}>Share Q4 roadmap</ToolbarTitle>
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -38,42 +40,12 @@ export default function Invite() {
             }
           />
         </Toolbar>
-        <Stack gap="6">
-          <DialogDescription>They get an email with a link to join.</DialogDescription>
-
-          <Field>
-            <FieldLabel>Email</FieldLabel>
-            <TextField type="email" placeholder="mira@kookie.dev" />
-            <FieldDescription>Use their work address.</FieldDescription>
-          </Field>
-
-          <Field>
-            <FieldLabel>Role</FieldLabel>
-            <RadioGroup defaultValue="editor">
-              <Stack gap="4">
-                <FieldItem>
-                  <Radio value="viewer" />
-                  <FieldLabel>Viewer</FieldLabel>
-                  <FieldDescription>Can read and comment.</FieldDescription>
-                </FieldItem>
-                <FieldItem>
-                  <Radio value="editor" />
-                  <FieldLabel>Editor</FieldLabel>
-                  <FieldDescription>Can change content.</FieldDescription>
-                </FieldItem>
-                <FieldItem>
-                  <Radio value="admin" />
-                  <FieldLabel>Admin</FieldLabel>
-                  <FieldDescription>Can manage people and billing.</FieldDescription>
-                </FieldItem>
-              </Stack>
-            </RadioGroup>
-          </Field>
-
-          <Flex gap="3" justify="flex-end">
-            <DialogClose render={<Button emphasis="quiet">Cancel</Button>} />
-            <Button emphasis="loud">Send invite</Button>
-          </Flex>
+        <Stack gap="7">
+          <Stack gap="6">
+            <Mode value={mode} onValueChange={setMode} />
+            {mode === "collaborate" ? <Access /> : <Format />}
+          </Stack>
+          <Send copy={mode === "copy"} />
         </Stack>
       </DialogContent>
     </Dialog>

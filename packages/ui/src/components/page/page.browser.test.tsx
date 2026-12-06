@@ -29,7 +29,7 @@ import { Page } from "./page.tsx";
 
 function Frame(props: { float?: boolean; size?: "1" | "2" | "3" | "4" }) {
   const band = (
-    <ShellPaneHeader {...(props.float ? { float: true } : {})}>
+    <ShellPaneHeader float={props.float ?? false}>
       <Toolbar>
         <ToolbarTitle />
       </Toolbar>
@@ -193,7 +193,7 @@ describe("a page clears the band floating over it (§27, §46)", () => {
 
   it("a PINNED band publishes no reach, so the same declaration does not double-count it", () => {
     const floating = mounted(<Frame float />, { theme: {} });
-    const pinned = mounted(<Frame />, { theme: {} });
+    const pinned = mounted(<Frame float={false} />, { theme: {} });
     const reachOf = (root: HTMLElement) =>
       parseFloat(tokenOn(root.querySelector(".kui-shell-content")!, "--kui-pane-inset-block-start"));
     expect(reachOf(floating)).toBeGreaterThan(0);

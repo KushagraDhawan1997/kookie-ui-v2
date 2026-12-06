@@ -1,29 +1,36 @@
 # Interaction
 
-Every control shares one set of states: resting, hover, press, focus and disabled. The system
-defines how each state looks, once, for every control. You choose a component's `tone` and
-`emphasis`, and the states follow from them.
-
-Each change is instant (see [Motion](/foundations/motion)). CSS handles every state, so no
-JavaScript runs when you point at, press or focus a control. An invalid field shows its border
-and its ring in the error colour, and the [Forms](/patterns/forms) chapter shows how to set it.
+The system defines how each state looks, once, for every control. You choose a component's
+`tone` and `emphasis`, and the states follow from them. Each change is instant (see
+[Motion](/foundations/motion)). An invalid field shows its border and its ring in the error
+colour, and the [Forms](/patterns/forms) chapter shows how to set it.
 ```tsx
-import { Button, Flex, Stack, TextField } from "@kushagradhawan/kookie-ui-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Delete02Icon, Share08Icon } from "@hugeicons/core-free-icons";
+import { Button, Field, FieldLabel, Flex, Stack, TextField, iconStroke } from "@kushagradhawan/kookie-ui-react";
 
-// Point at and press each button to see hover and press at three levels of loudness. Press Tab
-// to move the focus ring, and click in the field to see its ring while you type.
+// A project's name and its actions. Point at and press each button to see hover and press at
+// three levels of loudness; Delete stands apart and is disabled. Press Tab to move the focus
+// ring, and click in the field to see its ring while you type.
 export default function Example() {
   return (
-    <Stack gap="4" style={{ minWidth: "18rem" }}>
-      <Flex gap="3" align="center" wrap="wrap">
-        <Button emphasis="loud">Save</Button>
-        <Button emphasis="medium">Preview</Button>
-        <Button emphasis="quiet">Cancel</Button>
-        <Button emphasis="loud" disabled>
-          Publish
+    <Stack gap="5" style={{ minWidth: "20rem" }}>
+      <Field>
+        <FieldLabel>Project name</FieldLabel>
+        <TextField defaultValue="Spring launch" />
+      </Field>
+      <Flex align="center" justify="space-between" gap="3">
+        <Button emphasis="quiet" iconOnly aria-label="Delete project" disabled>
+          <HugeiconsIcon icon={Delete02Icon} strokeWidth={iconStroke} aria-hidden />
         </Button>
+        <Flex align="center" gap="3">
+          <Button emphasis="quiet" iconOnly aria-label="Share">
+            <HugeiconsIcon icon={Share08Icon} strokeWidth={iconStroke} aria-hidden />
+          </Button>
+          <Button emphasis="medium">Preview</Button>
+          <Button emphasis="loud">Save</Button>
+        </Flex>
       </Flex>
-      <TextField placeholder="Project name" aria-label="Project name" />
     </Stack>
   );
 }

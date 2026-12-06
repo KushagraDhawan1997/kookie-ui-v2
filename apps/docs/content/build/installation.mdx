@@ -122,13 +122,20 @@ and the page must still follow the system setting.
 ## Point the font tokens at your fonts
 
 The library doesn't ship font files. It uses three font tokens, which you can point at the fonts
-your app loads:
+your app loads. Choose a face with optical sizes, such as Inter, so one face is right for both
+body text and titles. [Typography](/foundations/typography#choose-a-face-with-optical-sizes)
+explains why.
+
+```tsx
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/inter/opsz-italic.css";
+```
 
 ```css
 :root {
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, sans-serif;
   --font-heading: var(--font-body);
-  --font-mono: "Berkeley Mono", ui-monospace, monospace;
+  --font-mono: ui-monospace, monospace;
 }
 ```
 

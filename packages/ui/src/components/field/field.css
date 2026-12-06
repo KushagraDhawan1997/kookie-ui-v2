@@ -108,18 +108,19 @@
    the field's. A control may state a size of its own inside a field of another, and the box
    has to overflow by the padding IT has, or the value misses the label by the difference
    (review 2026-11-26: a size 1 control in a size 4 field sat 8px left of its label). */
-.kui-field-group > .kui-field,
-.kui-field-group > .kui-textarea {
-  margin-inline: calc(-1 * (var(--kui-ct-px-pill) + var(--border-width)));
-}
+/* NO LONGER (2026-12-05, Kushagra: "align all to the outer safe area ... We need to start
+   simplifying the rules"). The boxes stand on the field's own edge, with the label and the
+   description; the value inside a box keeps the box's padding. The paragraph above is the
+   history of the overhang this replaces. */
 
 /* A SEGMENTED CONTROL IN A FIELD IS A BOX TOO (2026-11-29, Kushagra, the safe-areas thread:
    "segmented control + slider need to be aligned to red", then the slider back). It reaches the
    pane's outer line, the pane's own inset rather than its own, since its labels are centred and
-   meet nothing. A slider stays with the words: its thumb hangs past its track at both ends. */
-.kui-field-group > .kui-segmented {
-  margin-inline: calc(-1 * var(--kui-sf-in, 0px));
-}
+   meet nothing. A slider stays with the words: its thumb hangs past its track at both ends.
+   BY THE FIELD'S INSET, THE ONE ITS TEXT BOXES USE (2026-12-05, the screen loop: on a Page or in
+   a Column there is no pane inset, so it stayed 15px narrower each side than the selects around
+   it). Inside a pane the two are one distance, so nothing moves there. */
+/* (Its overhang went with the boxes', 2026-12-05.) */
 
 /* A ROW OF FIELDS (FieldRow). A Grid sets the columns; this sets the two distances. Between
    columns, a gap that holds both overflows and then the distance one field keeps from the next
@@ -128,6 +129,15 @@
    Tops align: one field may carry a description and its neighbour none. */
 .kui-field-row {
   align-items: start;
-  column-gap: calc(2 * var(--kui-field-inset) + var(--layout-space-5));
+  /* The boxes no longer overhang (2026-12-05), so the gap is the distance alone. */
+  column-gap: var(--layout-space-5);
   row-gap: var(--layout-space-5);
+}
+
+/* A FIELD IN A ROW CAN BE NARROWER THAN ITS CONTENT (2026-12-05, from the screen loop: columns
+   written as plain `1fr` overflowed). A grid item's floor is its content, so a long value or a
+   select's widest option pushed its column past the row; the default columns write
+   `minmax(0, 1fr)` for exactly this, and a caller's own columns now get the same floor. */
+.kui-field-row > * {
+  min-inline-size: 0;
 }

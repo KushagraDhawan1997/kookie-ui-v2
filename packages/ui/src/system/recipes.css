@@ -589,19 +589,31 @@
    its label (the 2026-11-03 audit). */
 .kui-row:not(.kui-floating-rows .kui-row, .kui-tree-item) {
   --kui-row-reach: calc(var(--kui-ct-px-pill) + var(--border-width));
-  inline-size: calc(100% + var(--kui-row-reach));
-  margin-inline-start: calc(-1 * var(--kui-row-reach));
+  inline-size: calc(100% + 2 * var(--kui-row-reach));
+  margin-inline: calc(-1 * var(--kui-row-reach));
 }
 .kui-row:not(.kui-floating-rows .kui-row, .kui-tree-item):has(> [data-slot="leading"]) {
   --kui-row-reach: calc(var(--kui-ct-px) + var(--border-width));
 }
-/* ONLY THE START HANGS (2026-11-02, Kushagra: a horizontal scrollbar in the docs sidebar, then
-   counts cut in half). The axis is a START edge, so only that side needs to reach out. A row
-   that also reached past its END made every scroll box holding it wider than itself, because a
-   scroll box counts its inline-end padding after its widest child; clipping the container to
-   stop that cut the trailing slot and the fill instead. Overflow toward the start is never
-   scrollable, so the start hang costs nothing, and the end stays inside the content box where
-   a count or a chevron lines up with the band's controls. */
+/* AND THE END MIRRORS THE START (2026-12-06, Kushagra on the Messages sidebar: "the padding from
+   right is too low"). A hanging row's trailing time or count sits on the inner line, the same
+   distance inside the fill as the leading text or avatar: the end padding is the reach less the
+   hairline, and the trailing slot gives up the menu's concentric pull (that belongs to a floating
+   row, whose kbd capsule sits inside its panel's corner). */
+.kui-row:not(.kui-floating-rows .kui-row, .kui-tree-item) {
+  padding-inline-end: calc(var(--kui-row-reach) - var(--border-width));
+}
+.kui-row:not(.kui-floating-rows .kui-row, .kui-tree-item) > [data-slot="trailing"] {
+  margin-inline-end: 0;
+}
+/* BOTH SIDES HANG (2026-12-06, Kushagra: a list's hover and selected fill reach the outer line on
+   both sides, and the text stays on the inner line). The reach is the pane's inner safe distance
+   by construction (pill padding plus hairline), so the fill runs outer line to outer line. The
+   2026-11-02 sideways scroll came from a row that grew past its end with no end margin to pay
+   it back. Here the end margin is the same negative reach, so the row's margin box still ends
+   on the content edge and a scroll box, which adds its end padding after its children's margin
+   boxes, is no wider than before. A trailing count or chevron sits one reach in from the outer
+   line, which is the inner line, where the band's controls end. */
 
 /* A GROUPED ROW IS AN ITEM, NOT A CONTROL — RowGroup's rows, stated here because the row box lives in this layer (2026-11-02, Kushagra: "Why does the row group
    example feel so dense?"). A Row rides the button's height, which is right for a row of
@@ -1072,8 +1084,12 @@
    (0,2,0), beating the `.kui-row` ink re-point above on specificity. Keyed to aria-current
    alone: a menu's checked row keeps its reading ink — its TICK carries the state through
    the indicator rule below, which stays the one slot-coloured exception in the family. */
+/* 2026-12-06, Kushagra on Weather's sidebar ("Why is something as simple as a sidebar
+   failing"): the picked row's text turned the accent. Selection is the fill alone; the text
+   stays ink. Icon and label still share one colour. Nav row, rail square and tree row read
+   the same value, so the parity he asked for on 2026-09-02 holds. */
 .kui-row[aria-current] {
-  --kui-ct-label-color: var(--tone-current);
+  --kui-ct-label-color: var(--color-text);
 }
 
 /* Selected speaks accent, written once for every member of the row family (§21) — and the
@@ -1567,6 +1583,29 @@
    the click landed. */
 .kui-control[data-loading] {
   cursor: var(--cursor-loading);
+}
+
+/* A DEAD ROW DIMS THE TEXT IT HOLDS (2026-12-05, from the screen loop: a `Text` in a dead row
+   kept its live ink). The remap above dims the tone inks, but a tone-less Text reads
+   --color-text, so the sentence there promised what only a toned Text got. Rows only: a dead
+   tab dims its own label by opacity, and a second dimming would double it. */
+.kui-row:is([data-disabled], :disabled):not([data-loading]) {
+  --color-text: var(--disabled-ink);
+  --color-text-muted: var(--disabled-ink);
+  --color-text-faint: var(--disabled-ink);
+}
+
+/* A KEYCAP INSIDE A LOUD CONTROL KEEPS ITS SOLID FACE, ON GLASS TOO (2026-12-05, from the screen
+   loop: the ⌘S hint in a glass card's Save read dark on dark in light and white on pale in
+   dark). A glass pane turns its keycaps into alpha relief (surfaces.css), but inside a loud
+   control the loud fill is the cap's ground, not the pane, so the cap keeps the contrasting
+   face it has on a solid loud button. Stated here, before the material section, because it
+   names the atom's own fill and ink roles. */
+.kui-surface[data-material] .kui-control[data-emphasis="loud"] .kui-kbd {
+  background-color: var(--kui-atom-fill, var(--tone-soft));
+  border-color: var(--kbd-edge);
+  color: var(--color-text);
+  --kui-kbd-cast: var(--kbd-relief, none);
 }
 
 /* ── Material on a control: a fill modifier, not a fill (§10) ────────────────────────────────
@@ -2063,6 +2102,13 @@
   --kui-ct-fill-hover: var(--material-glass-well-hover);
   --kui-ct-fill-active: var(--material-glass-well-active);
 }
+/* A text area spanning a grouped row stays boxless on glass: the row is its box (row-group.css
+   stands its dress fill down; the glass well above must not paint it back). */
+.kui-row-group-rows > .kui-row > [data-slot] > .kui-textarea[data-material="on-glass"] {
+  --kui-ct-fill: transparent;
+  --kui-ct-fill-hover: transparent;
+  --kui-ct-fill-active: transparent;
+}
 /* An off mark straight on content is its own small glass (2026-12-05): the well tint with the
    control's frost behind it, and the pane's glass line, the same as inside a glass pane. */
 .kui-mark[data-on-content][data-unchecked] {
@@ -2176,4 +2222,25 @@
     --material-ring-opacity: 0;
     background-image: none;
   }
+}
+
+/* DISABLED ON GLASS RECEDES FROM THE GLASS, NOT FROM THE PAGE (2026-12-05, from the screen loop:
+   a disabled loud glass button and a dead row's words nearly vanished in light). The disabled
+   fill and ink are one ramp step from the PAGE, and over a light picture that step is the
+   picture's own lightness: a near-white veil with a pale grey label. On glass the dead state is
+   the pane's own vocabulary instead: the glass's disabled ink, and a well tint for a control
+   that has a box. Through the disabled tokens the remap already reads, so no tone role is named
+   here. A row has no box, so it takes the ink only. */
+:where(.kui-surface[data-material^="g"], .kui-surface[data-material="on-glass"]) .kui-control:is([data-disabled], :disabled),
+.kui-control[data-material]:is([data-disabled], :disabled) {
+  --disabled-ink: var(--material-ink-disabled);
+}
+/* A RAISED glass control keeps its glass when dead (2026-12-05, the screen loop: a disabled
+   toolbar button lost its glass and became a flat grey disc heavier than the live one beside
+   it). Only its ink dims, through the rule above; its veil carries the disabled source like any
+   source. The well is for a dead control that is a tint inside glass. */
+.kui-control[data-material="on-glass"]:is([data-disabled], :disabled):not(.kui-row, [data-loading], [data-emphasis="quiet"]) {
+  --kui-ct-fill: var(--material-glass-well);
+  --kui-ct-fill-hover: var(--material-glass-well);
+  --kui-ct-fill-active: var(--material-glass-well);
 }

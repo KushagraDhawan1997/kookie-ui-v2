@@ -14,8 +14,10 @@
   /* ON THE PANE'S LINE (2026-11-30, Kushagra: "sth is making these items attach to edges").
      The chrome rested a step tighter than the code, at --layout-space-4; under the two-lines
      rule every band's buttons sit on the pane's outer line, so Copy and Show all now rest where
-     the code starts: the outer line. A hosted well reads its host's inset. */
-  --kui-cb-chrome-p: var(--kui-cb-host-p, var(--kui-sf-out, 0px));
+     the code starts: the outer line. A hosted well is not a surface, so --kui-sf-out is the
+     HOST's outer line, inherited — not --kui-cb-host-p, which is the host's inner (side) line
+     and put Show all 39px up instead of 24 (2026-12-01). */
+  --kui-cb-chrome-p: var(--kui-sf-out, 0px);
   position: relative;
 }
 
@@ -165,9 +167,49 @@
    it: an absolutely positioned sibling is in the DOM and not in the layout, `:last-child`
    cannot tell those apart, and a bounded hosted well then ends an inset short of the wall it
    is supposed to reach. */
+/* The block edge reaches the host's BOTTOM wall, which is the host's outer line (two lines per
+   pane), not its side padding: it bled by the side inset and ran past the wall. */
 :last-child > .kui-code-block[data-hosted] > .kui-scroll-area {
-  margin-block-end: calc(-1 * var(--kui-cb-host-p, 0px));
+  margin-block-end: calc(-1 * var(--kui-sf-out, var(--kui-cb-host-p, 0px)));
 }
 :last-child > .kui-code-block[data-hosted] > .kui-scroll-area > .kui-scroll-viewport {
-  padding-block-end: var(--kui-cb-host-p, 0px);
+  padding-block-end: var(--kui-sf-out, var(--kui-cb-host-p, 0px));
+}
+/* A hosted well's end row needs no padding below it: the well ends where the host's padding
+   starts, which is already the outer line. */
+.kui-code-block[data-hosted] > .kui-code-block-float[data-edge="end"] {
+  padding-block-end: 0;
+}
+
+/* ── A log's lines ─────────────────────────────────────────────────────────────────────────
+   `lineNumbers` (2026-12-06, the loop's `no-log-view`: GitHub's job log and Vercel's build log
+   drew their lines with no numbers). Each line is a block box; its number is generated, so it is
+   never copied, and the `/ ""` alternative text keeps a screen reader from reading it. The
+   gutter is the longest number's width in the mono face, and the gap to the code is the step a
+   label takes from its value. The numbers are faint ink: they place a line, they are not read. */
+/* The number HANGS: the line is indented by the gutter and the number pulled back into it, so a
+   long line that wraps carries on under its own code, not under the numbers. */
+.kui-code-block-code[data-numbered] .kui-code-line {
+  --kui-code-gutter: calc(var(--kui-code-digits, 1) * 1ch + var(--layout-space-4, 0px));
+  display: block;
+  padding-inline-start: var(--kui-code-gutter, 0px);
+  counter-increment: kui-line;
+}
+.kui-code-block-code[data-numbered] .kui-code-line::before {
+  content: counter(kui-line) / "";
+  display: inline-block;
+  inline-size: calc(var(--kui-code-digits, 1) * 1ch);
+  margin-inline-start: calc(-1 * var(--kui-code-gutter, 0px));
+  margin-inline-end: var(--layout-space-4, 0px);
+  text-align: end;
+  color: var(--color-text-faint, currentColor);
+  user-select: none;
+}
+
+/* The search mark: the tone's soft wash under the tone's ink, the pair a soft Badge wears, so
+   the match is state the reader finds, never a colour this file picks. */
+.kui-code-mark {
+  background: var(--tone-soft, transparent);
+  color: var(--tone-ink, inherit);
+  border-radius: var(--radius-control-1, 0px);
 }

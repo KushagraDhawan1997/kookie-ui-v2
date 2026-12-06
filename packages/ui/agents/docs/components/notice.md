@@ -29,6 +29,8 @@ The Notice keeps no state of its own. When someone presses the ✕, your `onDism
 
 A Notice is `neutral` by default. Set `tone` for the kind of condition, such as `warning` or `destructive`, and the fill, the text and a `Button` in the `action` slot all change colour with it. `size` sets the padding, the corner, the text and the ✕, but a `Button` in `action` keeps its own size, so set it to match.
 
+When the theme is glass, a solid Notice's own buttons, the action and the ✕, are real glass with no prop. A Notice that is itself glass keeps the flat tint on its buttons, because glass doesn't stack.
+
 To ask a question instead, use `Confirmation`. It has the same look, with two answer buttons in words: a quiet no and a loud yes. It has no ✕, because closing a question doesn't answer it. Set `busy` while the work starts, and the yes button shows a spinner.
 
 A Notice has `role="status"`, so screen readers read its words when it appears without moving focus. The icon is hidden from screen readers, so the words must carry the meaning. Set `dismissLabel` to name the ✕ in your app's language. Use a `Card` when the message needs a heading and several paragraphs, and a `Dialog` when the person must answer before they continue.

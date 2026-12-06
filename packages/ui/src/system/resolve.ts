@@ -74,6 +74,10 @@ const PAD_VALUE = "var(--kui-sf-p, 0px)";
 
 const resolveValue = (value: string | number, def: PropDef): string => {
   const v = String(value);
+  // A COUNT OF COLUMNS IS A COUNT (2026-12-06, the screen loop: `columns="3"` became
+  // `grid-template-columns: 3`, which CSS drops, so the grid fell to one column). A bare whole
+  // number on a grid's tracks means that many equal tracks that may shrink.
+  if (def.var === "gtc" && /^\d+$/.test(v)) return `repeat(${v}, minmax(0, 1fr))`;
   if (def.scale !== "space") return v;
   // Margins take the negative, paddings the positive (2026-08-29). Elsewhere — gap, width,
   // inset — the word passes through as written, which CSS rejects visibly: a gap has no

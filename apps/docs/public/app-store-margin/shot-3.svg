@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd9ec"/><stop offset="1" stop-color="#efd9c6"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#d)"/>
+<rect x="80" y="70" width="1440" height="780" rx="22" fill="#ffffff"/>
+<path d="M80 92 a22 22 0 0 1 22 -22 h318 v780 h-318 a22 22 0 0 1 -22 -22z" fill="#f3f1ec"/>
+<circle cx="112" cy="104" r="9" fill="#ee6a5f"/><circle cx="140" cy="104" r="9" fill="#f5bd4f"/><circle cx="168" cy="104" r="9" fill="#61c454"/>
+<rect x="104" y="150" width="292" height="44" rx="12" fill="#e6e2d8"/><text x="124" y="179" font-size="20" fill="#8f8a7e" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Search notes</text>
+<text x="120" y="264" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Today</text><text x="120" y="316" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Inbox</text><text x="120" y="368" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Thesis</text><text x="120" y="420" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Reading</text><text x="120" y="472" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Recipes</text><text x="120" y="524" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Travel</text><text x="120" y="576" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Ideas</text>
+<g transform="translate(420 70)">
+<rect x="80" y="60" width="900" height="56" rx="14" fill="#efece4"/><text x="108" y="97" font-size="24" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">monsoon</text>
+<text x="80" y="170" font-size="20" fill="#8f8a7e" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">12 notes</text>
+<rect x="80" y="200" width="900" height="100" rx="14" fill="#f3f1ec" stroke="#ebe7de" stroke-width="2"/>
+<text x="108" y="240" font-size="24" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Kerala, field week</text>
+<rect x="108" y="258" width="520" height="12" rx="6" fill="#d6d2c8"/><rect x="640" y="256" width="110" height="18" rx="5" fill="#f6dd8a"/><rect x="80" y="318" width="900" height="100" rx="14" fill="#ffffff" stroke="#ebe7de" stroke-width="2"/>
+<text x="108" y="358" font-size="24" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Rainfall data, 2024</text>
+<rect x="108" y="376" width="480" height="12" rx="6" fill="#d6d2c8"/><rect x="600" y="374" width="110" height="18" rx="5" fill="#f6dd8a"/><rect x="80" y="436" width="900" height="100" rx="14" fill="#ffffff" stroke="#ebe7de" stroke-width="2"/>
+<text x="108" y="476" font-size="24" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Letters home</text>
+<rect x="108" y="494" width="440" height="12" rx="6" fill="#d6d2c8"/><rect x="560" y="492" width="110" height="18" rx="5" fill="#f6dd8a"/><rect x="80" y="554" width="900" height="100" rx="14" fill="#ffffff" stroke="#ebe7de" stroke-width="2"/>
+<text x="108" y="594" font-size="24" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Reading list</text>
+<rect x="108" y="612" width="400" height="12" rx="6" fill="#d6d2c8"/><rect x="520" y="610" width="110" height="18" rx="5" fill="#f6dd8a"/><rect x="80" y="672" width="900" height="100" rx="14" fill="#ffffff" stroke="#ebe7de" stroke-width="2"/>
+<text x="108" y="712" font-size="24" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Chapter 1 draft</text>
+<rect x="108" y="730" width="360" height="12" rx="6" fill="#d6d2c8"/><rect x="480" y="728" width="110" height="18" rx="5" fill="#f6dd8a"/></g></svg>

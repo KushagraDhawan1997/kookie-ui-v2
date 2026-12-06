@@ -9,27 +9,32 @@ import {
   DialogTitle,
   DialogTrigger,
   Flex,
-  Field,
-  FieldDescription,
-  FieldLabel,
-  SegmentedControl,
-  SegmentedItem,
+  ScrollArea,
   Stack,
-  TextField,
+  Text,
   Toolbar,
   ToolbarButton,
   ToolbarTitle,
   iconStroke,
+  type Size,
 } from "@kushagradhawan/kookie-ui-react";
-import type { Size } from "@kushagradhawan/kookie-ui-react";
 
-// The parts in the order the anatomy drawing shows them: a band with Close, the title and
-// description, the fields, and the action row.
+const POLICY = [
+  "We collect your name, your email address and the files you upload to your workspace. We don’t collect anything from other apps on your device, and we don’t track you across other websites.",
+  "We use this information to run your workspace, to send the emails you ask for, and to keep your account safe. Only the people you share a project with can see it, and we never sell your data to anyone.",
+  "We keep your information for as long as your account is open, and for 30 days after you delete it, so that you can change your mind. You can download or delete everything at any time from your account settings.",
+  "If we change this policy, we’ll email you 30 days before the change takes effect.",
+];
+
+// The parts in the order the anatomy drawing shows them: a toolbar with Close, then a
+// ScrollArea that holds the title, the description and the policy as prose, then the action row. Set a
+// `maxHeight` on DialogContent: the policy scrolls, Accept stays in view, and the toolbar shows
+// the title once it scrolls away.
 export default function Example({ size = "2" }: { size?: Size }) {
   return (
     <Dialog size={size}>
-      <DialogTrigger render={<Button emphasis="medium">Project settings</Button>} />
-      <DialogContent>
+      <DialogTrigger render={<Button emphasis="medium">Review privacy policy</Button>} />
+      <DialogContent style={{ maxHeight: "28rem" }}>
         <Toolbar>
           <ToolbarTitle />
           <DialogClose
@@ -40,25 +45,20 @@ export default function Example({ size = "2" }: { size?: Size }) {
             }
           />
         </Toolbar>
-        <DialogTitle>Project settings</DialogTitle>
-        <DialogDescription>Changes apply to everyone in the workspace.</DialogDescription>
-        <Stack gap="6">
-          <Field>
-            <FieldLabel>Name</FieldLabel>
-            <TextField defaultValue="Kookie" />
-            <FieldDescription>Up to 40 characters.</FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel>Visibility</FieldLabel>
-            <SegmentedControl defaultValue="team" aria-label="Visibility">
-              <SegmentedItem value="private">Private</SegmentedItem>
-              <SegmentedItem value="team">Team</SegmentedItem>
-            </SegmentedControl>
-          </Field>
-        </Stack>
+        <ScrollArea fade>
+          <DialogTitle>Updated privacy policy</DialogTitle>
+          <DialogDescription>It takes effect on 1 January.</DialogDescription>
+          <Stack gap="4">
+            {POLICY.map((paragraph) => (
+              <Text key={paragraph} size="3" render={<p />}>
+                {paragraph}
+              </Text>
+            ))}
+          </Stack>
+        </ScrollArea>
         <Toolbar aria-label="Actions">
           <Flex flexGrow="1" justify="flex-end">
-            <DialogClose render={<ToolbarButton emphasis="loud">Save</ToolbarButton>} />
+            <DialogClose render={<ToolbarButton emphasis="loud">Accept</ToolbarButton>} />
           </Flex>
         </Toolbar>
       </DialogContent>

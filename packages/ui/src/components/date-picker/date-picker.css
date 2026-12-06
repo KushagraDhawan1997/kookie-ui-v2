@@ -1,0 +1,39 @@
+/* DatePicker (2026-12-06). The trigger wears Select's trigger (a field you press), so it needs
+   nothing here. The month: a title with the two month steps at its end, then a grid of seven
+   columns, each one a square button wide, so the weekday names sit over their days and the
+   panel is exactly seven days wide. Days touch, as a month's do on Apple's and Google's
+   calendars; the quiet fill under the pointer is the only box a day has until it is picked. */
+.kui-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-3);
+}
+
+.kui-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--layout-space-3);
+}
+
+.kui-calendar-steps {
+  display: flex;
+}
+
+/* The steps point back and on in reading order, so a right-to-left page turns them round. */
+.kui-calendar-step:dir(rtl) {
+  scale: -1 1;
+}
+
+.kui-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, auto);
+}
+
+.kui-calendar-row {
+  display: contents;
+}
+
+.kui-calendar-weekday {
+  text-align: center;
+}

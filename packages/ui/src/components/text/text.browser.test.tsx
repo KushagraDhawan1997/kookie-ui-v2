@@ -441,3 +441,100 @@ describe("text is antialiased, so a weight reads at the weight it was drawn", ()
     expect(computed(text, "-webkit-font-smoothing")).not.toBe("auto");
   });
 });
+
+describe("a glyph on a line of words centres on the words (2026-12-05)", () => {
+  it("an icon in a Text beside a title sits on the title's middle", async () => {
+    const { mounted } = await import("../../test/browser.tsx");
+    const { Flex } = await import("../flex/flex.tsx");
+    const host = mounted(
+      <Flex align="center" gap="2">
+        <Text weight="medium" data-t="icon">
+          <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden><rect width="24" height="24" /></svg>
+        </Text>
+        <Text weight="medium" data-t="name">Speed Insights</Text>
+      </Flex>,
+      {},
+    );
+    const svg = host.querySelector<SVGElement>('[data-t="icon"] svg')!.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(host.querySelector('[data-t="name"]')!);
+    const words = range.getBoundingClientRect();
+    expect(Math.abs((svg.top + svg.bottom) / 2 - (words.top + words.bottom) / 2), "the icon is off the words' middle").toBeLessThan(1.5);
+  });
+});
+
+describe("a line limit cuts long text (2026-12-06)", () => {
+  it.each([1, 2] as const)("%s line(s)", async (lines) => {
+    const { mounted } = await import("../../test/browser.tsx");
+    const long = "Bring the umbrella, rain from four until late, and the ferry may not run tonight. ".repeat(6);
+    const host = mounted(<div style={{ inlineSize: 200 }}><Text lines={lines} data-t="t">{long}</Text></div>, {});
+    const el = host.querySelector<HTMLElement>('[data-t="t"]')!;
+    const lh = parseFloat(getComputedStyle(el).lineHeight);
+    expect(el.getBoundingClientRect().height, "the text ran past its limit").toBeLessThanOrEqual(lh * lines + 1);
+    // One line cuts sideways with an ellipsis; more lines clamp downwards.
+    if (lines === 1) expect(el.scrollWidth, "nothing was cut").toBeGreaterThan(el.clientWidth);
+    else expect(el.scrollHeight, "nothing was cut").toBeGreaterThan(el.clientHeight);
+  });
+});
+
+describe("one line holds in a flex row (2026-12-06)", () => {
+  it("a name beside a time cuts to one line", async () => {
+    const { mounted } = await import("../../test/browser.tsx");
+    const { Flex } = await import("../flex/flex.tsx");
+    const host = mounted(
+      <div style={{ inlineSize: 120 }}>
+        <Flex gap="2">
+          <Text lines={1} data-t="t">Mia Chen and the whole book club</Text>
+          <Text>9:47 AM</Text>
+        </Flex>
+      </div>,
+      {},
+    );
+    const el = host.querySelector<HTMLElement>('[data-t="t"]')!;
+    expect(el.getBoundingClientRect().height, "the name wrapped").toBeLessThanOrEqual(parseFloat(getComputedStyle(el).lineHeight) + 1);
+    const time = el.nextElementSibling as HTMLElement;
+    expect(time.scrollWidth, "the time beside it shrank").toBeLessThanOrEqual(time.clientWidth);
+    expect(time.getBoundingClientRect().height, "the time wrapped").toBeLessThanOrEqual(parseFloat(getComputedStyle(time).lineHeight) + 1);
+  });
+});
+
+describe("a bare column count makes that many columns (2026-12-06)", () => {
+  it('columns="3" lays out three columns', async () => {
+    const { mounted } = await import("../../test/browser.tsx");
+    const { Grid } = await import("../grid/grid.tsx");
+    const host = mounted(
+      <div style={{ inlineSize: 300 }}>
+        <Grid columns="3" data-t="g">
+          <span>a</span>
+          <span>b</span>
+          <span>c</span>
+        </Grid>
+      </div>,
+      {},
+    );
+    const tops = [...host.querySelectorAll<HTMLElement>('[data-t="g"] > span')].map((s) => Math.round(s.getBoundingClientRect().top));
+    expect(new Set(tops).size, "the grid fell to one column").toBe(1);
+  });
+});
+
+describe("a one-line cut never widens its scroller (2026-12-06)", () => {
+  it("a long name in a narrow scroll area shows an ellipsis instead of scrolling sideways", async () => {
+    const { mounted } = await import("../../test/browser.tsx");
+    const { ScrollArea } = await import("../scroll-area/scroll-area.tsx");
+    const { Flex } = await import("../flex/flex.tsx");
+    const host = mounted(
+      <div style={{ inlineSize: 150, blockSize: 200 }}>
+        <ScrollArea style={{ blockSize: 200 }}>
+          <Flex gap="2">
+            <Text lines={1} data-t="n">Mia Chen and the whole book club</Text>
+            <Text>9:47</Text>
+          </Flex>
+        </ScrollArea>
+      </div>,
+      {},
+    );
+    const vp = host.querySelector<HTMLElement>(".kui-scroll-viewport")!;
+    expect(vp.scrollWidth, "the name widened the scroller").toBeLessThanOrEqual(vp.clientWidth);
+    expect(host.querySelector<HTMLElement>('[data-t="n"]')!.getBoundingClientRect().width, "the name collapsed").toBeGreaterThan(20);
+  });
+});

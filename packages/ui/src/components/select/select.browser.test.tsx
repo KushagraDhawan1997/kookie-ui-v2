@@ -1272,3 +1272,61 @@ describe("an item-aligned panel lands with the chosen row on its trigger (§23)"
     ).toBeGreaterThan(popup.clientHeight);
   });
 });
+
+describe("several values (2026-12-06, the loop's `no-multi-value-field` gap)", () => {
+  it("each option toggles, the panel stays open, and the trigger lists the picks", async () => {
+    const seen: string[][] = [];
+    const host = render(
+      <Theme>
+        <Select
+          multiple
+          defaultValue={["mon"]}
+          items={{ mon: "Mon", wed: "Wed", fri: "Fri" }}
+          onValueChange={(v) => seen.push(v)}
+        >
+          <SelectTrigger placeholder="Never" aria-label="Repeat" />
+          <SelectContent>
+            <SelectItem value="mon">Mon</SelectItem>
+            <SelectItem value="wed">Wed</SelectItem>
+            <SelectItem value="fri">Fri</SelectItem>
+          </SelectContent>
+        </Select>
+      </Theme>,
+    );
+    await settled();
+    const trigger = host.querySelector<HTMLElement>(".kui-select-trigger")!;
+    expect(host.querySelector(".kui-select-value")!.textContent).toBe("Mon");
+    await userEvent.click(trigger);
+    await until(() => document.querySelector('[role="option"]') !== null);
+    const option = (name: string) =>
+      [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.includes(name))!;
+    await userEvent.click(option("Fri"));
+    await until(() => option("Fri").getAttribute("aria-selected") === "true");
+    expect(document.querySelector('[role="listbox"]'), "picking one closed the panel").not.toBeNull();
+    expect(option("Fri").getAttribute("aria-selected")).toBe("true");
+    expect(option("Mon").getAttribute("aria-selected"), "picking one unpicked another").toBe("true");
+    await userEvent.click(option("Mon"));
+    await until(() => option("Mon").getAttribute("aria-selected") === "false");
+    expect(seen).toEqual([["mon", "fri"], ["fri"]]);
+    await userEvent.keyboard("{Escape}");
+    await until(() => host.querySelector(".kui-select-value")!.textContent === "Fri");
+  });
+
+  it("a form receives every pick under one name, as a native multiple select sends them", async () => {
+    const host = render(
+      <Theme>
+        <form>
+          <Select multiple name="days" defaultValue={["mon", "fri"]}>
+            <SelectTrigger aria-label="Repeat" />
+            <SelectContent>
+              <SelectItem value="mon">Mon</SelectItem>
+              <SelectItem value="fri">Fri</SelectItem>
+            </SelectContent>
+          </Select>
+        </form>
+      </Theme>,
+    );
+    await settled();
+    expect(new FormData(host.querySelector("form")!).getAll("days")).toEqual(["mon", "fri"]);
+  });
+});

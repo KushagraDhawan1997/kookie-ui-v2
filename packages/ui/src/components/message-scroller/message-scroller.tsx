@@ -87,15 +87,34 @@ export type MessageScrollerItemProps = ComponentRefusals & Omit<
   /** Scrolls this message near the top when it arrives, so the user sees the reply from its
       start. In a chat, set it on the person's own message. */
   scrollAnchor?: boolean;
+  /**
+   * Draws the message as a chat bubble, as iMessage does: `"me"` for the person's own message,
+   * in the accent colour at the trailing side, and `"them"` for everyone else's, in a quiet fill
+   * at the leading side. Leave it out for a transcript that is not a chat, such as an assistant's
+   * replies.
+   */
+  from?: "me" | "them";
 };
 
 /** One row of the transcript, the boundary the scroller measures, anchors and tracks. */
-export function MessageScrollerItem({ className, ...props }: MessageScrollerItemProps) {
+export function MessageScrollerItem({ className, from, children, ...props }: MessageScrollerItemProps) {
   return (
     <Primitive.Item
       className={className ? `kui-message-scroller-item ${className}` : "kui-message-scroller-item"}
+      {...(from === undefined ? {} : { "data-from": from })}
       {...props}
-    />
+    >
+      {from === undefined ? (
+        children
+      ) : (
+        /* THE BUBBLE (2026-12-06, the Messages example; iMessage). Mine carries the accent, the
+           one place in a chat the app's colour belongs; theirs stays a quiet grey. The tone is a
+           fixed identity, as a progress bar's fill is, not a prop. */
+        <div className="kui-message-bubble" data-tone={from === "me" ? "accent" : "neutral"}>
+          {children}
+        </div>
+      )}
+    </Primitive.Item>
   );
 }
 

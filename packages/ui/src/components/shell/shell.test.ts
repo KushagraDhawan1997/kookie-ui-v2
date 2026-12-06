@@ -277,6 +277,9 @@ describe("the shell's viewport boundary is config's, verbatim (§18, §27)", () 
       // than loosened: the VALUE bound is what this arm has ever promised, and it still runs on
       // every rule either pattern finds.
       /(?:\.kui-shell[^{]*> )?\.kui-shell-bottom\[data-flush\](?::where\([^)]*\)|\[data-presentation="(?:overlay|auto)"\])\s*\{[^}]*\}/g,
+      // A PICTURE GROUND (2026-12-06): a pane with `media` stands its own fill down so the
+      // picture is the ground. The shell paints nothing; it only removes its fill.
+      /\.kui-shell-content:has\(> \.kui-shell-media\)\s*\{[^}]*\}/g,
     ];
     for (const re of standDowns) {
       for (const rule of css.match(re) ?? []) {
@@ -366,7 +369,8 @@ describe("the shell's viewport boundary is config's, verbatim (§18, §27)", () 
         return " ";
       })
       .replace(standDowns[0]!, " ")
-      .replace(standDowns[1]!, " ");
+      .replace(standDowns[1]!, " ")
+      .replace(standDowns[2]!, " ");
     expect(sanctioned).not.toMatch(/background/);
     expect(css).not.toMatch(/box-shadow/);
     // THE TRANSITION BAN IS ON THE WHOLE SHEET. `sanctioned` is the right corpus for

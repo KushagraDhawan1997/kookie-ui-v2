@@ -62,8 +62,8 @@ which is why every value moves together when you change a family.
 Every family has the same roles, so `--destructive-solid` and `--success-ink` both exist.
 
 When you give a component a tone, its tinted fills and borders stay grey, and the family shows in
-the text and in strong fills. A tinted fill is almost transparent, so its colour tells you very
-little. This is a judgment. The accent's quieter text colours are grey too, because a faint wash
+the text and in strong fills. A tinted fill is only a faint share of its colour, so its colour
+tells you very little. This is a judgment. The accent's quieter text colours are grey too, because a faint wash
 of a brand colour no longer reads as that brand.
 
 Icons use `--{tone}-glyph`, which keeps the family's full saturation at a lightness that a small
@@ -138,7 +138,20 @@ uses `--color-surface`.
 
 - **Light mode:** the page and a card are the same white, so a card is set apart only by its
   shadow, or by its hairline in a flat theme. This is why `depth` matters more in light mode.
-- **Dark mode:** the page is darkest, a ground is slightly lighter, and a card is lightest.
+- **Dark mode:** a ground is darkest, the page is one step lighter, and a card is one step
+  lighter again. Lighter reads as higher in dark, so a ground sits below the page in both modes.
+
+A ground has no border and no light of its own. Its fill is the edge.
+
+## A fill is painted over what's under it
+
+A control's fill is not a fixed colour. It's a tint painted over the surface the control sits
+on. On the page it lands on the same colour as always. On a card, a ground or a notice it darkens
+that surface by the same share, so a field never melts into the box around it. The tint is
+solid: nothing behind the surface shows through it.
+
+You don't do anything for this. Put the control where it goes, and the theme works out its
+fill.
 
 ## Change the accent colour
 

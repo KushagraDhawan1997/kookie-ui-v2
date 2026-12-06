@@ -2265,3 +2265,31 @@ describe("a card that is chosen", () => {
     expect(computed(within(root, "[data-testid='bare']"), "cursor")).not.toBe("pointer");
   });
 });
+
+/**
+ * A CARD'S BAND KEEPS ITS ROOM (2026-12-05, Kushagra: "TOOLBAR IS THERE BUT NO GAP AFTER IT
+ * BETWEEN THE CONTENT, ITS LITERALLY STUCK"; RULES 49): a section between a toolbar written first
+ * and the content, whether the card's column is tight or the toolbar is the card's own child.
+ */
+describe("a toolbar never touches a card's content", () => {
+  for (const tight of [true, false]) {
+    it(tight ? "in a tight column" : "straight in the card", async () => {
+      const { Toolbar, ToolbarButton } = await import("../toolbar/toolbar.tsx");
+      const { Stack } = await import("../stack/stack.tsx");
+      const band = (
+        <Toolbar data-t="band">
+          <ToolbarButton>Rollback</ToolbarButton>
+        </Toolbar>
+      );
+      const words = <p data-t="words" style={{ margin: 0 }}>Deployment</p>;
+      const host = mounted(<Card>{tight ? <Stack gap="1">{band}{words}</Stack> : <>{band}{words}</>}</Card>, {});
+      const probe = document.createElement("div");
+      probe.style.blockSize = "var(--layout-space-6)";
+      host.append(probe);
+      const section = probe.getBoundingClientRect().height;
+      probe.remove();
+      const gap = host.querySelector('[data-t="words"]')!.getBoundingClientRect().top - host.querySelector('[data-t="band"]')!.getBoundingClientRect().bottom;
+      expect(gap, "the band is stuck on the content").toBeGreaterThanOrEqual(section - 0.5);
+    });
+  }
+});

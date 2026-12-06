@@ -8,7 +8,7 @@ export default function Example() {
       <Button emphasis="quiet" bordered>
         Preview
       </Button>
-      <Button emphasis="quiet">Cancel</Button>
+      <Button emphasis="quiet">Skip</Button>
     </Flex>
   );
 }

@@ -1,0 +1,61 @@
+/* MapView (2026-12-06): the app's map picture, cropped to fill the box, with pins and callouts
+   placed by fractions of its size. The box fills its parent, so a pane or a card decides how big
+   the map is. A pin stands centred on its point; a callout stands on its point, above it, one
+   section step clear so the pin under it stays visible. */
+.kui-map {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: calc(6 * var(--control-height-2));
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--kui-bed-soft, var(--tone-soft));
+}
+
+.kui-map-picture {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.kui-map-point {
+  position: absolute;
+  inset-inline-start: var(--kui-map-x, 50%);
+  inset-block-start: var(--kui-map-y, 50%);
+}
+
+.kui-map-pin {
+  translate: -50% -50%;
+}
+
+.kui-map-pin[data-selected] {
+  z-index: 1;
+}
+
+.kui-map-callout {
+  z-index: 2;
+  translate: -50% calc(-100% - var(--layout-space-6));
+  inline-size: max-content;
+  max-inline-size: calc(10 * var(--control-height-2));
+}
+
+/* A dot: the mark's size, the tone's fill, ringed in the surface's colour so it reads on any
+   picture. */
+.kui-map-dot {
+  display: block;
+  box-sizing: border-box;
+  inline-size: var(--mark-2);
+  block-size: var(--mark-2);
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: var(--tab-rule) solid var(--color-surface);
+  background-color: var(--tone-solid);
+  cursor: var(--cursor-button);
+}
+
+.kui-map-dot:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

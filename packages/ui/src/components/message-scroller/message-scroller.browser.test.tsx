@@ -225,3 +225,80 @@ describe("the jump button is placed by layout", () => {
     expect(computed(root.querySelector<HTMLElement>(".kui-message-scroller-button") as HTMLElement, "pointer-events")).toBe("auto");
   });
 });
+
+/**
+ * CHAT BUBBLES (2026-12-06, the Messages example; iMessage): mine on the trailing side in the
+ * accent with readable ink, theirs on the leading side in a quiet fill, both at AA contrast.
+ */
+describe("a message can be a chat bubble", () => {
+  const channels = (c: string) => {
+    const nums = [...c.replace(/^[a-z]+\(\s*(display-p3|srgb)?/i, "").matchAll(/[\d.]+/g)].map((m) => Number(m[0]));
+    const scale = /^rgba?\(/.test(c) ? 255 : 1;
+    return nums.slice(0, 3).map((n) => n / scale);
+  };
+  const lum = (c: string) => {
+    const [r, g, b] = channels(c).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const ratio = (a: string, b: string) => {
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+    return (x! + 0.05) / (y! + 0.05);
+  };
+  for (const appearance of ["light", "dark"] as const) {
+    it(appearance, () => {
+      const root = mounted(
+        <div style={{ inlineSize: 400 }}>
+          <MessageScroller>
+            <MessageScrollerContent>
+              <MessageScrollerItem from="them"><span data-t="them">Dinner Friday?</span></MessageScrollerItem>
+              <MessageScrollerItem from="me"><span data-t="me">Yes, 8pm</span></MessageScrollerItem>
+            </MessageScrollerContent>
+          </MessageScroller>
+        </div>,
+        { theme: { appearance } },
+      );
+      const bubble = (t: string) => root.querySelector<HTMLElement>(`[data-t="${t}"]`)!.closest<HTMLElement>(".kui-message-bubble")!;
+      const box = root.querySelector<HTMLElement>(".kui-message-scroller-item")!.getBoundingClientRect();
+      expect(Math.abs(bubble("me").getBoundingClientRect().right - box.right), "mine is not on the trailing side").toBeLessThan(1);
+      expect(Math.abs(bubble("them").getBoundingClientRect().left - box.left), "theirs is not on the leading side").toBeLessThan(1);
+      const me = getComputedStyle(bubble("me"));
+      const them = getComputedStyle(bubble("them"));
+      expect(me.backgroundColor, "mine and theirs look the same").not.toBe(them.backgroundColor);
+      expect(ratio(getComputedStyle(root.querySelector('[data-t="me"]')!).color, me.backgroundColor), "my words are not AA on my bubble").toBeGreaterThanOrEqual(4.5);
+      expect(ratio(getComputedStyle(root.querySelector('[data-t="them"]')!).color, them.backgroundColor), `their words are not AA on their bubble: ${getComputedStyle(root.querySelector('[data-t="them"]')!).color} on ${them.backgroundColor}`).toBeGreaterThanOrEqual(4.5);
+      // ROOM AROUND THE WORDS (2026-12-06, Kushagra: "it doesnt look like a proper message
+      // bubble"). Measured against the text's own size, as Messages pads it: at least a third of
+      // the font size above and below, at least two thirds at the sides.
+      const font = parseFloat(them.fontSize);
+      expect(parseFloat(them.paddingTop), `block padding ${them.paddingTop} at ${font}px text`).toBeGreaterThanOrEqual(font / 3);
+      expect(parseFloat(them.paddingLeft), `inline padding ${them.paddingLeft} at ${font}px text`).toBeGreaterThanOrEqual((2 * font) / 3);
+    });
+  }
+});
+
+
+describe("a long bubble wraps with soft corners (2026-12-06)", () => {
+  it("stays under three quarters of the transcript and is not a pill", () => {
+    const root = mounted(
+      <div style={{ inlineSize: 500 }}>
+        <MessageScroller>
+          <MessageScrollerContent>
+            <MessageScrollerItem from="them">
+              <span data-t="long">Could we move it to seven instead? Leo has an early train on Saturday and needs to be up before six, so a late night would be rough.</span>
+            </MessageScrollerItem>
+          </MessageScrollerContent>
+        </MessageScroller>
+      </div>,
+      { theme: {} },
+    );
+    const bubble = root.querySelector<HTMLElement>('[data-t="long"]')!.closest<HTMLElement>(".kui-message-bubble")!;
+    const item = bubble.parentElement!.getBoundingClientRect();
+    const b = bubble.getBoundingClientRect();
+    expect(b.width / item.width, "a long message runs the whole transcript").toBeLessThanOrEqual(0.71);
+    const words = document.createRange();
+    words.selectNodeContents(root.querySelector('[data-t="long"]')!);
+    expect(words.getClientRects().length, "a long message did not wrap").toBeGreaterThan(1);
+    const corner = parseFloat(getComputedStyle(bubble).borderTopLeftRadius);
+    expect(corner, "a wrapped bubble became a lozenge").toBeLessThan(b.height / 2);
+  });
+});

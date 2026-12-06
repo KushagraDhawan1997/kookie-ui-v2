@@ -13,6 +13,9 @@ import { Switch } from "../switch/switch.tsx";
 import { Field, FieldLabel } from "../field/field.tsx";
 import { TextField } from "../text-field/text-field.tsx";
 import { NumberField } from "../number-field/number-field.tsx";
+import { TextArea } from "../text-area/text-area.tsx";
+import { Box } from "../box/box.tsx";
+import { Card } from "../card/card.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../select/select.tsx";
 import { RowGroup } from "./row-group.tsx";
 
@@ -88,9 +91,10 @@ describe("a grouped list", () => {
     expect(Math.abs(textStart(row) - plate.left - (plate.right - trailing.right))).toBeLessThan(1);
   });
 
-  it.each(SIZES)("at size %s, the box sticks out past the words by what a text field's box does", (size) => {
-    // 2026-11-27 (Kushagra, of a card that inset its words 36px from the page title: "Yes, and by
-    // exact amount", then "as text fields"). Measured against a mounted Field, not a token.
+  it.each(SIZES)("at size %s, the box stands on the same line as a text field's box and its label", (size) => {
+    // ONE LINE (2026-12-05, Kushagra: "make it stick to inner safe area"). REVERSES 2026-11-27,
+    // where the box stuck out past the words as a text field's did. The box, the field's box and
+    // the label now share one edge; the rows' words sit inside the box by its own padding.
     const root = mounted(
       <div style={{ inlineSize: "360px", paddingInline: "40px" }}>
         <Field size={size}>
@@ -107,7 +111,7 @@ describe("a grouped list", () => {
     expect(Math.abs(plate.right - field.right), "the right edges").toBeLessThan(1);
     const label = document.createRange();
     label.selectNodeContents(root.querySelector("label")!);
-    expect(Math.abs(textStart(root.querySelector<HTMLElement>(".kui-row")!) - label.getBoundingClientRect().left), "the words").toBeLessThan(1);
+    expect(Math.abs(plate.left - field.left), "the box and the field's box").toBeLessThan(1);
     // No shadow, and the system's line for an edge: a box of rows on the page, not a card.
     const style = getComputedStyle(root.querySelector(".kui-plate")!);
     expect(style.boxShadow.replace(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px,? ?/g, "")).toBe("");
@@ -145,6 +149,7 @@ describe("a grouped list", () => {
     const label = root.querySelector<HTMLElement>(".kui-row-group-label")!;
     const labelText = document.createRange();
     labelText.selectNodeContents(label);
+    // The label steps in onto the rows' words (2026-12-05, the screen loop; RULES 15).
     expect(Math.abs(labelText.getBoundingClientRect().left - column), "the label").toBeLessThan(1);
   });
 });
@@ -199,4 +204,21 @@ describe("a text field, a select and a stepper in a grouped row are one box", ()
       expect([s.borderInlineStartColor, s.borderInlineEndColor].every((c) => c === "rgba(0, 0, 0, 0)" || c === "")).toBe(true);
     }
   });
+});
+
+describe("a text area spanning a grouped row is boxless, on solid and on glass (2026-12-05)", () => {
+  for (const theme of [{}, { material: "3" as const }]) {
+    it(theme.material ? "glass" : "solid", () => {
+      const group = (
+        <RowGroup label="Note">
+          <Row render={<div />} trailing={<TextArea aria-label="Note" defaultValue="Bring the keys" data-t="area" />} />
+        </RowGroup>
+      );
+      const host = mounted(theme.material ? <Box backdrop><Card backdrop>{group}</Card></Box> : group, { theme });
+      if (theme.material) expect(host.querySelector('[data-material="on-glass"]'), "wrong fixture: nothing on glass").not.toBeNull();
+      const area = host.querySelector<HTMLElement>('[data-t="area"]')!;
+      const box = area.closest<HTMLElement>(".kui-textarea") ?? area;
+      expect(getComputedStyle(box).backgroundColor, "a box inside the group's box").toMatch(/^rgba\(0, 0, 0, 0\)$|\/ 0\)$/);
+    });
+  }
 });

@@ -1,0 +1,37 @@
+/* ── Facts ─────────────────────────────────────────────────────────────────────────────────
+   Label/value pairs in a description list. The list owns every gap; a fact owns none.
+
+   DOWN: one grid, labels in the first column at their own width, values in the rest. The fact
+   box steps aside (`display: contents`) so both columns are the list's, and each value sits on
+   its label's baseline. The column gap is the label-to-field step; the row gap is the step
+   between rows of one group. */
+.kui-facts {
+  margin: 0;
+}
+.kui-facts > .kui-fact > dd {
+  margin: 0;
+}
+.kui-facts[data-direction="down"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--layout-space-5, 0px);
+  row-gap: var(--layout-space-3, 0px);
+}
+.kui-facts[data-direction="down"] > .kui-fact {
+  display: contents;
+}
+
+/* ACROSS: the facts share the line edge to edge, each a label over its value at the
+   title-to-description step, and they wrap rather than squeeze when the line runs out. */
+.kui-facts[data-direction="across"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--layout-space-3, 0px) var(--layout-space-5, 0px);
+}
+.kui-facts[data-direction="across"] > .kui-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-2, 0px);
+}

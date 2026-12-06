@@ -137,7 +137,8 @@
    (scroll-area.css), and in a popover this one is inside the panel's own. */
 .kui-scroll-area.kui-navigator-scroll.kui-navigator-scroll {
   --kui-navigator-reach: calc(var(--kui-sf-out, 0px) - var(--kui-navigator-lift, 0px) + var(--kui-navigator-row));
-  --kui-sa-fade-start: calc(var(--kui-navigator-reach) + var(--layout-space-2));
+  /* Ends at the band's edge: the fade is the band's background (2026-12-05). */
+  --kui-sa-fade-start: var(--kui-navigator-reach);
 }
 
 .kui-navigator-scroll > .kui-scrollbar[data-orientation="vertical"] {

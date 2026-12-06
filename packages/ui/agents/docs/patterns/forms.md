@@ -63,6 +63,29 @@ export default function Example() {
   );
 }
 ```
+## Keep one grid
+
+Every box in a form starts on the same edge as the words: a text field, a select, a text area, a
+number field and a segmented control line up with their labels, and stacked boxes are the same
+width. The value inside a box sits in by the box's own padding.
+
+Put two or more fields side by side in a `FieldRow`. It sets the space between them. Don't lay
+fields out in a `Grid` or a `Flex` with a gap of your own, because their boxes will collide. A
+development build warns you when it finds two fields side by side outside a `FieldRow`.
+
+A value that's one word, such as a pick or a toggle, sits in a row with its label. A value that's
+a sentence gets its label above a full-width field.
+
+## Grouped rows or loose fields
+
+A settings screen is often groups of rows, each with its own control at the end, as in iOS
+Settings. Write those rows in a `RowGroup`, and put every group in one `GroupedList`, which is
+the region's scroller. Each group sits in its own box. [GroupedList](/components/grouped-list)
+shows how.
+
+A screen is grouped rows or loose fields, never both. A switch in a row applies at once, so a
+screen of grouped rows usually has no Save.
+
 ## Ask only for what you need
 
 Fields have no `emphasis` or `tone`, because every field asks for the same thing: a value. Show
@@ -82,9 +105,10 @@ already shows the group.
 
 ## One button saves the form
 
-Give the form one loud button for the action it exists to do, and make the other buttons medium
-or quiet. Put the buttons at the end of the form. Label the main button with what it does:
-"Create project", not "Submit".
+Give the form one loud button for the action it exists to do. At most one other button carries
+words, such as "Save draft". Cancel, Delete and the like are quiet icon buttons, and in a dialog
+there is no Cancel at all, because Close does that. Put the buttons at the end of the form, in a
+toolbar. Label the main button with what it does: "Create project", not "Submit".
 ```tsx
 import {
   Card,
@@ -93,24 +117,25 @@ import {
   FieldItem,
   FieldLabel,
   Flex,
+  Heading,
   Stack,
   Text,
   TextField,
   Toolbar,
   ToolbarButton,
-  ToolbarTitle,
 } from "@kushagradhawan/kookie-ui-react";
 
 export default function Example() {
   return (
     <Card size="3">
       <Stack gap="6">
-        {/* A card's title goes in a toolbar written first, its actions in one written last:
-            the card puts both on its outer line. */}
-        <Toolbar>
-          <ToolbarTitle>New project</ToolbarTitle>
-        </Toolbar>
-        <Text size="3" emphasis="medium">Anyone in the workspace can open it.</Text>
+        {/* Written like a dialog: no top toolbar, because the card has no buttons up there.
+            The title and its description sit together, and the action goes in a toolbar
+            written last, which the card puts on its outer line. */}
+        <Stack gap="2">
+          <Heading>New project</Heading>
+          <Text size="3" emphasis="medium">Anyone in the workspace can open it.</Text>
+        </Stack>
 
         <Stack gap="5">
           <Field size="3">
@@ -126,9 +151,8 @@ export default function Example() {
         </Stack>
 
         <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="3">
-            <ToolbarButton>Cancel</ToolbarButton>
-            <ToolbarButton tone="accent" emphasis="loud">Create project</ToolbarButton>
+          <Flex flexGrow="1" justify="flex-end">
+            <ToolbarButton emphasis="loud">Create project</ToolbarButton>
           </Flex>
         </Toolbar>
       </Stack>

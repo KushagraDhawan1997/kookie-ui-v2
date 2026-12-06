@@ -1456,9 +1456,9 @@
   position: absolute;
   inset-inline: 0;
   padding: calc(var(--kui-sf-out) + var(--kui-sf-band, 0px));
-  /* One step outside the content's edge (RULES.md 3, 2026-11-02): a band's controls sit closer
-     to the pane's edge than the words under them, as a panel's band does. */
-  padding-inline: calc(var(--kui-sf-out) + var(--kui-sf-band, 0px));
+  /* On the content's line (RULES.md 3, one line since 2026-12-05): the band's controls stand on
+     the same edge as the words under them. (From 2026-11-02 they sat one step outside it.) */
+  padding-inline: calc(var(--kui-sf-p) + var(--kui-sf-band, 0px));
   z-index: 1;
   /* A floating row paints nothing, so it must CATCH nothing (2026-08-30, found on the docs
      content pane): the part spans the pane's full inline axis, and without this the empty
@@ -1500,8 +1500,8 @@
    a padded band is not the row of dead page the 2026-08-30 finding names. */
 .kui-shell-content > .kui-pane-header[data-float],
 .kui-shell-content > .kui-pane-footer[data-float] {
-  padding-inline-start: calc(var(--kui-sf-out) + var(--kui-shell-inset-inline-start));
-  padding-inline-end: calc(var(--kui-sf-out) + var(--kui-shell-inset-inline-end));
+  padding-inline-start: calc(var(--kui-sf-p) + var(--kui-shell-inset-inline-start));
+  padding-inline-end: calc(var(--kui-sf-p) + var(--kui-shell-inset-inline-end));
 }
 
 /* A PINNED BAND STEPS OUT TOO (RULES.md 3, 2026-11-02). It sits in the pane's flow, inside the
@@ -1531,21 +1531,31 @@
    Scoped to a pane that HAS a floating row, per edge, so a pane with a floating header over a
    pinned footer fades only where something floats; everything else keeps the designed value
    through `scroll-area.css`'s own fallback. */
+/* THE FADE IS THE BAND'S OWN BACKGROUND (2026-12-05, Kushagra: "IF THERE'S FADE, THEN IT SHOULD
+   BE THE BG OF TOOLBAR, NOT BELOW IT"). Content passing under a floating band fades behind the
+   band and is back to full strength at the band's bottom edge; nothing below the band is ever
+   greyed. The fade lengths below end at the band's edge (the reach less the step between the
+   band and the content), and a scroller under a PINNED band has no top fade at all, since the
+   band sits above it, not over it. */
 .kui-shell-pane:has(> .kui-pane-header[data-float]) > .kui-shell-scroll {
-  --kui-sa-fade-start: var(--kui-pane-inset-block-start);
+  --kui-sa-fade-start: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out));
 }
+/* A pinned band (`float={false}`) is for a pane with nothing that scrolls; bands float by default
+   (2026-12-05), so content passes behind them and their fade ends at their edge. */
 
 /* A TWO-ROW BAND HOLDS THE FADE UNDER BOTH ROWS (2026-11-07, Kushagra: content must reach
    full fade "before the second row's bottom edge" and never run through either row's text).
    Under a stacked band the content is fully faded down to the bottom edge of its last row and
    ramps in only across the band's own padding below it. A one-row band keeps its ramp. */
 .kui-shell-pane:has(> .kui-pane-header[data-float] > :nth-child(2)) > .kui-shell-scroll {
+  /* Fully hidden through the second row and cut at the band's edge: the fade is the band's own
+     background (2026-12-05), and content must never run through either row (2026-11-07). */
   --kui-sa-hold-start: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out));
-  --kui-sa-ramp-end: var(--kui-pane-inset-block-start);
+  --kui-sa-ramp-end: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out));
 }
 
 .kui-shell-pane:has(> .kui-pane-footer[data-float]) > .kui-shell-scroll {
-  --kui-sa-fade-end: var(--kui-pane-inset-block-end);
+  --kui-sa-fade-end: calc(var(--kui-pane-inset-block-end) - var(--kui-sf-out));
   --kui-sa-room: 0;
 }
 
@@ -1670,7 +1680,7 @@
   content: "";
   position: absolute;
   inset-block: 0;
-  inset-inline: calc(-1 * var(--kui-sf-p));
+  inset-inline: calc(var(--kui-row-reach, 0px) - var(--kui-sf-p));
 }
 
 /* ── The rail's item (§27) ─────────────────────────────────────────────────────────────────
@@ -1697,8 +1707,12 @@
    `--tone-current`, the per-mode ink/glyph pick. The rail item is not a `.kui-row`, so the
    shared arm cannot reach it and it states its own. (0,2,0) beats the emphasis rung's
    (0,1,0) label re-point on specificity. */
+/* 2026-12-06, Kushagra on Weather's sidebar ("Why is something as simple as a sidebar
+   failing"): the picked row's text turned the accent. Selection is the fill alone; the text
+   stays ink. Icon and label still share one colour. Nav row, rail square and tree row read
+   the same value, so the parity he asked for on 2026-09-02 holds. */
 .kui-shell-rail-item[aria-current] {
-  --kui-ct-label-color: var(--tone-current);
+  --kui-ct-label-color: var(--color-text);
 }
 
 /* The rail is a column of squares, and it owns the distance between them for the same reason
@@ -2798,4 +2812,136 @@
 .kui-shell-resize[data-state="closed"],
 .kui-shell-resize[data-presentation="overlay"] {
   display: none;
+}
+
+/* A READABLE WIDTH (2026-12-05, Kushagra, of a reminders list whose info buttons sat a screen
+   away from their words: "shouldnt there be a good max width or sth, why is content inside edge
+   to edge", then "YES" to the pane doing it). iPadOS's readable content width: on a wide pane a
+   list or a form stops at a set width and stays centred, so a row's trailing control stays near
+   its words. The work pane's scrolled content stops at the column's middle width; its bands stay
+   the pane's width. A `Column` inside states its own width and is left to it. */
+.kui-shell-content > .kui-shell-scroll > .kui-scroll-viewport > .kui-scroll-content:not(:has(.kui-column)) {
+  max-inline-size: var(--column-w-2);
+  margin-inline: auto;
+}
+
+/* AT REST, CONTENT STARTS ONE SECTION GAP BELOW A FLOATING BAND'S ROW (2026-12-05: bands float by
+   default; 2026-12-06, Kushagra on Weather's sidebar: a big empty gap under the band). A `Page`
+   spends the band's reach itself, with its title's room; any other content in the pane's scroller
+   starts the header-to-body gap (space 6, RULES 15's ladder) under the band's control row. The
+   reach is measured from the pane's edge and already holds the band's outer padding on both
+   sides, while the viewport already pads the outer line once, so the room is the reach less two
+   outer paddings plus the gap. It read the whole reach before and sat a further outer padding
+   low. */
+.kui-shell-pane:has(> .kui-pane-header[data-float]) > .kui-shell-scroll > .kui-scroll-viewport > .kui-scroll-content:not(:has(.kui-page, .kui-message-scroller)) {
+  padding-block-start: calc(var(--kui-pane-inset-block-start) - 2 * var(--kui-sf-out) + var(--layout-space-6));
+}
+.kui-shell-pane:has(> .kui-pane-footer[data-float]) > .kui-shell-scroll > .kui-scroll-viewport > .kui-scroll-content:not(:has(.kui-page, .kui-message-scroller)) {
+  padding-block-end: calc(var(--kui-pane-inset-block-end) - 2 * var(--kui-sf-out) + var(--layout-space-6));
+}
+
+/* A PICTURE GROUND (2026-12-06, the Weather example: a sky edge to edge behind a floating glass
+   band). The pane's `media` fills the pane behind everything in it and is cropped to cover; the
+   scroller and the bands stand above it. The pane's own fill goes, so the picture is the ground. */
+.kui-shell-content:has(> .kui-shell-media) {
+  background-color: transparent;
+}
+.kui-shell-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kui-shell-media > * {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.kui-shell-content:has(> .kui-shell-media) > .kui-shell-scroll {
+  position: relative;
+  z-index: 1;
+}
+.kui-shell-content:has(> .kui-shell-media) > .kui-pane-header,
+.kui-shell-content:has(> .kui-shell-media) > .kui-pane-footer {
+  z-index: 2;
+}
+/* GLASS OVER THE PICTURE NEEDS TO SEE THE PICTURE (2026-12-06, Kushagra: "its not refracting, no
+   blur"). A mask makes its element a backdrop root, so the scroller's fade mask cut every glass
+   plate inside it off from the photo, which sits outside the scroller: the plates blurred only
+   the scroller's own (empty) layer and the clouds showed sharp through a flat tint. On a picture
+   ground the scroller carries no mask; content passing under a floating band is hidden by the
+   band's own blur instead, which fades out over the band's last outer padding ("IF THERE'S FADE,
+   THEN IT SHOULD BE THE BG OF TOOLBAR"). */
+.kui-shell-content:has(> .kui-shell-media) > .kui-shell-scroll > .kui-scroll-viewport {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .kui-shell-content:has(> .kui-shell-media) > .kui-pane-header[data-float],
+  .kui-shell-content:has(> .kui-shell-media) > .kui-pane-footer[data-float] {
+    backdrop-filter: var(--kui-m-material-filter);
+    mask-image: linear-gradient(to bottom, black calc(100% - var(--kui-sf-out)), transparent);
+  }
+  .kui-shell-content:has(> .kui-shell-media) > .kui-pane-footer[data-float] {
+    mask-image: linear-gradient(to top, black calc(100% - var(--kui-sf-out)), transparent);
+  }
+}
+
+/* A SIDEBAR'S BOXES REACH THE OUTER LINE; THE WORDS IN THEM STAY ON THE INNER LINE (2026-12-06,
+   Kushagra: "Sidebar items should extend to outer safe area", then "Yeah, but search also, and
+   toolbar too, no?"). One rule for every box in a sidebar, the same one its rows follow: a
+   field, a text area or a segmented control hangs out by the inner safe distance on both sides,
+   so its edge lands on the outer line. That distance is the box's own pill padding plus its
+   hairline, so a placeholder lands on the inner line with the rows' text and the band's title. A box
+   inside a plate, a field group or another control is left alone: its container owns its edge.
+   The band's controls stand on the outer line too, and a band title, which has no box of its own,
+   steps in to the inner line. */
+.kui-shell-sidebar .kui-scroll-viewport .kui-field:not(.kui-plate *, .kui-field-group *, .kui-control *, .kui-control + *, :has(+ .kui-control)),
+.kui-shell-sidebar .kui-scroll-viewport .kui-textarea:not(.kui-plate *, .kui-field-group *, .kui-control *, .kui-control + *, :has(+ .kui-control)),
+.kui-shell-sidebar .kui-scroll-viewport .kui-segmented:not(.kui-plate *, .kui-field-group *, .kui-control *, .kui-control + *, :has(+ .kui-control)) {
+  inline-size: calc(100% + 2 * var(--kui-sf-inner-safe, 0px));
+  max-inline-size: none;
+  margin-inline: calc(-1 * var(--kui-sf-inner-safe, 0px));
+}
+/* And every other box in a sidebar (2026-12-06, the loop's gap 27, on rule 64's "every box"): a
+   card, a composer, an attachment, a code well and a notice reach the same outer line, and their
+   words sit inside by their own padding. One box inside another is left to its container. A
+   composer and a notice reset the inset hooks on themselves, so the reach is read off the
+   scroller, under a name of its own, before they can. */
+.kui-shell-sidebar .kui-scroll-viewport {
+  --kui-sidebar-reach: var(--kui-sf-inner-safe, 0px);
+}
+.kui-shell-sidebar .kui-scroll-viewport .kui-card:not(.kui-card *, .kui-composer *, .kui-plate *, .kui-control *),
+.kui-shell-sidebar .kui-scroll-viewport .kui-composer:not(.kui-card *, .kui-composer *, .kui-plate *, .kui-control *),
+.kui-shell-sidebar .kui-scroll-viewport .kui-attachment:not(.kui-card *, .kui-composer *, .kui-plate *, .kui-control *),
+.kui-shell-sidebar .kui-scroll-viewport .kui-code-block:not([data-hosted]):not(.kui-card *, .kui-composer *, .kui-plate *, .kui-control *),
+.kui-shell-sidebar .kui-scroll-viewport .kui-notice:not(.kui-card *, .kui-composer *, .kui-plate *, .kui-control *) {
+  inline-size: calc(100% + 2 * var(--kui-sidebar-reach, 0px));
+  max-inline-size: none;
+  margin-inline: calc(-1 * var(--kui-sidebar-reach, 0px));
+}
+/* A sidebar's rows reach the same outer line as its boxes, with or without a leading icon: the
+   reach is the pane's inner safe distance, so a nav row's icon lines up with the search field's
+   icon, one slot padding in from the outer line, and every fill ends on the outer line. */
+.kui-shell-sidebar .kui-row:not(.kui-floating-rows .kui-row, .kui-tree-item) {
+  --kui-row-reach: var(--kui-sf-inner-safe, 0px);
+}
+/* A ROW OF CONTROLS IN A SIDEBAR (a segmented control with a search button beside it, Figma's
+   layers panel) spans the same outer line as a whole: its first control reaches out at the start
+   and its last at the end, and the gap between them stays the row's. */
+.kui-shell-sidebar .kui-scroll-viewport .kui-box:has(> .kui-control + .kui-control) > .kui-control:first-child:not(.kui-plate *, .kui-field-group *) {
+  margin-inline-start: calc(-1 * var(--kui-sf-inner-safe, 0px));
+}
+.kui-shell-sidebar .kui-scroll-viewport .kui-box:has(> .kui-control + .kui-control) > .kui-control:last-child:not(.kui-plate *, .kui-field-group *) {
+  margin-inline-end: calc(-1 * var(--kui-sf-inner-safe, 0px));
+}
+.kui-shell-sidebar > .kui-pane-header[data-float],
+.kui-shell-sidebar > .kui-pane-footer[data-float] {
+  padding-inline: var(--kui-sf-out);
+}
+.kui-shell-sidebar > .kui-pane-header > .kui-toolbar > .kui-toolbar-title:first-child,
+.kui-shell-sidebar > .kui-pane-footer > .kui-toolbar > .kui-toolbar-title:first-child {
+  margin-inline-start: var(--kui-sf-inner-safe);
 }

@@ -48,6 +48,7 @@ import {
   Field,
   FieldDescription,
   FieldLabel,
+  FieldRow,
   Flex,
   Grid,
   Navigator,
@@ -206,7 +207,7 @@ function Payment() {
               autoComplete="cc-number"
             />
           </Field>
-          <Grid columns="1fr 1fr" gap="3">
+          <FieldRow>
             <Field>
               <FieldLabel>Expiry (MM/YY)</FieldLabel>
               <TextField autoComplete="cc-exp" />
@@ -215,7 +216,7 @@ function Payment() {
               <FieldLabel>CVC</FieldLabel>
               <TextField autoComplete="cc-csc" />
             </Field>
-          </Grid>
+          </FieldRow>
           <Field>
             <FieldLabel>Country</FieldLabel>
             <Select defaultValue="us" items={{ us: "United States", gb: "United Kingdom", in: "India" }}>
@@ -363,8 +364,8 @@ import {
   Field,
   FieldDescription,
   FieldLabel,
+  FieldRow,
   Flex,
-  Grid,
   Navigator,
   NavigatorScreen,
   NumberField,
@@ -526,7 +527,7 @@ function Payment() {
             <FieldLabel>Card number</FieldLabel>
             <TextField autoComplete="cc-number" />
           </Field>
-          <Grid columns="1fr 1fr" gap="3">
+          <FieldRow>
             <Field>
               <FieldLabel>Expiry (MM/YY)</FieldLabel>
               <TextField autoComplete="cc-exp" />
@@ -535,7 +536,7 @@ function Payment() {
               <FieldLabel>CVC</FieldLabel>
               <TextField autoComplete="cc-csc" />
             </Field>
-          </Grid>
+          </FieldRow>
         </Stack>
         {/* A finished purchase goes back to Billing, now showing the new plan. */}
         <Button
@@ -621,6 +622,7 @@ One screen, with its `title`. In a pane it is a Page. Elsewhere, such as in a di
 | --- | --- | --- |
 | `children?` | `React.ReactNode` | The screen's content, under its title. |
 | `className?` | `string` | Your classes, appended to the ones this component resolves rather than replacing them. |
+| `description?` | `React.ReactNode` | A line under the title, as a `Page` takes: what the screen is about, such as an app's developer or an episode's date. |
 | `title` | `string` | The screen's title. |
 
 ### Going deeper and back

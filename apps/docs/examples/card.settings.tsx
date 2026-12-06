@@ -1,38 +1,30 @@
 import {
   Card,
-  Field,
-  FieldDescription,
-  FieldLabel,
-  Flex,
   Stack,
   Text,
-  TextField,
   Toolbar,
   ToolbarButton,
   ToolbarTitle,
 } from "@kushagradhawan/kookie-ui-react";
 
+// A card that mostly shows something, with its one action beside the title: the action goes in
+// the same toolbar as the title, so it sits on the card's outer line.
 export default function Example() {
   return (
-    <Card size="3" style={{ maxWidth: "28rem" }}>
+    <Card size="2" style={{ width: "100%", maxWidth: "36rem" }}>
       <Stack gap="5">
         <Toolbar>
-          <ToolbarTitle>Workspace name</ToolbarTitle>
+          <ToolbarTitle>Billing</ToolbarTitle>
+          <ToolbarButton emphasis="medium">Manage</ToolbarButton>
         </Toolbar>
-        <Text size="2" emphasis="medium">
-          Members see this name in invitations and on invoices.
-        </Text>
-        <Field>
-          <FieldLabel>Name</FieldLabel>
-          <TextField defaultValue="Kookie Studio" />
-          <FieldDescription>Use 32 characters or fewer.</FieldDescription>
-        </Field>
-        <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="2">
-            <ToolbarButton emphasis="quiet">Cancel</ToolbarButton>
-            <ToolbarButton emphasis="loud">Save changes</ToolbarButton>
-          </Flex>
-        </Toolbar>
+        <Stack gap="1">
+          <Text size="3" weight="medium">
+            Pro plan
+          </Text>
+          <Text size="3" emphasis="medium">
+            $20 a month, renews on 1 January.
+          </Text>
+        </Stack>
       </Stack>
     </Card>
   );

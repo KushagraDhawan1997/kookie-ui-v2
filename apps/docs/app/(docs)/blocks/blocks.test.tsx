@@ -522,12 +522,16 @@ describe("a figure with several files", () => {
       await Specimen({ sources, children: React.createElement("p", null, "live") }),
     );
 
-  it("shows a tab per file, labelled with its name", async () => {
+  it("shows a segment per file, labelled with its name", async () => {
+    /* A SEGMENTED CONTROL, NOT TABS (2026-12-01, Kushagra): the file picker is a segmented
+       control in a toolbar above the code, with the copy for the shown file at its end. */
     const html = await figure([
       { name: "footer.tsx", code: "export const a = 1\n", lang: "tsx" },
       { name: "footer.css", code: ".a { color: red }\n", lang: "css" },
     ]);
-    expect((html.match(/role="tab"/g) ?? []).length, "one tab per file").toBe(2);
+    expect(html, "the picker is a segmented control").toContain("kui-segmented");
+    expect((html.match(/role="radio"/g) ?? []).length, "one segment per file").toBe(2);
+    expect(html, "and no tab bar").not.toContain('role="tab"');
     expect(html).toContain("footer.tsx");
     expect(html).toContain("footer.css");
     // The FIRST file is what the figure opens on, and it is really rendered — a bar over an
@@ -732,44 +736,31 @@ describe("the bound and the numbers", () => {
      so the bound binds wherever a scroller sits, and `scroll-area.browser.test.tsx` mounts one
      inside a plain block box and measures it. Nothing is left here to read. */
 
-  /* CHROME THAT APPEARS ON HOVER RESERVES NOTHING — reversed twice in two days, and the record
-     is the point.
-
-     It was conditional on a name; then unconditional, on the argument that a safe area is about
-     the band a pane says its chrome lives in rather than about the pixels the chrome covers.
-     Both of those assumed the chrome is ALWAYS THERE. It is not: it is hidden at rest and fades
-     in when a reader points at the figure, so a reserved band is a strip of nothing at the top
-     of every code block on the site, permanently, to clear a control almost never on screen.
-
-     What the row costs instead is an overlap while it is up, which the scroll-edge fade is for.
-     A reader who is pointing at the chrome is not reading the line under it.
-
-     BOTH ARMS: nothing is reserved, and the row still FLOATS — the second is what catches the
-     repair that deletes the chrome instead of the band.
-
-     AND THE FLOAT HAS TWO SPELLINGS, because the two arrangements are two different boxes. A
-     NAMED sample is a figure — a Surface holding the label and a hosted well — so its row hangs
-     from the figure as `.kd-figure-chrome`, this block's own. An UNNAMED one is a bare well, so
-     its row takes the element's own floating slot, `.kui-code-block-float`. The law names which
-     one each arrangement must use rather than accepting either: an OR would go green on a
-     titled sample that quietly fell back to the well's slot, which is the arrangement that put
-     the name over the first line it was naming. */
-  it("a fence reserves no band, and its chrome floats over the code", async () => {
+  /* A NAMED FENCE IS A BOX WITH A ROW; AN UNNAMED ONE FLOATS ITS COPY (2026-12-01, Kushagra).
+     The name is the title of a real Toolbar written first in the box, with the copy at its end,
+     and the code starts one padding step under it: no band is reserved in the well. With no
+     name, copy is a Toolbar of its own in the well's floating slot, `.kui-code-block-float`,
+     and the code scrolls under it. The law names which arrangement each must use rather than
+     accepting either. */
+  it("a fence reserves no band; a name is a row above the code, and copy alone floats", async () => {
     const padding = (markup: string) => /<pre[^>]*style="[^"]*padding-block-start:([^;"]*)/.exec(markup)?.[1]?.trim() ?? null;
 
-    for (const props of [
-      { code: FIVE_LINES, lang: "bash", title: "app/page.tsx", floats: "kd-figure-chrome" },
-      { code: FIVE_LINES, lang: "tsx", floats: "kui-code-block-float" },
-    ]) {
-      const { floats, ...rest } = props;
-      const out = renderToStaticMarkup(await CodeSample(rest));
-      expect(padding(out), `${rest.title ?? "unnamed"}: reserves nothing`).toBe(null);
-      expect(out, `${rest.title ?? "unnamed"}: still floats its chrome`).toContain(floats);
-    }
+    const named = renderToStaticMarkup(await CodeSample({ code: FIVE_LINES, lang: "bash", title: "app/page.tsx" }));
+    expect(padding(named), "named: reserves nothing").toBe(null);
+    expect(named, "named: no floating row in the well").not.toContain("kui-code-block-float");
+    const row = named.indexOf('role="toolbar"');
+    expect(row, "named: the row is a toolbar").toBeGreaterThan(-1);
+    expect(row, "named: and it comes before the code").toBeLessThan(named.indexOf("kui-code-block"));
+    expect(named, "named: the name is the row's title").toMatch(/kui-toolbar-title[^>]*>app\/page\.tsx</);
+
+    const unnamed = renderToStaticMarkup(await CodeSample({ code: FIVE_LINES, lang: "tsx" }));
+    expect(padding(unnamed), "unnamed: reserves nothing").toBe(null);
+    expect(unnamed, "unnamed: copy floats in the well's own slot").toContain("kui-code-block-float");
+    expect(unnamed, "unnamed: and it is a toolbar").toContain('role="toolbar"');
 
     const bare = renderToStaticMarkup(await CodeSample({ code: FIVE_LINES, lang: "tsx", bare: true }));
     expect(bare, "a bare fence draws no chrome at all").not.toContain("kui-code-block-float");
-    expect(bare, "a bare fence draws no figure chrome either").not.toContain("kd-figure-chrome");
+    expect(bare, "a bare fence draws no row either").not.toContain('role="toolbar"');
   });
 
   /* BOTH CHROME ROWS FLOAT AGAINST THE SAME BOX (2026-09-01, Kushagra: "why isnt it touching?",
@@ -846,7 +837,14 @@ describe("the bound and the numbers", () => {
     );
     const plain = renderToStaticMarkup(await CodeSample({ code: FIVE_LINES, lang: "bash" }));
     expect(numbered).toContain("kd-numbered");
-    expect(ids(numbered).replace("kui-code-block-code kd-numbered", "kui-code-block-code")).toBe(ids(plain));
+    // …and the number column's width, which rides on the well's style as a digit count.
+    expect(numbered, "the column is as wide as the longest number").toContain("--kd-digits:1");
+    const unhook = (markup: string) =>
+      ids(markup)
+        .replace("kui-code-block-code kd-numbered", "kui-code-block-code")
+        .replace(/ style="--kd-digits:\d+"/, "")
+        .replace(/;--kd-digits:\d+/, "");
+    expect(unhook(numbered)).toBe(ids(plain));
   });
 });
 
@@ -1028,10 +1026,14 @@ describe("the well is the package's, and the block owns none of it", () => {
        block, because a custom property is substituted where it is DECLARED (§6) — set on an
        ancestor, the line's own padding resolves the 0ch default and reserves nothing for
        digits that paint anyway. */
+    /* The column is the longest number's digits plus a small step (2026-12-01, Kushagra: the
+       numbers start on the box's text line and the code a small step after them), less the
+       box's text inset the number hangs out by. */
     const numbered = css.slice(css.indexOf(".kd-numbered .kd-line"));
     expect(numbered, "the digit column is not declared on the line").toMatch(
-      /--kd-gutter:\s*\dch/,
+      /--kd-gutter:\s*calc\(var\(--kd-digits[^)]*\)\s*\*\s*1ch\s*\+\s*var\(--layout-space-\d+\)/,
     );
+    expect(numbered, "a number inherits the line's negative indent").toMatch(/text-indent:\s*0/);
 
     /* ONE NAME FOR THE SUM. The box arithmetic holds only while the padding, the first row's
        negative indent and the width bound agree to the pixel, and three hand-written sums are
@@ -1247,21 +1249,12 @@ describe("a chrome row is a toolbar", () => {
     expect(row.match(/tabindex="-1"/g)?.length ?? 0, "controls are parked").toBeGreaterThan(0);
   });
 
-  it("and the tab bar's row is a toolbar for its LAYOUT, its keyboard being its own", () => {
-    /**
-     * Stated rather than assumed, because it was measured and it surprised me: a `TabsList`
-     * nested in a `Toolbar` keeps its own arrow keys, and from the last tab ArrowRight wraps to
-     * the first tab rather than moving to the button beside it — identical to the same bar with
-     * no toolbar around it. Two roving composites, and the inner one wins.
-     *
-     * So this row takes the toolbar for the three layout facts and announces itself honestly;
-     * the copy button beside the bar is reachable by Tab, which is what it was before. A law
-     * claiming a keyboard win here would be a law about something that does not happen.
-     */
-    expect(source("file-tabs.tsx"), "the row is a Toolbar").toContain("<Toolbar");
-    expect(source("file-tabs.tsx"), "and it says what it does not buy").toMatch(
-      /NOT BUY HERE IS THE KEYBOARD/,
-    );
+  it("and the file picker's row is a toolbar holding the picker and the copy", () => {
+    /* A SegmentedControl is a roving composite of its own, so nested in a toolbar it keeps its
+       arrow keys; the row takes the toolbar for its layout and its outer-line placement. */
+    const row = /<Toolbar[^>]*>\s*<SegmentedControl[\s\S]*?<\/Toolbar>/.exec(source("file-tabs.tsx"))?.[0];
+    expect(row, "the row is a Toolbar holding the segmented control").toBeTruthy();
+    expect(row, "and the copy for the shown file at its end").toMatch(/<\/SegmentedControl>\s*<CopyButton/);
   });
 
   it("and the figure's chrome rests at the same inset the code well's does", () => {
@@ -1294,7 +1287,7 @@ describe("a chrome row is a toolbar", () => {
     // …and no block states one of its own beside it.
     for (const file of ["specimen.tsx", "file-tabs.tsx"]) {
       expect(source(file), `${file} pads its chrome by hand`).not.toMatch(
-        /className="kd-figure-chrome"[^>]*\bp=/,
+        /className="kd-figure-(?:float|preview)"[^>]*\bp=/,
       );
     }
   });
@@ -1336,15 +1329,22 @@ describe("the figure's chrome sits above the code and is always there", () => {
     expect(css(), "nor the keyboard").not.toMatch(/:focus-within\s+\.kd-\w+-chrome/);
   });
 
-  it("and it sits in flow above the paper, reaching the ground's walls", () => {
-    // The chrome is a row above the paper, not a float over it: it cancels the ground's padding
-    // on the top and both sides, and keeps its own padding as the gap to the card below.
-    const rule = /\.kd-figure-chrome\s*\{([^}]*)\}/.exec(css())?.[1] ?? "";
-    expect(rule, "the chrome is in flow").not.toMatch(/position:\s*absolute/);
-    // The top reaches the wall through the OUTER line, the pane's top padding (two lines per
-    // pane); the sides through the inner one, which is the sides' padding.
-    expect(rule).toMatch(/margin-block-start:\s*calc\(-1 \* var\(--kui-sf-out, var\(--kui-sf-p\)\)\)/);
-    expect(rule).toMatch(/margin-inline:\s*calc\(-1 \* var\(--kui-sf-p\)\)/);
+  it("and it floats over the preview's top-right corner, which reaches the box's walls", () => {
+    /* 2026-12-01, Kushagra: one ground box whose top is the preview area, edge to edge; the
+       settings and copy float over its top-right corner on the box's outer line. */
+    const float = /\.kd-figure-float\s*\{([^}]*)\}/.exec(css())?.[1] ?? "";
+    expect(float, "the group floats").toMatch(/position:\s*absolute/);
+    expect(float).toMatch(/inset-block-start:\s*0/);
+    expect(float).toMatch(/inset-inline-end:\s*0/);
+    expect(float, "on the outer line, the one chrome inset").toMatch(/padding:\s*var\(--kd-chrome-p\)/);
+    // The preview reaches the top through the OUTER line and the sides through the inner one.
+    const preview = /\.kd-figure > \.kd-figure-preview\s*\{([^}]*)\}/.exec(css())?.[1] ?? "";
+    expect(preview).toMatch(/margin-block-start:\s*calc\(-1 \* var\(--kui-sf-out\)\)/);
+    expect(preview).toMatch(/margin-inline:\s*calc\(-1 \* var\(--kui-sf-p\)\)/);
+    expect(preview, "and it casts nothing").toMatch(/--kui-sf-cast:\s*0 0 0 0 transparent/);
+    // The box sets the gap to the code: the outer line, the same step as its bottom padding.
+    const box = /\.kui-surface\.kd-figure\s*\{([^}]*)\}/.exec(css())?.[1] ?? "";
+    expect(box).toMatch(/gap:\s*var\(--kui-sf-out\)/);
   });
 
   it("a row with nothing in it does not draw at all", async () => {
@@ -1361,7 +1361,7 @@ describe("the figure's chrome sits above the code and is always there", () => {
         children: <p>live</p>,
       }),
     );
-    expect(out, "the row holds the active file's copy").toContain("kd-figure-chrome");
+    expect(out, "the picker row holds the active file's copy").toContain('aria-label="Copy"');
     /* AND EXACTLY ONE, which is the half that can fail. The first spelling asserted that a
        figure with NO sources draws no chrome — and that fixture cannot distinguish anything,
        because the row is gated on `files.length === 1` and a figure with no files fails that
@@ -1371,26 +1371,22 @@ describe("the figure's chrome sits above the code and is always there", () => {
     // ONE, not two. `FileTabs` draws the figure's chrome for a tabbed figure — it is the client
     // component that knows the active file — so the figure must not draw a second beside it, or
     // the corner holds two boxes and the one with nothing in it is a 4x40 sliver.
-    expect(out.match(/kd-figure-chrome/g)?.length ?? 0, "exactly one").toBe(1);
+    // With several files and no settings, nothing floats over the preview: copy is in the
+    // picker row, so a floating group would be an empty track.
+    expect(out.match(/kd-figure-float/g)?.length ?? 0, "no floating row").toBe(0);
+    expect(out.match(/aria-label="Copy"/g)?.length ?? 0, "exactly one copy").toBe(1);
   });
 
-  it("a tabbed figure's copy sits in the SAME corner as a single file's", () => {
-    /* It used to live in the tab row, because the copy has to hand over the file you are
-       LOOKING AT and the tab bar is what holds that. The result was one control in two places
-       depending on how many files a figure had, which is what a reader notices. `FileTabs`
-       renders the figure's chrome itself now — it is the client component that knows the
-       active file, and the figure is a server component that cannot. */
-    // SCOPED TO THE TAB ROW, which is the Toolbar holding the `TabsList`. The first spelling
-    // asked whether ANY Toolbar in the file contains a CopyButton, and the figure's own chrome
-    // is a Toolbar containing exactly that — so it matched the correct arrangement.
-    const tabRow = /<Toolbar[^>]*>\s*<TabsList[\s\S]*?<\/Toolbar>/.exec(source("file-tabs.tsx"))?.[0];
-    expect(tabRow, "the tab row is a toolbar holding the tabs").toBeTruthy();
-    expect(tabRow, "and nothing else").not.toContain("CopyButton");
-    expect(source("file-tabs.tsx"), "it is in the figure's chrome").toMatch(
-      /kd-figure-chrome[\s\S]*?<CopyButton/,
+  it("a several-file figure's copy sits with the picker, a single file's floats", () => {
+    /* 2026-12-01, Kushagra: with several files the copy sits at the end of the picker's row
+       above the code, because it copies the file shown; with one file it floats in the glass
+       group over the preview. */
+    expect(source("file-tabs.tsx"), "the picker row holds the copy").toMatch(
+      /<\/SegmentedControl>\s*<CopyButton/,
     );
-    expect(source("specimen.tsx"), "and the figure draws its own only for one file").toMatch(
-      /files\.length === 1 \?/,
+    expect(source("file-tabs.tsx"), "and nothing floats from it").not.toContain("kd-figure-float");
+    expect(source("specimen.tsx"), "the figure floats copy only for one file").toMatch(
+      /single \? <CopyButton/,
     );
   });
 });

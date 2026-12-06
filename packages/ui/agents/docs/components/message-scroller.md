@@ -405,6 +405,7 @@ One row of the transcript. Give it a `messageId` to scroll to it, and set `scrol
 
 | Prop | Type | What it does |
 | --- | --- | --- |
+| `from?` | `"me" \| "them"` | Draws the message as a chat bubble, as iMessage does: `"me"` for the person's own message, in the accent colour at the trailing side, and `"them"` for everyone else's, in a quiet fill at the leading side. |
 | `messageId?` | `string` | A stable id for the message. |
 | `scrollAnchor?` | `boolean` | Scrolls this message near the top when it arrives, so the user sees the reply from its start. |
 

@@ -13,6 +13,8 @@ import { describe, expect, it } from "vitest";
 import { APPEARANCES, SIZES, computed, mounted, tokenOn, until } from "../../test/browser.tsx";
 import { fontWeight } from "../../tokens/config.ts";
 import { Box } from "../box/box.tsx";
+import { Button } from "../button/button.tsx";
+import { Card } from "../card/card.tsx";
 import { ScrollArea } from "../scroll-area/scroll-area.tsx";
 import { Separator } from "../separator/separator.tsx";
 import { Text } from "../text/text.tsx";
@@ -389,5 +391,97 @@ describe("the scroller is nameable, and unnamed it claims nothing (§36)", () =>
       );
       expect(computed(table, "scrollbar-width")).toBe("thin");
     }
+  });
+});
+
+/**
+ * A CONTROL IN A CELL TAKES NO ROOM OF ITS OWN (2026-12-05, from the screen loop): a row with a
+ * row-menu icon button is as tall as a row without one, and the button centres on the row's
+ * text rather than standing on its baseline.
+ */
+describe("a control in a cell does not grow its row", () => {
+  it("rows with and without an icon button are one height, and the button centres on the text", () => {
+    const host = mounted(
+      <Table>
+        <TableBody>
+          <TableRow data-t="plain">
+            <TableCell>Invoice 1042</TableCell>
+            <TableCell>Paid</TableCell>
+          </TableRow>
+          <TableRow data-t="with">
+            <TableCell><span data-t="text">Invoice 1043</span></TableCell>
+            <TableCell>
+              <Button iconOnly emphasis="quiet" aria-label="More" data-t="btn">…</Button>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+      {},
+    );
+    const h = (t: string) => host.querySelector<HTMLElement>(`[data-t="${t}"]`)!.getBoundingClientRect();
+    expect(Math.abs(h("with").height - h("plain").height), "the button grew its row").toBeLessThan(1);
+    const text = h("text");
+    const btn = h("btn");
+    expect(Math.abs((btn.top + btn.bottom) / 2 - (text.top + text.bottom) / 2), "the button is off the text's centre").toBeLessThan(1.5);
+  });
+});
+
+/**
+ * THE SCROLLER BLEEDS (2026-12-05, Kushagra: "WE LITERALLY HAVE BLEED"; RULES 33): a wide table
+ * in a pane scrolls edge to edge, and its first column still starts on the pane's line.
+ */
+describe("a table's sideways scroller reaches the pane's edges", () => {
+  it("in a card, the scroller spans the card and the first column starts on the content line", () => {
+    const host = mounted(
+      <Card style={{ inlineSize: 360 }}>
+        <p data-t="words" style={{ margin: 0 }}>Flights</p>
+        <Table>
+          <TableBody>
+            <TableRow>
+              {Array.from({ length: 12 }, (_, i) => (
+                <TableCell key={i} data-t={i === 0 ? "first" : undefined}>Thursday {i + 1}</TableCell>
+              ))}
+            </TableRow>
+          </TableBody>
+        </Table>
+      </Card>,
+      {},
+    );
+    const card = host.getBoundingClientRect();
+    const border = parseFloat(getComputedStyle(host).borderLeftWidth);
+    const scroller = host.querySelector<HTMLElement>(".kui-table")!;
+    const s = scroller.getBoundingClientRect();
+    expect(Math.abs(s.left - (card.left + border)), "the scroller stops short of the left edge").toBeLessThan(1);
+    expect(Math.abs(s.right - (card.right - border)), "the scroller stops short of the right edge").toBeLessThan(1);
+    expect(scroller.scrollWidth, "fixture: the table must overflow").toBeGreaterThan(scroller.clientWidth);
+    const first = host.querySelector<HTMLElement>('[data-t="first"]')!.getBoundingClientRect();
+    const words = host.querySelector<HTMLElement>('[data-t="words"]')!.getBoundingClientRect();
+    expect(Math.abs(first.left - words.left), "the first column left the content line").toBeLessThan(1);
+  });
+});
+
+describe("a row you press (2026-12-06, §36's interactive row)", () => {
+  it("is one tab stop, presses on Enter, lights when selected, and an inert row stays inert", async () => {
+    const { TableRowButton } = await import("./table.tsx");
+    let pressed = 0;
+    const host = mounted(
+      <Table>
+        <TableBody>
+          <TableRow data-t="inert"><TableCell>Notes.txt</TableCell></TableRow>
+          <TableRowButton data-t="row" onClick={() => pressed++}><TableCell>Budget.xlsx</TableCell></TableRowButton>
+          <TableRowButton data-t="chosen" selected><TableCell>Plan.pdf</TableCell></TableRowButton>
+        </TableBody>
+      </Table>,
+      {},
+    );
+    const row = host.querySelector<HTMLElement>('[data-t="row"]')!;
+    expect(row.tabIndex).toBe(0);
+    row.focus();
+    row.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(pressed, "Enter did not press the row").toBe(1);
+    const chosen = host.querySelector<HTMLElement>('[data-t="chosen"]')!;
+    expect(chosen.getAttribute("aria-selected")).toBe("true");
+    expect(getComputedStyle(chosen).backgroundColor, "the chosen row is not lit").not.toBe(getComputedStyle(host.querySelector('[data-t="inert"]')!).backgroundColor);
+    expect(host.querySelector<HTMLElement>('[data-t="inert"]')!.tabIndex, "an inert row took a tab stop").toBe(-1);
   });
 });
