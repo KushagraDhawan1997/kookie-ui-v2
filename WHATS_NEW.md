@@ -2,11 +2,85 @@
 
 Each day groups its changes as Major, Minor or Quiet. Major is a new product or a change to what it is. Minor is a change you notice when you use it. Quiet is a small touch, or how the work is made.
 
+## December 5
+
+### Minor
+
+- **Glass tints what is inside it.** Cards, wells, chips and notices on glass take a light or dark tint of the glass. A well on glass has no line.
+- **Toolbars in glass are raised glass.** Every toolbar button is raised glass when the theme is glass, not only those in panels.
+
+### Quiet
+
+- **Composer button spacing.** The send button in a one-line Composer has the same space on every side.
+
+## December 2
+
+### Minor
+
+- **Dark ground is the lowest layer.** In dark mode the ground now sits below the page and the card, as it does in light.
+- **Dark fields and chips are easier to see.** Fields, segmented controls, medium buttons, chips and off switches sit one step further from the page in dark.
+
+## December 1
+
+### Minor
+
+- **Fills follow the surface.** A control's fill is a tint over the surface it sits on, so controls read the same on a page, a card or a ground.
+- **GroupedList.** Grouped rows now live in a GroupedList, which holds each group in its own ground.
+- **Components sidebar grouped.** The docs sidebar groups components under ten headings, such as Surfaces, Buttons and Fields, in place of one A to Z list.
+
+## November 30
+
+### Major
+
+- **Every pane has two lines.** A pane pads its top and bottom to an outer line and its sides to an inner line. Words sit on the inner line, and boxes, titles and toolbars reach the outer one.
+
+### Minor
+
+- **Column.** A new capped, centred region with one edge, so a page's title, text and boxes line up.
+- **Dialogs and alerts follow the lines.** AlertDialog keeps one line, and Copy and Show all in a code block rest on the pane's outer line.
+- **Dialog anatomy.** The Dialog and AlertDialog pages open with a drawing of their parts.
+
+## November 27
+
+### Minor
+
+- **Grouped lists sit in their own box.** A RowGroup is a plate that lines up with the text fields around it, and its rows light edge to edge.
+- **Softer scroll fade.** The fade at the bottom of a scroll area is one length, always on, with room after the content.
+- **Page titles shrink on narrow panes.** A Page title takes smaller sizes inside a dialog, sheet or popover.
+
+## November 26
+
+### Major
+
+- **Fields overflow their words.** A text field's box now reaches past its label, so the label, value and description share one line. Surfaces also pad one step more.
+
+### Minor
+
+- **FieldRow.** Lays fields side by side, owns the gap and stacks on a narrow window.
+- **A last toolbar floats.** A toolbar written last after a scroll area floats over it, as the first one does.
+
+## November 25
+
+### Minor
+
+- **Panels float their toolbar.** A toolbar over a scroller floats, and the title under it folds into it as you scroll.
+- **Glass toolbars in panels.** A toolbar in a glass dialog, sheet or popover is glass again, and the action sits in a toolbar at the bottom.
+- **Close replaces Cancel.** Dialog, sheet and popover examples no longer carry a Cancel beside the action.
+- **Navigator title.** The title sits under the row, and the row shows it as you scroll.
+- **Tinted controls.** A control on a tinted surface takes that surface's next solid step.
+- **Notice buttons.** A notice's buttons are glass on a solid notice and take the notice's size.
+- **Better title spacing.** Dialog, sheet, popover and Page space their titles and descriptions by the title's size.
+
+### Quiet
+
+- **Scroll fade curve.** The edge fade of a scroll area follows a smoother curve.
+
 ## November 16
 
 ### Minor
 
 - **Pink docs.** The docs site opens in Kookie's pink, and the K logo is pink. The K's long stroke now runs the full height of the letter. You can still pick another accent in the theme panel.
+- **Twelve colour families.** Pink and purple join the accents, an accent can be any hex colour, and one section can take its own accent.
 
 ## November 8
 
