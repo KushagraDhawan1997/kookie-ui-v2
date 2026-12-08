@@ -796,7 +796,7 @@ export function ComboboxItem({
       {search ? null : (
         <BaseCombobox.ItemIndicator
           keepMounted
-          render={<span data-slot={"leading" satisfies SlotName} />}
+          render={<span className="kui-combobox-indicator" data-slot={"leading" satisfies SlotName} />}
         >
           <svg
             viewBox={GLYPH_VIEWBOX}

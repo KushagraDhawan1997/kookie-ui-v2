@@ -27,6 +27,7 @@ import { glyphStroke } from "../../tokens/config.ts";
 import { Button } from "../button/button.tsx";
 import { Spinner } from "../spinner/spinner.tsx";
 import { TextField } from "../text-field/text-field.tsx";
+import { useToolbarSeat } from "../toolbar/toolbar.tsx";
 import {
   ComboboxCollection,
   ComboboxGroup,
@@ -115,10 +116,14 @@ function isGroup<T>(item: T | SearchOptionGroup<SearchOption>): item is SearchOp
   return typeof item === "object" && item !== null && Array.isArray((item as { items?: unknown }).items);
 }
 
-/** The clear button: a quiet X, named "Clear search", shown only while there is text. */
+/** The clear button: an X, named "Clear search", shown only while there is text. Quiet on its
+    own, and a band's button where the field stands in a Toolbar (RULES.md 4, "Toolbar buttons
+    are glass"): there it rests as `ToolbarButton` does, at the default emphasis in the row and
+    quiet in a group. */
 function ClearButton({ onClear }: { onClear: () => void }) {
+  const inBand = useToolbarSeat() === "band";
   return (
-    <Button iconOnly emphasis="quiet" aria-label="Clear search" onClick={onClear}>
+    <Button iconOnly {...(inBand ? {} : { emphasis: "quiet" as const })} aria-label="Clear search" onClick={onClear}>
       <svg viewBox={GLYPH_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
         <path d={DISMISS_PATH} stroke="currentColor" strokeWidth={glyphStroke} strokeLinecap="round" />
       </svg>

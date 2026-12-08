@@ -31,6 +31,23 @@ import { Text } from "../text/text.tsx";
  */
 const InToolbarGroup = React.createContext(false);
 
+/* Is this control inside a Toolbar at all? (2026-12-08, the Search part's clear button.) A
+   control that is not a `ToolbarButton`, such as the button inside a field that stands in a
+   band, reads where it sits through `useToolbarSeat` and rests as a band's button does. */
+const InToolbar = React.createContext(false);
+
+/**
+ * Where a control sits: `"band"` in a toolbar's row, `"group"` inside a `ToolbarGroup` or a
+ * floating toolbar, `null` outside any toolbar. A part that draws its own button inside a field
+ * reads it so the button rests as `ToolbarButton` does (RULES.md 4): the system's rung in a
+ * band, quiet in a group. Internal: the package index does not export it.
+ */
+export function useToolbarSeat(): "band" | "group" | null {
+  const band = React.use(InToolbar);
+  const group = React.use(InToolbarGroup);
+  return group ? "group" : band ? "band" : null;
+}
+
 /**
  * Is this control being drawn into the overflow MENU rather than into the row? (§45, 2026-09-08.)
  *
@@ -159,7 +176,9 @@ export function Toolbar({
             reason: components resolve their material in React, so an attribute here would be a
             second and unread home for one fact. Nothing is provided when nothing is said, so a
             toolbar inside a marked region keeps that region's answer. */}
-        <PanelBandScope>{marked}</PanelBandScope>
+        <InToolbar.Provider value>
+          <PanelBandScope>{marked}</PanelBandScope>
+        </InToolbar.Provider>
         </ToolbarOrientation.Provider>
       </SizeScopeContext.Provider>
     </BaseToolbar.Root>

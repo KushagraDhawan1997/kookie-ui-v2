@@ -167,6 +167,38 @@
     min-block-size: 0;
   }
 
+  /* IT COVERS THE WINDOW, PAINTED (2026-12-08, the screen check's pass over the narrow pages).
+     The column already reached all four edges, but the popup's `background: none` above left it
+     a frame over the dimmed, blurred app: the page read as only as tall as its content. On a
+     narrow window it paints its own surface's opaque fill, the seal (`--kui-sf-fill-src`, the
+     surface's own name, never the app's page), so nothing behind shows through (PLAN piece 2,
+     "covers the window"; one covering page for the palette and the dropdown). */
+  .kui-dialog-popup.kui-command {
+    background-color: var(--kui-sf-fill-src);
+  }
+
+  /* AND ITS RESULTS ARE ROWS ON THAT PAGE, NOT A SECOND PANE ON IT. A floating results pane
+     beside the top row's Close ended 48px past the field it stood under: two right edges in one
+     column (RULES.md 95) on a page whose boxes all stand on one inner line (RULES.md 3). On the
+     full page the page is the pane, so the results pane stands down its paint, as the popup's
+     own column does at the top of this file (no fill, no edge, no cast, no light), and bleeds by
+     its own inset so its rows' fills reach the page's inner line on both sides, where the field
+     starts and the Close ends. Its padding stays: the rows still stand one inset in from the
+     results' wall, the ScrollArea bleed-and-re-pad arrangement every pane of rows has. */
+  .kui-surface.kui-command-panel {
+    background: none;
+    --kui-sf-cast: 0 0 0 0 transparent;
+    --kui-sf-pool: 0 0 0 0 transparent;
+    border: 0;
+    backdrop-filter: none;
+    margin-inline: calc(-1 * (var(--kui-sf-p) + var(--kui-sf-band, 0px)));
+  }
+
+  .kui-surface.kui-command-panel::before,
+  .kui-surface.kui-command-panel::after {
+    content: none;
+  }
+
   .kui-command-panel .kui-scroll-area,
   .kui-command-panel .kui-scroll-viewport {
     max-block-size: none;
