@@ -50,11 +50,11 @@ describe("the shell's viewport boundary is config's, verbatim (§18, §27)", () 
     // keying on the viewport is a decision that has to be made rather than one that happens;
     // and every such query is config's boundary verbatim, so `narrowMedia` stays the one home
     // for the number even where a sheet spells it as a literal (CSS cannot var() a query).
-    // THREE since 2026-09-05, and the third is a REFUSAL of the second's rule rather than a new
-    // use of the mechanism: `command.css` opens the same query to state that a palette is NOT a
-    // sheet. A dialog-as-sheet grows from a fixed bottom edge, and a palette's height is its
-    // results, so bottom-pinning moves the field on every keystroke (§44). Adding it here is the
-    // decision this law exists to force — the alternative was a silent third consumer.
+    // THREE since 2026-09-05. `command.css` opened the same query to REFUSE the second's rule,
+    // stating that a palette is not a sheet. Since 2026-12-07 it USES the window rule: on a
+    // narrow window the palette covers the window as its own full page (§44, Kushagra's items 6
+    // and 12), with the field at the top. It is still not a sheet, because a palette's height is
+    // its results and bottom-pinning would move the field on every keystroke.
     // FOUR since 2026-09-12, and the fourth is the second's rule arriving on the component the
     // second was imitating. `dialog.css` keys on the viewport to present a dialog AS a sheet;
     // `sheet.css` keys on it to make a real sheet the window's width, dropping the overlay

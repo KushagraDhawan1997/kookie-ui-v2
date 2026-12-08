@@ -102,31 +102,74 @@
   margin-block-start: var(--layout-space-3);
 }
 
-/* AND IT IS NOT A SHEET (§18, §24 — 2026-09-05). `dialog.css` presents a narrow-window dialog
-   as a bottom sheet, which is right for a panel whose content is written before it opens and
-   wrong for one whose height IS its results: pinned to the bottom edge, a query returning three
-   rows instead of twelve moves the top by the whole delta, and the field is at the top. This is
-   the second deliberate exclusion from that arm — AlertDialog is the first, and its reason is
-   the same shape: the rule is dress for a dialog, and these two are not shaped like one.
-   Stated rather than inherited, because every fact below is one the sheet arm sets. */
+/* ON A NARROW WINDOW IT IS ITS OWN PAGE (§18, §44 — 2026-12-07, Kushagra: on a narrow window
+   "the tab and Cmd+K both open search as its own full page", and the palette "fills the phone
+   screen"). It covers the window rather than standing in it as an object, and it is still not
+   a sheet: `dialog.css` presents a narrow dialog as a panel pinned to the bottom edge, and a
+   palette's height is its results, so pinned there the field would move on every keystroke
+   (his 2026-09-05 point, which this keeps: "the search field should be stable"). The field
+   sits at the top of the page and the results fill the room under it.
+
+   Still a `DialogContent`, so the dim layer, the focus trap and the scroll lock stay; the page
+   is opaque, the app's own page colour, so nothing behind shows through it. It pads at its own
+   size, as every surface does (SETTLED.md), and clears the phone's top inset. Its top row is
+   the field and Kookie's Close at the trailing end (`.kui-command-top`, drawn by
+   `CommandInput` only on a narrow window). Nothing animates.
+
+   This sheet keys on the window to USE the window rule now, where it used to refuse it. */
 @media (max-width: 48rem) {
-  .kui-dialog-popup.kui-command {
-    margin-block-start: 0;
-    margin-block-end: auto;
-    /* The overlay's own designed maximum, back: a sheet is the window's width and a palette
-       is an object standing in it. The viewport keeps its gutter for the same reason. */
-    max-inline-size: var(--kui-overlay-w);
-    max-block-size: none;
-  }
-
   .kui-dialog-viewport:has(> .kui-command) {
-    padding: var(--layout-space-6);
+    padding: 0;
   }
 
-  /* A phone has less window to spend, so the inset comes down a band. Still an object standing
-     in the room rather than a sheet welded to an edge. */
   .kui-dialog-popup.kui-command {
-    margin-block-start: var(--layout-space-9);
+    margin: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    padding: var(--kui-sf-p);
+    padding-block-start: max(var(--kui-sf-p), env(safe-area-inset-top));
+    padding-block-end: max(var(--kui-sf-p), env(safe-area-inset-bottom));
+  }
+
+  /* The page is a column: the top row stays, the results pane takes what is left and scrolls
+     inside itself, so the field never scrolls away. */
+  .kui-command > .kui-dialog-body {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .kui-command-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--layout-space-3);
+  }
+
+  .kui-command-top > .kui-command-search {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* A toolbar grows to fill its row by default; here the field takes the room and the Close
+     toolbar is as wide as its one button. */
+  .kui-command-top > .kui-toolbar {
+    flex: none;
+  }
+
+  .kui-command > .kui-dialog-body > .kui-command-top + .kui-surface {
+    margin-block-start: var(--layout-space-3);
+  }
+
+  .kui-surface.kui-command-panel {
+    flex: 0 1 auto;
+    min-block-size: 0;
+  }
+
+  .kui-command-panel .kui-scroll-area,
+  .kui-command-panel .kui-scroll-viewport {
+    max-block-size: none;
   }
 }
 

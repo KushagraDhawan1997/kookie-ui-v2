@@ -107,6 +107,9 @@ import MapViewExample from "./map-view";
 import SectionExample from "./section";
 import RatingExample from "./rating";
 import SearchFieldExample from "./search-field";
+import SearchExample from "./search";
+import SearchPageExample from "./search.page";
+import SearchDropdownExample from "./search.dropdown";
 import SelectionMarkExample from "./selection-mark";
 import FactsExample from "./facts";
 import FactsAcrossExample from "./facts.across";
@@ -249,6 +252,7 @@ import CommandKeyboardShortcutExample from "./command.keyboard-shortcut";
 import CommandPlacesExample from "./command.places";
 import CommandAppFilteringExample from "./command.app-filtering";
 import CommandStaysOpenExample from "./command.stays-open";
+import CommandDocsSearchExample from "./command.docs-search";
 import ComposerWithNoticesExample from "./composer.with-notices";
 import ComposerConfirmationExample from "./composer.confirmation";
 import ComposerWithContextExample from "./composer.with-context";
@@ -579,6 +583,7 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "section": SectionExample,
   "rating": RatingExample,
   "search-field": SearchFieldExample,
+  search: SearchExample,
   "selection-mark": SelectionMarkExample,
   "facts": FactsExample,
   "facts.across": FactsAcrossExample,
@@ -719,6 +724,9 @@ export const EXAMPLES: Record<string, React.ComponentType> = {
   "command.places": CommandPlacesExample,
   "command.app-filtering": CommandAppFilteringExample,
   "command.stays-open": CommandStaysOpenExample,
+  "command.docs-search": CommandDocsSearchExample,
+  "search.page": SearchPageExample,
+  "search.dropdown": SearchDropdownExample,
   "composer.one-line": ComposerOneLineExample,
   "composer.with-notices": ComposerWithNoticesExample,
   "composer.confirmation": ComposerConfirmationExample,

@@ -1424,12 +1424,10 @@ describe("on a narrow window the palette is NOT a sheet (§18, §24, §44 — 20
     await page.viewport(PHONE.width, PHONE.height);
     const { popup, input, field, rows } = open({ size: "2" });
 
-    // Anchored to the top: the free space is all below, which is what a sheet inverts.
-    const viewport = popup.parentElement!.getBoundingClientRect();
-    const col = popup.getBoundingClientRect();
-    const above = col.top - viewport.top;
-    const below = viewport.bottom - col.bottom;
-    expect(below, "the palette is pinned to the bottom — that is the sheet arm").toBeGreaterThan(above);
+    // The field is at the top of the window: one page inset under its top edge, never pushed
+    // down by the free space a sheet would put above it (2026-12-07, item 12).
+    const pad = parseFloat(computed(popup, "padding-top"));
+    expect(field.getBoundingClientRect().top, "the field is not at the top of the window").toBeCloseTo(pad, 0);
 
     // And the same stability claim as at every other width, measured on the phone.
     expect(rows().length).toBeGreaterThan(1);
@@ -1440,13 +1438,14 @@ describe("on a narrow window the palette is NOT a sheet (§18, §24, §44 — 20
     expect(field.getBoundingClientRect().top, "the field moved when the list narrowed").toBeCloseTo(before, 0);
   });
 
-  it("and it is still an OBJECT in the window, not the window's own width", async () => {
+  it("and it covers the window, as its own page", async () => {
     await page.viewport(PHONE.width, PHONE.height);
     const { popup } = open({ size: "2" });
     const col = popup.getBoundingClientRect();
-    // A sheet is the window's width with the viewport's gutter zeroed; this keeps both.
-    expect(col.width, "the palette spans the whole phone — the sheet arm reached it").toBeLessThan(PHONE.width);
-    expect(col.left, "and it sits on the window's edge").toBeGreaterThan(0);
+    expect(col.left, "the page starts at the window's left edge").toBeCloseTo(0, 0);
+    expect(col.top, "the page starts at the window's top edge").toBeCloseTo(0, 0);
+    expect(col.width, "the page is the window's width").toBeCloseTo(PHONE.width, 0);
+    expect(col.height, "the page is the window's height").toBeCloseTo(PHONE.height, 0);
   });
 
   it("the results pane bleeds and re-pads, so the rows stand one inset off its wall", async () => {

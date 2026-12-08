@@ -100,6 +100,9 @@ import {
   MapCallout,
   Section,
   Rating,
+  Search,
+  SearchEmpty,
+  SearchItem,
   SearchField,
   SearchFieldContent,
   SearchFieldEmpty,
@@ -1613,6 +1616,35 @@ function RatingSection() {
     <Stack gap="3">
       <Text size="2">4.6 <Rating value={4.6} /> 2,318 ratings</Text>
       <Text size="3"><Rating value={4} tone="amber" /></Text>
+    </Stack>
+  );
+}
+
+function SearchSection() {
+  // Claude's chat history (a field above the list) and Perplexity's stock search (results drop
+  // down under the field); the empty message a search shows when nothing matched.
+  const stocks = [
+    { value: "AAPL", label: "Apple Inc." },
+    { value: "ORCL", label: "Oracle Corporation" },
+  ];
+  return (
+    <Stack gap="5" style={{ maxWidth: "24rem" }}>
+      <Search results="page" label="Search chats" placeholder="Search your chats" defaultQuery="build" />
+      <Search
+        results="dropdown"
+        label="Search stocks"
+        placeholder="Search for stocks"
+        items={stocks}
+        renderItem={(stock) => (
+          <SearchItem key={stock.value} value={stock} render={<a href={`#${stock.value}`} />}>
+            {stock.label}
+          </SearchItem>
+        )}
+        empty={<SearchEmpty>No stock matches.</SearchEmpty>}
+      />
+      <SearchEmpty>
+        <Text>No chats match “zzz”.</Text>
+      </SearchEmpty>
     </Stack>
   );
 }
@@ -3900,6 +3932,7 @@ export const SECTIONS: { id: string; name: string; body: React.ReactNode; standa
   { id: "map-view", name: "MapView", body: <MapViewSection /> },
   { id: "section", name: "Section", body: <SectionSection /> },
   { id: "rating", name: "Rating", body: <RatingSection /> },
+  { id: "search", name: "Search", body: <SearchSection /> },
   { id: "search-field", name: "SearchField", body: <SearchFieldSection /> },
   { id: "selection-mark", name: "SelectionMark", body: <SelectionMarkSection /> },
   { id: "facts", name: "Facts", body: <FactsSection /> },

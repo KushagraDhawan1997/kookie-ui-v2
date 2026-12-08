@@ -814,13 +814,71 @@ const DECLARED: Entry[] = [
     ],
   },
   {
+    slug: "search",
+    name: "Search",
+    job: "Browse",
+    level: "pattern",
+    spec: "§18, §44",
+    abstract: "Search is a search field that knows where its results show: in the list under it on the page, or in a panel that drops down under it.",
+    overview: [
+      "Search is a search field that knows where its results show, and that is the one answer you give it. Set results to page when the field narrows a list already on the screen, such as a list of chats, or when it sits on a Search page of its own. Set it to dropdown for any other search, such as a search over your files or over stocks: the results drop down in a panel under the field while the page stays behind. For a palette of actions and the app's own pages, use Command.",
+      "With page, Search draws the field, its clear button and its spinner, and your list stays your own. Read the text with onQueryChange, narrow the list yourself, and show SearchEmpty when nothing is left. The arrow keys and Enter belong to your list. Escape clears the query.",
+      "With dropdown, the panel is the same one SearchField uses. Pass every result to items, flat or in groups, and render each one as a SearchItem, which opens a page through render or runs an action through onClick. Picking a row closes the panel and the field keeps what was typed. Set filter to null when your server searches. On a narrow window, a tap on the field opens the same rows as a full page that covers the window, with the field at the top and Close at its end. Search adds nothing to the browser's history, so if you want the phone's Back button to close that page, wire it with open and onOpenChange.",
+      "Every search follows six rules, the same in every product. The first: the field is visible. On a wide window, show the field itself. A lone search icon is allowed only where space is short, such as a phone or a crowded toolbar, and pressing it opens the field with focus in it. Why: people find a visible box faster than an icon, and the Nielsen Norman Group recommends keeping the box on desktop, in its article on the magnifying-glass icon. Settled as guidance. Caught by: nothing yet.",
+      "The field has a name. Search takes a label, which screen readers read out. A placeholder is an example of a query, never the name. Why: a placeholder disappears as soon as someone types, and some screen readers skip it. Caught by: the screen check's accessible-name rule.",
+      "Focus stays in the field. The arrow keys move a highlight through the results, Enter opens the highlighted one, and Escape clears the query. Search does this in the dropdown and on the full page; with page results, the arrow keys and Enter are your list's to wire. Why: people who search are typing, and leaving the keyboard to pick a result breaks that. This is judgment, shared by most search interfaces. Caught by: nothing yet.",
+      "Results come fast, or say they are coming. Show results within a tenth of a second when filtering what is already loaded. If a search takes longer than a second, set loading, and a spinner shows at the end of the field. Why: these are Nielsen's response-time limits, the same ones the Feedback pattern uses. Settled. Caught by: nothing yet.",
+      "Nothing found is an answer. Say that nothing matched, repeat the query, and offer one way forward, such as clearing a filter or searching everywhere, and keep the query in the field. SearchEmpty holds that message. Why: people often miss that a search came back empty, and a blank result reads as a broken page, as the Nielsen Norman Group's article on no-results pages shows. Settled as guidance. Caught by: nothing yet.",
+      "A clear button only when there is text. Search shows a quiet X named Clear search at the end of the field once something is typed, and hides it while the field is empty. Why: on an empty field there is nothing for it to clear. Caught by: nothing yet.",
+    ],
+    declaration: `<Search
+  results="dropdown"
+  label="Search stocks"
+  query={query}
+  onQueryChange={setQuery}
+  items={stocks}
+  renderItem={(stock) => (
+    <SearchItem value={stock} render={<a href={stock.href} />}>
+      {stock.label}
+    </SearchItem>
+  )}
+  empty={<SearchEmpty>…</SearchEmpty>}
+/>`,
+    variants: [
+      {"name":"page","title":"Narrow a list on the page","why":"Rebuilt from Claude's chat history: the field sits above your list, a line counts the matches, and the list shrinks as you type. Nothing new opens, on a phone either."},
+      {"name":"dropdown","title":"Results under the field","why":"Rebuilt from Perplexity's stock search: results drop down under the field in groups, and each row is a link to its page. On a narrow window a tap on the field opens them as a full page."},
+    ],
+    topics: [
+      { title: "Searching", symbols: ["Search"] },
+      { title: "Showing results", symbols: ["SearchItem", "SearchEmpty"] },
+    ],
+    refusals: [
+      {
+        name: "A palette",
+        why: "A search over actions and the app's own pages floats over the page in its own panel. That is Command, with its visible button, not a third value of results.",
+      },
+      {
+        name: "Browser history",
+        why: "Search never adds an entry to the browser's history. An app that wants Back to close the full page on a phone wires it with open and onOpenChange.",
+      },
+      {
+        name: "A dropdown on a narrow window",
+        why: "On a narrow window nothing drops down under the field. A tap on the field opens the results as a full page, because a panel under a field leaves no room on a phone.",
+      },
+    ],
+    parts: [
+      { part: "SearchItem", blurb: "One result in a dropdown search. It opens a page through `render` or runs an action through `onClick`, and the field keeps what was typed" },
+      { part: "SearchEmpty", blurb: "What a search shows when nothing matches: say so, repeat the query and offer one way forward. Pass it to `empty`, or place it where your list was" },
+    ],
+  },
+  {
     slug: "search-field",
     name: "SearchField",
     job: "Enter",
     level: "leaf",
     spec: "§20, §23",
     abstract: "SearchField is a search box that keeps what you type and suggests matches under it.",
-    overview: ["Use a SearchField when people search by typing their own words, such as a dashboard's search or a help search. What they type stays in the field. Suggestions that match show in a list under it, and picking one fills the field with it.","It is built from the Combobox parts, without the arrow and the tick. A Combobox makes people pick one option from a list; a SearchField lets them type anything. Put a search icon in the input's `leading` slot and name the field with `aria-label`."],
+    overview: ["Use a SearchField when people search by typing their own words, such as a dashboard's search or a help search. What they type stays in the field. Suggestions that match show in a list under it, and picking one fills the field with it. A row given `render` or `onClick` opens something instead: a link goes to its page and an action runs, the panel closes, and the field keeps what was typed.","It is built from the Combobox parts, without the arrow and the tick. A Combobox makes people pick one option from a list; a SearchField lets them type anything. Put a search icon in the input's `leading` slot and name the field with `aria-label`."],
     declaration: `<SearchField items={pages}>
   <SearchFieldInput aria-label="Search" placeholder="Search" />
   <SearchFieldContent>
@@ -844,7 +902,7 @@ const DECLARED: Entry[] = [
       { part: "SearchFieldInput", blurb: "The field people type in. Put a search icon in `leading` and name it with `aria-label`" },
       { part: "SearchFieldContent", blurb: "The panel of suggestions under the field. It opens when something matches" },
       { part: "SearchFieldList", blurb: "The suggestions that match. It calls your function once for each one" },
-      { part: "SearchFieldItem", blurb: "One suggestion. Picking it fills the field with its text" },
+      { part: "SearchFieldItem", blurb: "One suggestion. Picking it fills the field with its text, unless it has `render` (a link) or `onClick` (an action), which open something instead" },
       { part: "SearchFieldEmpty", blurb: "What the panel says when nothing matches, such as \"No results\"" },
     ],
   },
@@ -1391,12 +1449,13 @@ const DECLARED: Entry[] = [
 </Command>`,
     variants: [
       {"name":"flat","title":"A list without groups","why":"A short palette with a flat array and no groups. Start here when your app has only a few commands, and add groups when the list grows."},
-      {"name":"keyboard-shortcut","title":"Open with a keyboard shortcut","why":"The palette opens from Command+K or Control+K and has no `CommandTrigger`. Your app listens for the keys and sets `open`, so you choose the shortcut."},
+      {"name":"keyboard-shortcut","title":"Open with a keyboard shortcut","why":"The palette opens from Command+K or Control+K as well as from its `CommandTrigger`. Your app listens for the keys and sets `open`, so you choose the shortcut, and the visible button stays for people who don't know it."},
       {"name":"places","title":"Rows that are links","why":"Each row goes to a page, so it is rendered as an anchor with `render`. A link row opens in a new tab on a middle-click, and screen readers announce it as a link."},
       {"name":"app-filtering","title":"Your own search and ranking","why":"`filter={null}` turns off the built-in matching, and `onQueryChange` reports what people type. The app narrows and sorts its own array and passes the result to `items`. Use this for a ranked search, such as help articles."},
       {"name":"stays-open","title":"Keep the palette open","why":"Calling `cancel()` for the `item-press` reason keeps the palette open after a row runs. Use it when rows toggle settings and people may want to change several in one visit."},
+      {"name":"docs-search","title":"Search a site's pages","why":"Rebuilt from this site's own search: a palette of pages whose rows are links, opened by a button that says Search as well as by Command+K. On a narrow window it covers the window as its own page."},
     ],
-    overview: ["Command is a search field over the actions and pages in your app. Someone types a few letters, the list narrows to the matching rows, and Enter runs the highlighted one. Use it for a command palette that opens from a keyboard shortcut. To choose a value in a form, use a `Combobox`, and for a short list of actions on one object, use a `Menu`.","The palette is a `Dialog`, so it dims the page, keeps focus inside, stops the page behind it from scrolling and closes on Escape. It covers the whole app while it is open. For a floating panel that leaves the page usable, use a `Popover`.","The search field and the results are two separate panels near the top of the window, at every width including a phone. The field stays in place while the results panel below it grows and shrinks as you type. Rows keep the order you wrote them in, so people can learn where each command is.","One `size` sets the whole palette: both panels, the search field, the rows and the group labels. The rows are one size step larger than the controls in your app, and the text in the search field is larger again, so the palette reads as the main thing on the screen rather than as part of a form.","Pass every command to `items`, and keep the array stable by defining it at module scope or in a `useMemo`. `CommandList` and `CommandCollection` take a function, which they call for each item that matches. To rank or limit the results yourself, set `filter` to `null` on `CommandContent`, read the text with `onQueryChange`, and pass your own narrowed array to `items`.","Your app decides which keys open the palette, so `Command` accepts `open` and `onOpenChange`, and it shows no button when you leave out `CommandTrigger`. Running a row closes the palette, and `onOpenChange` reports the reason `item-press`. Call `cancel()` for that reason to keep the palette open.","The search field keeps focus the whole time the palette is open. A row is highlighted from the start, the arrow keys move the highlight and Enter runs it, while Tab leaves the list alone. A row rendered as a link is a real anchor, so screen readers announce it as a link and a middle-click opens it in a new tab. `CommandContent` and `CommandInput` both need an `aria-label`, because the palette has no visible title and a placeholder isn't a name."],
+    overview: ["Command is a search field over the actions and pages in your app. Someone types a few letters, the list narrows to the matching rows, and Enter runs the highlighted one. Use it for a command palette that opens from its button and from a keyboard shortcut. To choose a value in a form, use a `Combobox`, and for a short list of actions on one object, use a `Menu`.","The palette is a `Dialog`, so it dims the page, keeps focus inside, stops the page behind it from scrolling and closes on Escape. It covers the whole app while it is open. For a floating panel that leaves the page usable, use a `Popover`.","On a wide or regular window the search field and the results are two separate panels near the top of the window. On a narrow window the palette covers the whole window as its own page: the field at the top with a Close button at its end, and the results under it. At every width the field stays in place while the results below it grow and shrink as you type. Rows keep the order you wrote them in, so people can learn where each command is.","One `size` sets the whole palette: both panels, the search field, the rows and the group labels. The rows are one size step larger than the controls in your app, and the text in the search field is larger again, so the palette reads as the main thing on the screen rather than as part of a form.","Pass every command to `items`, and keep the array stable by defining it at module scope or in a `useMemo`. `CommandList` and `CommandCollection` take a function, which they call for each item that matches. To rank or limit the results yourself, set `filter` to `null` on `CommandContent`, read the text with `onQueryChange`, and pass your own narrowed array to `items`.","A palette always has a visible button, a `CommandTrigger`, as well as any keyboard shortcut, so people who don't know the shortcut can still find it. Your app decides which keys open the palette, so `Command` accepts `open` and `onOpenChange`. Running a row closes the palette, and `onOpenChange` reports the reason `item-press`. Call `cancel()` for that reason to keep the palette open.","The search field keeps focus the whole time the palette is open. A row is highlighted from the start, the arrow keys move the highlight and Enter runs it, while Tab leaves the list alone. A row rendered as a link is a real anchor, so screen readers announce it as a link and a middle-click opens it in a new tab. `CommandContent` and `CommandInput` both need an `aria-label`, because the palette has no visible title and a placeholder isn't a name."],
     topics: [
       { title: "Opening the palette", symbols: ["Command", "CommandTrigger"] },
       { title: "Presenting the panel", symbols: ["CommandContent"] },
@@ -1441,7 +1500,7 @@ const DECLARED: Entry[] = [
       },
     ],
     parts: [
-      { part: "CommandTrigger", blurb: "The control that opens the palette. Leave it out when a keyboard shortcut is the only way to open it" },
+      { part: "CommandTrigger", blurb: "The visible button that opens the palette. Every palette has one, as well as any keyboard shortcut your app binds" },
       { part: "CommandContent", blurb: "Holds the search field and the results. It needs an `aria-label`, which names the palette for screen readers, and it accepts `filter` and `onQueryChange`" },
       { part: "CommandInput", blurb: "The search field, in its own panel above the results. It needs an `aria-label`, and it shows no focus ring, because it keeps focus the whole time the palette is open" },
       { part: "CommandList", blurb: "The scrolling panel of results. It takes a function, which it calls for each item that matches the search" },

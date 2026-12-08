@@ -1619,6 +1619,12 @@ export const EXCLUDED: { name: string; why: string }[] = [
   { name: "SearchFieldItem", why: "SearchField's exclusion, inherited: a suggestion is driven by the filter inside the panel." },
   { name: "SearchFieldEmpty", why: "SearchField's exclusion, inherited: it shows when the filter matches nothing, and there is no filter outside a search field." },
   {
+    name: "Search",
+    why: "SearchField's exclusion, for the same reason: its results are DATA (`items`) shown through a render function, and it reads the window's size to choose between a panel and a full page, two things this canvas has no way to edit. A placeable one would be a field that finds nothing. Its parts are excluded with it.",
+  },
+  { name: "SearchItem", why: "Search's exclusion, inherited: a result is rendered by the search's own function over its `items`, so outside one it is a row with nothing to open." },
+  { name: "SearchEmpty", why: "Search's exclusion, inherited: it shows when the search matches nothing, and there is no search outside one." },
+  {
     name: "Chart",
     why: "A chart is its `values`, an array of numbers, and `labels`, an array of strings: DATA, the value class this canvas has no editor for. A placeable one would be an empty plot.",
   },

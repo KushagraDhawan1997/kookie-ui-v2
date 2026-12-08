@@ -47,7 +47,7 @@ import {
   useAmbientDirection,
   type OpenChangeDetails,
 } from "../../system/floating.tsx";
-import { filled, useMergedRefs } from "../../system/render.ts";
+import { filled, unwrapLazy, useMergedRefs, type RenderElement } from "../../system/render.ts";
 import type { Size, SlotName } from "../../system/axes.ts";
 import { rowProps } from "../../system/rows.ts";
 import { useLensRef } from "../../system/refraction.tsx";
@@ -97,6 +97,14 @@ const ComboboxKindContext = React.createContext<"combobox" | "search">(
  */
 const ComboboxFieldContext =
   React.createContext<React.RefObject<HTMLInputElement | null> | null>(null);
+
+/**
+ * How a search row that OPENS something closes the panel (2026-12-08). A suggestion fills the
+ * field and Base UI closes the panel for it; a row that is a link or an action does not fill the
+ * field, so Base UI's handler is skipped and the panel is closed here instead. `SearchField`
+ * mirrors its open state for exactly this, as `Command` does for its rows.
+ */
+const SearchFieldCloseContext = React.createContext<((event: Event) => void) | null>(null);
 
 /* ── Root ─────────────────────────────────────────────────────────────────────────────── */
 
@@ -348,6 +356,11 @@ export type ComboboxInputProps = ComponentRefusals &
     /** Content before the text, such as an icon or a unit. A click on it puts the cursor in the field. The package has no icons, so bring your own. */
     leading?: React.ReactNode;
     /**
+     * Content after the text, such as a clear button or a spinner. Only a search field shows it,
+     * because a combobox keeps that end for its arrow.
+     */
+    trailing?: React.ReactNode;
+    /**
      * Set `backdrop` when the field sits over other content, such as an image. The field then uses
      * the theme's material. If you don't set it, the field follows the nearest `<Box backdrop>`.
      */
@@ -400,6 +413,7 @@ export type ComboboxInputProps = ComponentRefusals &
  */
 export function ComboboxInput({
   leading,
+  trailing,
   backdrop,
   className,
   style,
@@ -495,6 +509,11 @@ export function ComboboxInput({
         aria-describedby={describedByAll}
         {...props}
       />
+      {search && filled(trailing) ? (
+        <span className="kui-field-slot" data-slot={"trailing" satisfies SlotName}>
+          <GlassScope material={material}>{trailing}</GlassScope>
+        </span>
+      ) : null}
       {search ? null : (
         <BaseCombobox.Trigger
           className="kui-field-slot kui-combobox-trigger"
@@ -877,15 +896,28 @@ export function ComboboxEmpty({ className, ...props }: ComboboxEmptyProps) {
 
 export type SearchFieldProps<T extends ComboboxOption = ComboboxOption> =
   ComponentRefusals & {
-    /** The suggestions, as strings or `{ value, label }` objects. The list shows the ones that
-      match the typed text. */
-    items: readonly T[];
+    /** The suggestions, as strings or `{ value, label }` objects, flat or in groups
+      (`{ value, items }`). The list shows the ones that match the typed text. */
+    items: readonly (T | ComboboxOptionGroup<T>)[];
     /** The typed text, when you control it. Picking a suggestion fills it with the suggestion's label. */
     value?: string;
     /** The text at the start, when the field controls its own text. */
     defaultValue?: string;
     /** Called with the text whenever it changes, by typing or by picking a suggestion. */
     onValueChange?: (value: string) => void;
+    /**
+     * A function that decides which items match the text. Set it to `null` to show every item
+     * as it is, for example when your server searches and you pass its results to `items`.
+     */
+    filter?: ((item: T, query: string) => boolean) | null;
+    /** Whether the panel is open, when you control it. Use it with `onOpenChange`. */
+    open?: boolean;
+    /** Whether the panel is open at the start, when the field controls it. */
+    defaultOpen?: boolean;
+    /** Called when the panel opens or closes. `details.reason` says why, and `details.cancel()` refuses the change. */
+    onOpenChange?: (open: boolean, details: ComboboxOpenChangeDetails) => void;
+    /** Opens the panel when the field is pressed, before anything is typed. */
+    openOnInputClick?: boolean;
     /** Sets the size of the field and the panel. Inside a `Field`, the field's size applies when you don't set this. */
     size?: Size;
     /** Turns off the field. */
@@ -900,52 +932,164 @@ export type SearchFieldProps<T extends ComboboxOption = ComboboxOption> =
  * field keeps whatever is typed; the list under it suggests, and picking one fills the field
  * with it. It is Combobox's anatomy under Base UI's Autocomplete root, so the panel, the rows and
  * the keyboard are the ones Combobox already proved, without the two parts that say "choose one".
+ *
+ * A ROW CAN OPEN SOMETHING INSTEAD (2026-12-08, the Search part's dropdown): a `SearchFieldItem`
+ * given `render` (a link) or `onClick` (an action) runs that and closes the panel, and the field
+ * keeps what was typed. That needs the open state here, so it is mirrored the way `Command`
+ * mirrors its own; a controlled `open` stays the one home for it.
  */
 export function SearchField<T extends ComboboxOption = ComboboxOption>({
   size: sizeProp,
   items,
   onValueChange,
+  filter,
+  open,
+  defaultOpen,
+  onOpenChange,
   children,
   ...props
 }: SearchFieldProps<T>) {
   const size = useSize(sizeProp);
   const dir = useAmbientDirection();
   const field = React.useRef<HTMLInputElement | null>(null);
+
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
+  const controlled = open !== undefined;
+  const isOpen = controlled ? open : internalOpen;
+
+  const handleOpenChange = React.useCallback(
+    (next: boolean, details: ComboboxOpenChangeDetails) => {
+      let refused = false;
+      onOpenChange?.(next, {
+        ...details,
+        cancel: () => {
+          refused = true;
+          details.cancel();
+        },
+      });
+      if (!refused && !controlled) setInternalOpen(next);
+    },
+    [onOpenChange, controlled],
+  );
+
+  const close = React.useCallback(
+    (event: Event) => {
+      let refused = false;
+      onOpenChange?.(false, {
+        reason: "item-press",
+        event,
+        cancel: () => {
+          refused = true;
+        },
+      });
+      if (!refused && !controlled) setInternalOpen(false);
+    },
+    [onOpenChange, controlled],
+  );
+
   return (
     <ComboboxKindContext.Provider value="search">
       <ComboboxSizeContext.Provider value={size}>
         <ComboboxFieldContext.Provider value={field}>
-          <FloatingDirectionContext.Provider value={dir}>
-            <DirectionProvider direction={dir.direction}>
-              <BaseAutocomplete.Root
-                items={items as readonly unknown[]}
-                itemToStringValue={(item: unknown) =>
-                  typeof item === "string"
-                    ? item
-                    : (item as { label: string }).label
-                }
-                {...(onValueChange !== undefined
-                  ? { onValueChange: (v: string) => onValueChange(v) }
-                  : {})}
-                {...(props as Record<string, unknown>)}
-              >
-                {children}
-              </BaseAutocomplete.Root>
-            </DirectionProvider>
-          </FloatingDirectionContext.Provider>
+          <SearchFieldCloseContext.Provider value={close}>
+            <FloatingDirectionContext.Provider value={dir}>
+              <DirectionProvider direction={dir.direction}>
+                <BaseAutocomplete.Root
+                  items={items as readonly unknown[]}
+                  itemToStringValue={(item: unknown) =>
+                    typeof item === "string"
+                      ? item
+                      : (item as { label: string }).label
+                  }
+                  open={isOpen}
+                  onOpenChange={openChange(handleOpenChange)}
+                  {...(filter !== undefined
+                    ? { filter: filter as React.ComponentProps<typeof BaseAutocomplete.Root>["filter"] }
+                    : {})}
+                  {...(onValueChange !== undefined
+                    ? { onValueChange: (v: string) => onValueChange(v) }
+                    : {})}
+                  {...(props as Record<string, unknown>)}
+                >
+                  {children}
+                </BaseAutocomplete.Root>
+              </DirectionProvider>
+            </FloatingDirectionContext.Provider>
+          </SearchFieldCloseContext.Provider>
         </ComboboxFieldContext.Provider>
       </ComboboxSizeContext.Provider>
     </ComboboxKindContext.Provider>
   );
 }
 
-/** The search field's box: a TextField you type into, with an optional `leading` icon. */
+/** The search field's box: a TextField you type into, with an optional `leading` icon and a
+    `trailing` slot for a clear button or a spinner. */
 export const SearchFieldInput = ComboboxInput;
 /** The panel of suggestions under the field. It opens when there is something to suggest. */
 export const SearchFieldContent = ComboboxContent;
 /** The suggestions that match the typed text, rendered by the function you hand it. */
 export const SearchFieldList = ComboboxList;
-/** One suggestion. Pass the item the list's function receives. */
-export const SearchFieldItem = ComboboxItem;
 /** What the panel says when nothing matches, such as "No results". */
 export const SearchFieldEmpty = ComboboxEmpty;
+
+export type SearchFieldItemProps = ComponentRefusals & ComboboxItemProps & {
+  /**
+   * The element to render the row as, such as an `<a href>` or your framework's link component.
+   * The row then opens that page instead of filling the field, and it works as a real link.
+   */
+  render?: RenderElement;
+  /**
+   * Runs when the row is picked, by a press or by Enter. A row with `onClick` is an action: it
+   * runs, the panel closes, and the field keeps what was typed.
+   */
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  /** Content before the label, such as an icon or a logo. */
+  leading?: React.ReactNode;
+  /** Content at the far end of the row, such as a price or a count. */
+  trailing?: React.ReactNode;
+};
+
+/**
+ * One suggestion. Without `render` or `onClick` it fills the field with its label. With either,
+ * it OPENS something: a link goes to its page and an action runs, the panel closes, and the field
+ * keeps what was typed (2026-12-08). Base UI's own press handler is skipped for those rows,
+ * because what it does is fill the field.
+ *
+ * A link row is not a tab stop, for `CommandItem`'s reason: the caret stays in the field and the
+ * arrow keys move the highlight, so Tab is the way out of the list rather than into it.
+ */
+export function SearchFieldItem({
+  render,
+  onClick,
+  leading,
+  trailing,
+  children,
+  className,
+  ...props
+}: SearchFieldItemProps) {
+  const target = render === undefined ? undefined : unwrapLazy(render);
+  const close = React.use(SearchFieldCloseContext);
+  const opens = target !== undefined || onClick !== undefined;
+  const handleClick = React.useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event);
+      (event as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
+      close?.(event.nativeEvent);
+    },
+    [onClick, close],
+  );
+  return (
+    <BaseCombobox.Item
+      {...(target ? { render: target, tabIndex: -1 } : {})}
+      {...rowProps(React.use(ComboboxSizeContext), "kui-combobox-item", {
+        ...(className !== undefined ? { className } : {}),
+      })}
+      {...props}
+      {...(opens ? { onClick: handleClick } : {})}
+    >
+      {filled(leading) ? <span data-slot={"leading" satisfies SlotName}>{leading}</span> : null}
+      {children}
+      {filled(trailing) ? <span data-slot={"trailing" satisfies SlotName}>{trailing}</span> : null}
+    </BaseCombobox.Item>
+  );
+}
