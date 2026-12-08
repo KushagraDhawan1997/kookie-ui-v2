@@ -28,6 +28,7 @@ import Forms from "../../content/patterns/forms.mdx";
 import Modality from "../../content/patterns/modality.mdx";
 import Navigation from "../../content/patterns/navigation.mdx";
 import Feedback from "../../content/patterns/feedback.mdx";
+import SearchChapter from "../../content/patterns/search.mdx";
 import Color from "../../content/foundations/color.mdx";
 import Typography from "../../content/foundations/typography.mdx";
 import Icons from "../../content/foundations/icons.mdx";
@@ -381,6 +382,18 @@ export const CHAPTERS: readonly Chapter[] = [
     source: "patterns/feedback.mdx",
     examples: ["feedback.loading", "feedback.import", "button.done", "feedback.tone", "feedback.notice"],
     Content: Feedback,
+  },
+  {
+    slug: "patterns/search",
+    title: "Search",
+    section: "patterns",
+    blurb:
+      "Your agent answers one question for every search: where do the results show? Kookie decides the rest from the size of the window.",
+    task: "A search field, a command palette or a Search page",
+    spec: ["§44", "§18", "§27"],
+    source: "patterns/search.mdx",
+    examples: ["search.page", "search.dropdown", "command.docs-search"],
+    Content: SearchChapter,
   },
   {
     slug: "patterns/responsiveness",

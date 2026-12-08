@@ -1,0 +1,151 @@
+Your agent answers one question for every search in your app: where do the results show? There
+are three answers, and Kookie decides the rest from the size of the window.
+
+## The three steps of a search
+
+Every search has three steps that you can see: what starts it, what appears, and where the
+results show. The table counts what 59 search flows in 19 well-known apps do, such as Apple Mail,
+Notes, Claude and Perplexity. Of those flows, 45 are on a phone and 14 are on a computer.
+
+| Step | What real apps do | Flows | What Kookie does |
+|---|---|---|---|
+| Starts | A field that is always there | 26 | Uses it for page and dropdown results |
+| Starts | An icon | 14 | Uses it only when there is no room for a field |
+| Starts | An item in the sidebar or the tab bar | 6 | Uses it when search is its own place, and for the search button of a phone's tab bar |
+| Starts | An item in a menu | 4 | Doesn't use it, although your app can still put search under More |
+| Starts | A button with words | 3 | Allows it as the visible button of a palette |
+| Starts | A keyboard shortcut only | Not seen | Never, because a palette always has a visible button |
+| Appears | Nothing new, and the page stays | 24 | Page results |
+| Appears | A new screen takes over | 20 (19 on a phone) | On a narrow window, the dropdown and the palette open their own full page |
+| Appears | A panel over the page | 7 | Only the palette, on wide and regular windows |
+| Appears | A list attached to the field | 4 | Dropdown results, the default on wide and regular windows |
+| Results | A new list in what appeared | 21 | Dropdown and palette results |
+| Results | The page's own list shrinks | 19 | Page results |
+| Results | Words marked in the page, with a count | 6 | Left out, because the browser does it |
+| Results | A results page after Enter | 4 | Left out |
+
+A list attached to the field has a low count because most flows are on a phone. On a computer,
+3 of 14 flows use it. Some flows didn't show a step: 6 for what starts the search, 4
+for what appears and 9 for where the results show.
+
+## The one question your agent answers
+
+Where do the results show? Go down this list and use the first answer that fits. Each test is a
+fact that you know when you plan the screen.
+
+1. **The list you search is already on this screen:** Use page results. The field sits above
+   the list, and the list shrinks as people type.
+2. **Search is its own place in the app:** Use page results on a Search page. Your screen plan
+   has a Search item in the sidebar or the tab bar.
+3. **A result runs an action or opens one of the app's own pages:** Use a palette, which is
+   `Command`. Kookie's own docs search is a palette.
+4. **Anything else:** Use dropdown results. This includes a search over the person's own files,
+   chats and other items.
+
+The order is a judgment. Each step follows published guidance:
+
+- **Next to the content:** Apple puts a search field beside the content it searches
+  ([Apple, search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)).
+- **One view:** Material uses a search bar to search the contents of one view
+  ([Material, search](https://m3.material.io/components/search/guidelines)).
+- **Its own place:** Apple gives search its own sidebar or tab bar item for discovery
+  ([Apple, search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)).
+- **A visible field:** "We don’t recommend the icon-only pattern for desktop websites"
+  ([NN/g, the magnifying-glass icon](https://www.nngroup.com/articles/magnifying-glass-icon/)).
+- **A second way in:** People who never find a keyboard shortcut need another way in
+  ([NN/g, keyboard shortcuts](https://www.nngroup.com/articles/ui-accelerators/)).
+
+## What Kookie does on each window
+
+The answer is the only thing you set. Kookie reads the size of the window and draws the rest,
+so there is no prop for it.
+
+| Answer | Wide and regular windows | Narrow window |
+|---|---|---|
+| Page | The field sits above the list, and nothing opens | The same, and nothing opens |
+| Dropdown | Results drop down under the field | A tap on the field opens its own full search page |
+| Palette | A visible button opens the palette, which floats near the top | The button opens the palette as a full page |
+
+On a narrow window the palette fills the screen, and its field stays still at the top while the
+results change. When an app has a palette and a content search, each one opens its own full page.
+
+### Where search starts
+
+Answer the question beside each case.
+
+- **Page results:** The field sits above the list.
+- **Dropdown and palette on wide and regular windows:** Does the top bar hold other things? If it
+  does, put the field or the palette's button in the top bar. If search would be alone there,
+  make it a sidebar button instead, or a rail button on a regular window.
+- **Dropdown and palette on a narrow window:** Does the app have a tab bar? If it does, the app's main
+  search starts from the search button of the tab bar, which you render with `ShellRailAction`.
+  With no tab bar and no room for a field, use an icon. Both open the full page. Your app decides
+  which search is the main one, so say which in your plan.
+- **A palette at any size:** It always has a visible button as well as its keyboard shortcut.
+
+### Back on a phone
+
+Kookie adds nothing to the browser's history, and the full page closes with its Close button. If
+you want the phone's Back button to close it too, wire it with `open` and `onOpenChange`.
+
+```tsx
+const [open, setOpen] = React.useState(false);
+
+React.useEffect(() => {
+  if (!open) return;
+  window.history.pushState({ search: true }, "");
+  const close = () => setOpen(false);
+  window.addEventListener("popstate", close);
+  return () => window.removeEventListener("popstate", close);
+}, [open]);
+
+<Search
+  results="dropdown"
+  label="Search files"
+  open={open}
+  onOpenChange={(next) => (next ? setOpen(true) : window.history.back())}
+  items={files}
+  renderItem={(file) => <SearchItem value={file}>{file.label}</SearchItem>}
+/>
+```
+
+## Build each answer
+
+Each example copies the structure of a real screen, not its look. The rules that every search
+shares are on the [Search](/components/search) page.
+
+### Narrow a list on the page
+
+Rebuilt from the chat search in Claude. The list of chats shrinks as you type.
+
+<Example name="search.page" />
+
+### Drop results under the field
+
+Rebuilt from the stock search in Perplexity. Each row opens the page of that stock.
+
+<Example name="search.dropdown" />
+
+### Open a palette from a button
+
+Rebuilt from Kookie's own docs search. A button opens the palette, and so does Command+K. The
+[Command](/components/command) page covers the rest.
+
+<Example name="command.docs-search" />
+
+## What Kookie leaves out
+
+- **Find in page:** The browser draws it, and Kookie decides only what Kookie draws.
+- **A results page after Enter:** Kookie has no rule for it, so build it as a normal page.
+- **Voice search:** Kookie has no part for it.
+- **Recents and suggestions before typing:** Kookie has no part for them.
+- **A shared search page on a phone:** Each search opens its own full page. A shared page can
+  come later.
+- **A search area in the Shell:** The `Shell` has no search area of its own yet, so your app
+  places the button.
+
+## Before you say done
+
+- Type a query that matches nothing. Check that the person sees a message and keeps the query.
+- Open the screen on a narrow window. Check that the dropdown and the palette open as full pages.
+- Check that every palette has a visible button.
