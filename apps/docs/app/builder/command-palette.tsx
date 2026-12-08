@@ -44,10 +44,13 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandTrigger,
   Kbd,
+  ToolbarButton,
 } from "@kushagradhawan/kookie-ui-react";
 
 import { EmptyState } from "../../blocks/empty-state";
+import { SearchIcon } from "../icons";
 import { CATALOG, PALETTE_FAMILIES } from "./catalog";
 import {
   COMMANDS,
@@ -181,6 +184,21 @@ export function CommandPalette({
 
   return (
     <Command items={sections} open={open} onOpenChange={onOpenChange}>
+      {/* THE VISIBLE WAY IN (2026-12-08). A palette always has a button as well as its chord
+          (Kushagra, 2026-12-07), so ⌘K and ⌘P are second ways in, never the only one. It is
+          rendered here because a trigger has to sit inside its `Command`, and the top bar places
+          this component where the button belongs. An icon button, because the top bar is a
+          dense band (rule 56: with the document's actions it is the band's second icon action,
+          the pane toggles not counting); named
+          (rule 29); a `ToolbarButton`, so it is the band's size (rule 48); a trigger rather than
+          an `onClick`, so Escape puts focus back on it (rule 68). */}
+      <CommandTrigger
+        render={
+          <ToolbarButton iconOnly aria-label="Search commands">
+            <SearchIcon />
+          </ToolbarButton>
+        }
+      />
       <CommandContent
         aria-label="Commands"
         filter={(item, query) => (isRow(item) ? matches(item, query) : true)}
