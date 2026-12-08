@@ -6,6 +6,11 @@
                             the window, and no anchored panel (`data-search-panel`) shows.
    tab-bar-search-circle    Core rule 3: on a narrow window with a tab bar, the app's main search is
                             the tab bar's search circle (a ShellRailAction that opens the search).
+                            Only a dropdown or palette search counts (`data-search-results` of
+                            "dropdown" or "palette", or a dropdown's `data-search-panel`): the rules
+                            card is read top-down, and by rule 1 a "page" search that narrows a list
+                            already on screen is not the app's main search (2026-12-08 check,
+                            finding 3; the coordinator's reading, not yet the owner's words).
 
    "Narrow" is Kookie's own boundary, read from its source rather than restated here:
    `windowClass.narrowMax` in packages/ui/src/tokens/config.ts, the number DECISIONS §18 names
@@ -180,10 +185,11 @@ export async function reviewPage(page, load, { max = narrowMax(), presses = [], 
     if (found && !o.inBar) searches.push(...(now.popups.length ? now.popups : now.cover.map((f) => f.element)));
   }
 
-  if (first.bar && searches.length && !circle)
+  const main = searches.filter((s) => /data-search-results="(?:dropdown|palette)"|\[data-search-panel\]/.test(s));
+  if (first.bar && main.length && !circle)
     add(RULES.circle, {
       element: first.bar,
-      message: `This page has a tab bar and a search (${searches[0]}), but the tab bar has no search circle. On a narrow window the app's main search is the tab bar's search circle.`,
+      message: `This page has a tab bar and a search (${main[0]}), but the tab bar has no search circle. On a narrow window the app's main search is the tab bar's search circle.`,
     });
 
   return { narrow, scopes: first.roots.length + opened + (first.bar ? 1 : 0), findings };

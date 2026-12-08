@@ -114,10 +114,17 @@ test(`${RULES.circle}: a tab bar with a search circle that is a link named searc
   assert.deepEqual(rules(r), []);
 });
 
-test(`${RULES.circle}: a tab bar beside a search with no search circle is caught`, async () => {
-  const r = await run(tabBar("") + `<div data-search-results="page"><input aria-label="Search chats"></div>`);
+test(`${RULES.circle}: a tab bar beside a dropdown search with no search circle is caught`, async () => {
+  const r = await run(tabBar("") + dropdown(`<div id="r" hidden class="cover" data-search-results="dropdown" data-search-cover></div>`));
   assert.deepEqual(rules(r), [RULES.circle]);
   assert.match(r.findings[0].element, /kui-shell-rail/);
+});
+
+test(`${RULES.circle}: a tab bar beside only a page search, with no search circle, passes`, async () => {
+  // Rules card, read top-down: by rule 1 a "page" search narrows a list already on screen, so it
+  // is not the app's main search and the tab bar owes it no circle (2026-12-08 check, finding 3).
+  const r = await run(tabBar("") + `<div data-search-results="page"><input aria-label="Search chats"></div>`);
+  assert.deepEqual(rules(r), []);
 });
 
 test(`${RULES.circle}: a palette opened from outside the tab bar, with no circle in it, is caught`, async () => {
@@ -129,7 +136,7 @@ test(`${RULES.circle}: a palette opened from outside the tab bar, with no circle
 });
 
 test(`${RULES.circle}: a wide window is not judged`, async () => {
-  const r = await run(tabBar("") + `<div data-search-results="page"><input aria-label="Search chats"></div>`, 1280);
+  const r = await run(tabBar("") + dropdown(`<div id="r" hidden class="float" data-search-panel></div>`), 1280);
   assert.deepEqual(rules(r), []);
 });
 
