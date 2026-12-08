@@ -6,7 +6,7 @@
  */
 import * as React from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 
 import { render, until } from "../../test/browser.tsx";
 import { VIEWPORT } from "../../test/viewport.ts";
@@ -276,5 +276,176 @@ describe("the palette states its answer for the search check", () => {
     expect(close, "Kookie's Close sits in the top row").not.toBeNull();
     const field = narrow.querySelector<HTMLElement>(".kui-command-search")!.getBoundingClientRect();
     expect(close!.getBoundingClientRect().left, "at the trailing end, after the field").toBeGreaterThan(field.right - 1);
+  });
+});
+
+/* ── Where focus lands on a narrow window (2026-12-08 check, findings 1 and 2) ──────────────
+   The page opened on the panel's pointer-down, and the browser then focused the field it was
+   pressed on, behind the page: a mouse click left typing in the hidden field, and focus-then-type
+   lost the first key. Each law reads where focus is and what both fields hold. */
+
+const coverField = () => document.querySelector<HTMLInputElement>("[data-search-cover] .kui-command-input");
+const focusInCover = () => !!document.activeElement?.closest("[data-search-cover]");
+
+describe('results="dropdown" on a narrow window: focus goes into the full page', () => {
+  it("a mouse click moves focus into the page's field, and typing goes there", async () => {
+    await page.viewport(375, 812);
+    const host = render(<Dropdown />);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    await userEvent.click(input);
+    expect(await until(() => coverField() !== null), "the full page opened").toBe(true);
+    expect(await until(focusInCover), "focus is inside the full page").toBe(true);
+    await userEvent.keyboard("re");
+    expect(coverField()!.value, "the page's field holds what was typed").toBe("re");
+    expect(await until(() => input.value === "re"), "the field under it follows").toBe(true);
+    expect(await until(() => coverRows().length === 0), "and the page's list filtered (no stock holds \"re\")").toBe(true);
+  });
+
+  it("a touch tap moves focus into the page's field, and typing goes there", async () => {
+    await page.viewport(375, 812);
+    const host = render(<Dropdown />);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    // A real touch, as sheet.browser.test.tsx does: a userEvent click reports `mouse`.
+    const r = input.getBoundingClientRect();
+    const at = { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+    await cdp().send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] } as never);
+    await cdp().send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] } as never);
+    expect(await until(() => coverField() !== null), "the full page opened").toBe(true);
+    expect(await until(focusInCover), "focus is inside the full page").toBe(true);
+    await userEvent.keyboard("re");
+    expect(coverField()!.value).toBe("re");
+    expect(await until(() => input.value === "re")).toBe(true);
+  });
+
+  it("typing straight after focus keeps the first key", async () => {
+    await page.viewport(375, 812);
+    const host = render(<Dropdown />);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    input.focus();
+    await userEvent.keyboard("re");
+    expect(coverField(), "the full page opened").not.toBeNull();
+    expect(focusInCover(), "focus is inside the full page").toBe(true);
+    expect(coverField()!.value, "no key was lost").toBe("re");
+    expect(await until(() => input.value === "re")).toBe(true);
+  });
+
+  it("what was already in the field carries into the page", async () => {
+    await page.viewport(375, 812);
+    const host = render(
+      <Theme>
+        <Search<Stock>
+          results="dropdown"
+          label="Search stocks"
+          items={STOCKS}
+          defaultQuery="ora"
+          renderItem={(stock) => (
+            <SearchItem key={stock.value} value={stock}>
+              {stock.label}
+            </SearchItem>
+          )}
+        />
+      </Theme>,
+    );
+    await userEvent.click(host.querySelector<HTMLInputElement>("input")!);
+    expect(await until(focusInCover)).toBe(true);
+    expect(coverField()!.value).toBe("ora");
+    expect(await until(() => coverRows().length === 1)).toBe(true);
+  });
+
+  it("closing the page returns focus to the field without opening it again", async () => {
+    await page.viewport(375, 812);
+    const host = render(<Dropdown />);
+    await userEvent.click(host.querySelector<HTMLInputElement>("input")!);
+    await until(focusInCover);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-search-cover] [aria-label="Close"]')!);
+    expect(await until(() => document.querySelector("[data-search-cover]") === null), "Close closed it").toBe(true);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(document.querySelector("[data-search-cover]"), "the returning focus did not reopen it").toBeNull();
+  });
+});
+
+/* ── The plan's table at every width (PLAN proof 1; 2026-12-08 check, finding 4) ──────────────
+   "page": the field above the list, nothing opens. "dropdown": the anchored panel on a wide and
+   a regular window, the full covering page on a narrow one. Narrow is `windowClass.narrowMax`,
+   48rem (768px), inclusive (system/window.ts), so 768 is narrow and 820 is regular. */
+
+const WIDTHS = [
+  { width: 375, narrow: true },
+  { width: 768, narrow: true },
+  { width: 820, narrow: false },
+  { width: 1024, narrow: false },
+  { width: 1280, narrow: false },
+] as const;
+const HEIGHT = 812;
+
+function ThemedDropdown({ appearance }: { appearance: "light" | "dark" }) {
+  return (
+    <Theme appearance={appearance}>
+      <Search<Stock>
+        results="dropdown"
+        label="Search stocks"
+        items={STOCKS}
+        renderItem={(stock) => (
+          <SearchItem key={stock.value} value={stock}>
+            {stock.label}
+          </SearchItem>
+        )}
+      />
+    </Theme>
+  );
+}
+
+async function checkDropdown(width: number, narrow: boolean, appearance: "light" | "dark") {
+  await page.viewport(width, HEIGHT);
+  const host = render(<ThemedDropdown appearance={appearance} />);
+  const input = host.querySelector<HTMLInputElement>("input")!;
+  await userEvent.click(input);
+  await userEvent.keyboard("a");
+  if (narrow) {
+    expect(await until(() => coverField() !== null), `${width}: the full page opened`).toBe(true);
+    expect(document.querySelector("[data-search-panel]"), `${width}: nothing dropped down`).toBeNull();
+    const box = document.querySelector<HTMLElement>("[data-search-cover]")!.getBoundingClientRect();
+    expect(box.width, `${width}: the page is the window's width`).toBeCloseTo(width, 0);
+    expect(box.height, `${width}: the page is the window's height`).toBeCloseTo(HEIGHT, 0);
+    expect(focusInCover(), `${width}: focus is in the page`).toBe(true);
+  } else {
+    expect(await until(() => document.querySelector("[data-search-panel]") !== null), `${width}: the panel opened`).toBe(true);
+    expect(document.querySelector("[data-search-cover]"), `${width}: nothing covers the window`).toBeNull();
+    const panel = document.querySelector<HTMLElement>("[data-search-panel]")!.getBoundingClientRect();
+    const field = host.querySelector<HTMLElement>(".kui-combobox-field")!.getBoundingClientRect();
+    expect(panel.top, `${width}: the panel drops under the field`).toBeGreaterThanOrEqual(field.bottom - 1);
+    expect(panel.width, `${width}: the panel is anchored, not a page`).toBeLessThan(width);
+    expect(document.activeElement, `${width}: focus stays in the field`).toBe(input);
+  }
+}
+
+describe("the plan's table at 375, 768, 820, 1024 and 1280", () => {
+  for (const { width, narrow } of WIDTHS) {
+    it(`page at ${width}: the field sits above the list and nothing opens`, async () => {
+      await page.viewport(width, HEIGHT);
+      const host = render(<PageSearch />);
+      const input = host.querySelector<HTMLInputElement>("input")!;
+      await userEvent.click(input);
+      await userEvent.keyboard("ab");
+      expect(await until(() => host.querySelector('[data-testid="query"]')!.textContent === "ab")).toBe(true);
+      expect(document.activeElement).toBe(input);
+      expect(document.querySelector("[data-search-panel]"), "no panel").toBeNull();
+      expect(document.querySelector("[data-search-cover]"), "no full page").toBeNull();
+      expect(document.querySelector('[role="dialog"]'), "no dialog").toBeNull();
+    });
+
+    it(`dropdown at ${width}: ${narrow ? "the full covering page" : "the anchored panel"}`, async () => {
+      await checkDropdown(width, narrow, "light");
+    });
+  }
+
+  it("dark: the same answers at 375 and 1280, and the full page is opaque", async () => {
+    await checkDropdown(375, true, "dark");
+    const bg = getComputedStyle(document.querySelector<HTMLElement>("[data-search-cover]")!).backgroundColor;
+    const alpha = /rgba?\(([^)]+)\)/.exec(bg)?.[1]?.split(",")[3];
+    expect(alpha === undefined || parseFloat(alpha) === 1, `the dark page is opaque (${bg})`).toBe(true);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-search-cover] [aria-label="Close"]')!);
+    await until(() => document.querySelector("[data-search-cover]") === null);
+    await checkDropdown(1280, false, "dark");
   });
 });

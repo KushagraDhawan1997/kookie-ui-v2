@@ -325,6 +325,31 @@ function DropdownSearch<T extends SearchOption>({
     [narrow, query, setQuery, setOpen],
   );
 
+  /* ON A NARROW WINDOW THE FULL PAGE OPENS FROM FOCUS (2026-12-08 check, finding 1). Opened from
+     the panel's own pointer-down, the page came up and the browser then focused the field it was
+     pressed on, behind the page, so typing went into a hidden field. Opened here, focus has
+     already landed: the page mounts inside this focus event (a discrete event React flushes at
+     once), `CommandInput`'s autofocus moves the caret into the page's field, and the first key
+     goes there (finding 2). A tap, a click and Tab all arrive as this one focus. The page's field
+     starts from `query`, so what was typed before carries over.
+
+     When the page closes, the dialog hands focus back to this field; that one focus must not open
+     the page again, so the close marks it. A click on a field that already holds focus opens it
+     too, through `onClick`. */
+  const returning = React.useRef(false);
+  const openCover = React.useCallback(() => {
+    if (!narrow || isOpen) return;
+    setCover(true);
+    setOpen(true);
+  }, [narrow, isOpen, setOpen]);
+  const handleFocus = React.useCallback(() => {
+    if (returning.current) {
+      returning.current = false;
+      return;
+    }
+    openCover();
+  }, [openCover]);
+
   const clear = React.useCallback(() => {
     setQuery("");
     input.current?.focus();
@@ -345,12 +370,13 @@ function DropdownSearch<T extends SearchOption>({
         onValueChange={setQuery}
         open={isOpen && !cover}
         onOpenChange={handlePanel}
-        openOnInputClick={narrow}
         {...(filter !== undefined ? { filter } : {})}
       >
         <SearchFieldInput
           ref={input}
           aria-label={label}
+          onFocus={handleFocus}
+          onClick={openCover}
           {...(placeholder !== undefined ? { placeholder } : {})}
           {...(loading ? { "aria-busy": true } : {})}
           {...(leading !== undefined ? { leading } : {})}
@@ -377,7 +403,12 @@ function DropdownSearch<T extends SearchOption>({
 
       {/* The narrow window's full page: Command's covering page, with this search's rows. */}
       <CommandResultsContext.Provider value="dropdown">
-        <Command size={size} items={items} open={isOpen && cover} onOpenChange={(next) => setOpen(next)}>
+        <Command size={size} items={items} open={isOpen && cover}
+          onOpenChange={(next) => {
+            if (!next) returning.current = true;
+            setOpen(next);
+          }}
+        >
           <CommandContent
             aria-label={label}
             defaultQuery={query}

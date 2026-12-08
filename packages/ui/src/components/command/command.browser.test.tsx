@@ -1937,3 +1937,35 @@ describe("a closed palette has an empty query, and it says so (§44, 2026-09-05)
     expect(await until(() => log.at(-1) === ""), "the second close reported nothing").toBe(true);
   });
 });
+
+/* ── The narrow boundary itself (2026-12-08 check, finding 4) ─────────────────────────────────
+   PLAN proof 1 asks for 768 and 820 as well as the phone. Narrow is `windowClass.narrowMax`, 48rem
+   (768px), inclusive (system/window.ts): at 768 the palette is the covering page, at 820 it is
+   the floating palette with no Close. */
+describe("on each side of the narrow boundary: 768 covers, 820 floats", () => {
+  afterEach(async () => {
+    await page.viewport(VIEWPORT.width, VIEWPORT.height);
+  });
+
+  it("at 768 the palette covers the window and shows Close", async () => {
+    await page.viewport(768, 1024);
+    const { popup } = open({ size: "2" });
+    expect(popup.hasAttribute("data-search-cover"), "768 is narrow").toBe(true);
+    const box = popup.getBoundingClientRect();
+    expect(box.left).toBeCloseTo(0, 0);
+    expect(box.top).toBeCloseTo(0, 0);
+    expect(box.width).toBeCloseTo(768, 0);
+    expect(box.height).toBeCloseTo(1024, 0);
+    expect(popup.querySelector('.kui-command-top [aria-label="Close"]'), "Close in the top row").not.toBeNull();
+  });
+
+  it("at 820 the palette floats, smaller than the window, with no Close", async () => {
+    await page.viewport(820, 1180);
+    const { popup } = open({ size: "2" });
+    expect(popup.hasAttribute("data-search-cover"), "820 is regular").toBe(false);
+    const box = popup.getBoundingClientRect();
+    expect(box.width, "it does not cover the window's width").toBeLessThan(820);
+    expect(box.left, "it stands off the window's edge").toBeGreaterThan(0);
+    expect(popup.querySelector('[aria-label="Close"]'), "no Close on a floating palette").toBeNull();
+  });
+});
