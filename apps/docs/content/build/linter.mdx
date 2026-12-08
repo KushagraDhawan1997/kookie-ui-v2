@@ -96,6 +96,7 @@ report. A width or a height in `style` is also correct, because Kookie has no sc
 | `require-accessible-name` | An icon-only button with no `aria-label` | Error | None |
 | `require-field-label` | A `Field` that holds a control and no `FieldLabel` | Error | None |
 | `require-dialog-title` | A dialog or a sheet with no title | Warning | None |
+| `require-command-trigger` | A `Command` with no `CommandTrigger`, so it opens only from a keyboard shortcut | Warning | None |
 
 In a TypeScript file the type checker already reports an icon-only button with no `aria-label`.
 The linter adds the cases the type checker cannot see: a JavaScript file, and a label that is an

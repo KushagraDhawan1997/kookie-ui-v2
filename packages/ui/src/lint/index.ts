@@ -25,6 +25,7 @@ import { requireAccessibleName, requireDialogTitle, requireFieldLabel } from "./
 import { noEscapeAbuse } from "./no-escape-abuse.ts";
 import { noRefusedAttribute } from "./no-refused-attribute.ts";
 import { noRefusedProp } from "./no-refused-prop.ts";
+import { requireCommandTrigger } from "./require-command-trigger.ts";
 import { requireDisableReason } from "./require-disable-reason.ts";
 
 /** The namespace a consumer writes in front of a rule name. */
@@ -43,6 +44,7 @@ export const rules = {
   "require-accessible-name": requireAccessibleName,
   "require-field-label": requireFieldLabel,
   "require-dialog-title": requireDialogTitle,
+  "require-command-trigger": requireCommandTrigger,
 } as const;
 
 /** Severity per rule, in one place, so `recommended` cannot disagree with the argument above. */
@@ -61,6 +63,9 @@ const SEVERITY: Readonly<Record<keyof typeof rules, Linter.RuleSeverity>> = {
   "require-accessible-name": "error",
   "require-field-label": "error",
   "require-dialog-title": "warn",
+  // A palette with no button is always a gap, but an app that upgrades Kookie gets a warning,
+  // not a broken build (search item 1, 2026-12-07). `strict` makes it an error, as every rule.
+  "require-command-trigger": "warn",
 };
 
 const plugin: ESLint.Plugin = {

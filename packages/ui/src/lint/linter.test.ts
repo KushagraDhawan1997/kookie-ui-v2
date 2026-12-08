@@ -15,6 +15,7 @@ import tseslint from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
 import { requireAccessibleName, requireDialogTitle, requireFieldLabel } from "./missing.ts";
+import { requireCommandTrigger } from "./require-command-trigger.ts";
 import { noEscapeAbuse } from "./no-escape-abuse.ts";
 import { noDialogCancel, preferFieldRow, preferToolbar, preferToolbarTitle } from "./composition.ts";
 import { DOCS_ORIGIN, DOCS_PAGES } from "./docs.ts";
@@ -456,5 +457,57 @@ describe("require-dialog-title — a dialog and a sheet say what they are (RULES
         },
       ],
     });
+  });
+});
+
+describe("require-command-trigger — a palette has a visible button (search item 1, 2026-12-07)", () => {
+  const PALETTE = "Button, Command, CommandContent, CommandInput, CommandItem, CommandList, CommandTrigger";
+  const content = `<CommandContent aria-label="Commands"><CommandInput aria-label="Search commands" /><CommandList>{(item) => <CommandItem key={item.value} value={item}>{item.label}</CommandItem>}</CommandList></CommandContent>`;
+  const trigger = `<CommandTrigger render={<Button emphasis="medium">Search</Button>} />`;
+
+  it("runs", () => {
+    tester.run("require-command-trigger", requireCommandTrigger, {
+      valid: [
+        file(PALETTE, `<Command items={items}>${trigger}${content}</Command>`),
+        // The button may sit inside a layout part of ours, and the palette may be controlled.
+        file(PALETTE + ", Flex", `<Command items={items} open={open} onOpenChange={setOpen}><Flex gap="2">${trigger}</Flex>${content}</Command>`),
+        `import * as Kui from "@kushagradhawan/kookie-ui-react";\nconst x = <Kui.Command items={items}><Kui.CommandTrigger render={<Kui.Button>Search</Kui.Button>} /><Kui.CommandContent aria-label="Commands" /></Kui.Command>;`,
+        // The caller's own component, a {children} or a spread may carry the button.
+        file(PALETTE, `<Command items={items}><SearchButton />${content}</Command>`),
+        file(PALETTE, `<Command items={items}>{children}</Command>`),
+        file(PALETTE, `<Command items={items} {...props}>${content}</Command>`),
+        // Someone else's Command is their business.
+        `import { Command } from "cmdk";\nconst x = <Command><Command.Input /></Command>;`,
+        // A test file is left out.
+        { code: file(PALETTE, `<Command items={items} open>${content}</Command>`), filename: "palette.test.tsx" },
+        { code: file(PALETTE, `<Command items={items} open>${content}</Command>`), filename: "command.browser.test.tsx" },
+      ],
+      invalid: [
+        {
+          code: file(PALETTE, `<Command items={items} open={open} onOpenChange={setOpen}>${content}</Command>`),
+          errors: [{ messageId: "trigger", data: { element: "Command" } }],
+        },
+        {
+          // A plain Button beside the palette opens it by hand, and is not its trigger.
+          code: file(PALETTE + ", Flex", `<Flex><Button onClick={() => setOpen(true)}>Search</Button><Command items={items} open={open}>${content}</Command></Flex>`),
+          errors: [{ messageId: "trigger" }],
+        },
+        {
+          code: `import { Command as Palette, CommandContent } from "@kushagradhawan/kookie-ui-react";\nconst x = <Palette items={items}><CommandContent aria-label="Commands" /></Palette>;`,
+          errors: [{ messageId: "trigger", data: { element: "Palette" } }],
+        },
+      ],
+    });
+  });
+
+  it("is a warning in recommended and an error in strict, and offers no fix", () => {
+    expect(recommended[0]?.rules?.[`${NAMESPACE}/require-command-trigger`]).toBe("warn");
+    expect(strict[0]?.rules?.[`${NAMESPACE}/require-command-trigger`]).toBe("error");
+    expect(requireCommandTrigger.meta?.fixable).toBeUndefined();
+    expect(requireCommandTrigger.meta?.hasSuggestions).toBeUndefined();
+    const messages = lint(file(PALETTE, `<Command items={items}>${content}</Command>`));
+    expect(messages.map((message) => [message.ruleId, message.severity, message.fix, message.suggestions])).toEqual([
+      [`${NAMESPACE}/require-command-trigger`, 1, undefined, undefined],
+    ]);
   });
 });

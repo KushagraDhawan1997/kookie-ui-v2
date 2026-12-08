@@ -20,6 +20,7 @@ export const DOCS_PAGES = {
   forms: "/patterns/forms",
   box: "/components/box",
   button: "/components/button",
+  command: "/components/command",
   dialog: "/components/dialog",
   field: "/components/field",
   navigator: "/components/navigator",

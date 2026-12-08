@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import {
   Button,
   Command,
@@ -9,9 +11,11 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandTrigger,
   Flex,
   Kbd,
   Text,
+  iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
 type Action = { value: string; label: string };
@@ -24,7 +28,8 @@ const ACTIONS: Action[] = [
 ];
 
 // Your app decides which keys open the palette. Listen for them yourself
-// and set `open`. Without a CommandTrigger, the palette renders no button.
+// and set `open`. The CommandTrigger stays, so people who don't know the
+// keys can still find the palette.
 export default function Example() {
   const [open, setOpen] = React.useState(false);
 
@@ -41,13 +46,18 @@ export default function Example() {
 
   return (
     <Flex gap="3" align="center">
-      <Button emphasis="medium" onClick={() => setOpen(true)} trailing={<Kbd>⌘K</Kbd>}>
-        Search
-      </Button>
-      <Text size="2" emphasis="medium">
-        Or press <Kbd>⌘</Kbd> <Kbd>K</Kbd> anywhere on the page.
-      </Text>
       <Command items={ACTIONS} open={open} onOpenChange={setOpen}>
+        <CommandTrigger
+          render={
+            <Button
+              emphasis="medium"
+              leading={<HugeiconsIcon icon={Search01Icon} strokeWidth={iconStroke} aria-hidden />}
+              trailing={<Kbd>⌘K</Kbd>}
+            >
+              Search
+            </Button>
+          }
+        />
         <CommandContent aria-label="Command palette">
           <CommandInput aria-label="Search commands" placeholder="Search for commands…" />
           <CommandList>
@@ -64,6 +74,9 @@ export default function Example() {
           </CommandEmpty>
         </CommandContent>
       </Command>
+      <Text size="2" emphasis="medium">
+        Or press <Kbd>⌘</Kbd> <Kbd>K</Kbd> anywhere on the page.
+      </Text>
     </Flex>
   );
 }
