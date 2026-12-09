@@ -388,7 +388,7 @@ export const CHAPTERS: readonly Chapter[] = [
     title: "Search",
     section: "patterns",
     blurb:
-      "Your agent answers one question for every search: where do the results show? Kookie decides the rest from the size of the window.",
+      "Your agent answers one question for every search: how should it work? Kookie decides the rest from the size of the window.",
     task: "A search field, a command palette or a Search page",
     spec: ["§44", "§18", "§27"],
     source: "patterns/search.mdx",

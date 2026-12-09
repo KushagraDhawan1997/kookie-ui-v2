@@ -17,11 +17,10 @@ import {
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-// Rebuilt from Kookie's own docs search: a palette of the site's pages that
-// opens from a visible button as well as from Command+K. The real one is an
-// icon in the sidebar; a wide window has room, so this button carries the word
-// Search. Rows are links to the pages. On a narrow window the palette covers
-// the window as its own page, with Close at the end of the field.
+// Palette: a search across the site's pages that opens from a visible button
+// as well as from Command+K. Rows are links to the pages. On a narrow window
+// the palette covers the window as its own screen, with Close at the end of
+// the field.
 type Place = { value: string; label: string; href: string; kind: "chapter" | "component" };
 
 const PAGES: Place[] = [

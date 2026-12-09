@@ -5,9 +5,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
 import { Button, Row, Search, SearchEmpty, Stack, Text, iconStroke } from "@kushagradhawan/kookie-ui-react";
 
-// Rebuilt from Claude's "Searching chats" (web): the field sits above your
-// chat history, a line counts the matches, and the list shrinks as you type.
-// We borrow the structure only, never the look.
+// Narrow the list: the field sits above a list of chats, a line counts the
+// matches, and the list shrinks as you type.
 type Chat = { id: string; title: string; when: string };
 
 const CHATS: Chat[] = [

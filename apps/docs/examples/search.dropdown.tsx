@@ -3,13 +3,12 @@
 import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Search01Icon } from "@hugeicons/core-free-icons";
-import { Search, SearchEmpty, SearchItem, Text, iconStroke, type SearchOptionGroup } from "@kushagradhawan/kookie-ui-react";
+import { Search, SearchEmpty, SearchItem, Stack, Text, iconStroke, type SearchOptionGroup } from "@kushagradhawan/kookie-ui-react";
 
-// Rebuilt from Perplexity Finance's "Searching stocks" (web): the field sits in
-// the page, and results drop down under it, grouped into Recent and Trending,
-// each row a stock with its price. Picking a row opens that stock's page. We
-// borrow the structure only, never the look. On a narrow window, a tap on the
-// field opens the same rows as a full page.
+// Dropdown: results drop down under the field, grouped into Recent and
+// Trending, each row a stock with its price. Picking a row opens that stock's
+// page. On a narrow window, a tap on the field opens the same rows as a full
+// screen.
 type Stock = { value: string; label: string; price: string };
 
 const STOCKS: SearchOptionGroup<Stock>[] = [
@@ -28,6 +27,7 @@ export default function Example() {
   const [query, setQuery] = React.useState("");
 
   return (
+    <Stack style={{ minWidth: "24rem" }}>
     <Search<Stock>
       results="dropdown"
       label="Search stocks"
@@ -52,5 +52,6 @@ export default function Example() {
         </SearchEmpty>
       }
     />
+    </Stack>
   );
 }
