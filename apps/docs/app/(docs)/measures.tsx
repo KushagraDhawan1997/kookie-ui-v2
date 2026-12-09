@@ -20,12 +20,15 @@ function read(band: HTMLElement): Measure[] {
     const size = el.dataset.measure === "width" ? style.inlineSize : style.blockSize;
     // Text is measured by its type size (2026-11-05, Kushagra: "text also changes").
     const text = el.dataset.measure === "text";
+    // A text's outline stands a little clear of its letters, so the corner handles never cover the
+    // first and last of them (2026-11-06: "Raffia, natural" read as "affia, natura").
+    const out = text ? 4 : 0;
     return {
       // Absolute positions start at the band's padding box, inside its border.
-      x: box.left - origin.left - band.clientLeft,
-      y: box.top - origin.top - band.clientTop,
-      w: box.width,
-      h: box.height,
+      x: box.left - origin.left - band.clientLeft - out,
+      y: box.top - origin.top - band.clientTop - out / 2,
+      w: box.width + 2 * out,
+      h: box.height + out,
       label: text ? `Aa ${Math.round(parseFloat(style.fontSize))}` : String(Math.round(parseFloat(size))),
       text,
       // `data-measure-chip="below"` puts the chip under the outline, for an element whose start

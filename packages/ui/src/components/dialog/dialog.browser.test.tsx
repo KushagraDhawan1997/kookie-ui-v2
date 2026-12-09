@@ -1190,3 +1190,55 @@ describe("on a narrow window a dialog is a sheet", () => {
     expect(parseFloat(computed(p, "border-bottom-left-radius"))).toBeGreaterThan(0);
   });
 });
+
+/**
+ * A DIALOG THAT HOLDS A SCROLLER STOPS AT THE WINDOW (2026-12-05, from the screen loop; RULES
+ * 31): with no height of the caller's, a tall list scrolls inside the ScrollArea and the bands
+ * stay in view; the panel itself never runs past the window.
+ */
+describe("a dialog with a ScrollArea caps itself at the window", () => {
+  it("the panel fits the window and the scroller scrolls", async () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <Toolbar>
+            <ToolbarTitle render={<DialogTitle />}>Members</ToolbarTitle>
+            <DialogClose render={<ToolbarButton iconOnly aria-label="Close">x</ToolbarButton>} />
+          </Toolbar>
+          <ScrollArea>
+            {Array.from({ length: 80 }, (_, i) => (
+              <p key={i}>Member {i + 1}</p>
+            ))}
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>,
+    );
+    await vi.waitFor(() => expect(document.querySelector(".kui-dialog-popup")).not.toBeNull());
+    const popup = document.querySelector<HTMLElement>(".kui-dialog-popup")!;
+    expect(popup.getBoundingClientRect().bottom, "the panel ran past the window").toBeLessThanOrEqual(window.innerHeight + 0.5);
+    const viewport = popup.querySelector<HTMLElement>(".kui-scroll-viewport")!;
+    expect(viewport.scrollHeight, "the scroller has nothing to scroll").toBeGreaterThan(viewport.clientHeight);
+  });
+});
+
+describe("the panel is its content's container (2026-12-06)", () => {
+  it("a FieldRow in a dialog puts its fields side by side, as it does on a page as wide", async () => {
+    const { FieldRow, Field, FieldLabel } = await import("../field/field.tsx");
+    render(
+      <Theme>
+        <Dialog defaultOpen size="4">
+          <DialogContent>
+            <DialogTitle>Schedule</DialogTitle>
+            <FieldRow>
+              <Field><FieldLabel>Start</FieldLabel><TextField /></Field>
+              <Field><FieldLabel>End</FieldLabel><TextField /></Field>
+            </FieldRow>
+          </DialogContent>
+        </Dialog>
+      </Theme>,
+    );
+    await until(() => document.querySelectorAll(".kui-dialog-popup .kui-field-row input").length === 2);
+    const [a, b] = [...document.querySelectorAll<HTMLElement>(".kui-dialog-popup .kui-field-row input")].map((i) => i.getBoundingClientRect());
+    expect(Math.round(a!.top), "the fields stacked inside a dialog").toBe(Math.round(b!.top));
+  });
+});

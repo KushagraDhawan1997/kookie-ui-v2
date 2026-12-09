@@ -62,7 +62,18 @@ import { BY_SLUG, ENTRIES, alternativesFor, type Entry } from "../registry";
 import { humanLabel } from "../../label";
 import { slugify } from "../../slug";
 import type { TocEntry } from "../../toc";
-import { AlertDialogAnatomy, DialogAnatomy } from "../anatomy/dialog-anatomy";
+import {
+  AlertDialogAnatomy,
+  CardAnatomy,
+  DialogAnatomy,
+  FieldAnatomy,
+  MenuAnatomy,
+  PopoverAnatomy,
+  SegmentedControlAnatomy,
+  SheetAnatomy,
+  TextFieldAnatomy,
+  ToolbarAnatomy,
+} from "../anatomy/dialog-anatomy";
 
 export function generateStaticParams() {
   return ENTRIES.map((entry) => ({ slug: entry.slug }));
@@ -96,6 +107,14 @@ export async function generateMetadata({
 const ANATOMY: Record<string, React.ComponentType | undefined> = {
   dialog: DialogAnatomy,
   "alert-dialog": AlertDialogAnatomy,
+  card: CardAnatomy,
+  sheet: SheetAnatomy,
+  popover: PopoverAnatomy,
+  menu: MenuAnatomy,
+  toolbar: ToolbarAnatomy,
+  field: FieldAnatomy,
+  "text-field": TextFieldAnatomy,
+  "segmented-control": SegmentedControlAnatomy,
 };
 
 const SECTIONS = {

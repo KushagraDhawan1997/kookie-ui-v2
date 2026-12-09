@@ -465,6 +465,8 @@ describe("every code fence is real code in a language we ship", () => {
 const components = useMDXComponents({
   pre: ({ children }: { children?: React.ReactNode }) => <pre>{children}</pre>,
   Example: ({ name }: { name: string }) => <div data-example={name} />,
+  // Renders through the async code sample, like a fence, so it gets the same synchronous stand-in.
+  Prompt: ({ text }: { text: string }) => <pre>{text}</pre>,
 });
 
 const renderChapter = (chapter: Chapter) =>

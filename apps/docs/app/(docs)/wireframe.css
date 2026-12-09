@@ -1,0 +1,417 @@
+/* THE WIREFRAME KIT (wireframe.tsx): strokes only, in the theme's greys, so a wireframe turns
+   over with light and dark. No fills (2026-11-08, Kushagra: "I still see fill."); emphasis is
+   hatching, below. */
+
+.kd-wf-window {
+  --kd-wf-ink: var(--neutral-a7);
+  --kd-wf-text: var(--neutral-11);
+  display: flex;
+  flex-direction: column;
+  justify-self: center;
+  box-sizing: border-box;
+  inline-size: calc(20 * var(--layout-space-7));
+  block-size: calc(13 * var(--layout-space-7));
+  border: calc(4 * var(--border-width)) solid var(--neutral-a6);
+  border-radius: calc(var(--radius-surface-3) * 1.4);
+  background-color: var(--color-surface);
+  color: var(--kd-wf-text);
+  font: 400 var(--font-size-2) / var(--line-height-2) var(--font-body);
+  overflow: clip;
+}
+
+.kd-band-stage:has(> .kd-wf-window) {
+  inset-block-start: var(--layout-space-8);
+  justify-items: center;
+  padding-inline-start: 0;
+}
+
+/* The browser: one address pill, nothing else. */
+.kd-wf-address {
+  flex: none;
+  padding: var(--layout-space-3) var(--layout-space-5);
+  border-block-end: var(--border-width) solid var(--kd-wf-ink);
+}
+
+.kd-wf-address > span {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 60%;
+  block-size: var(--layout-space-5);
+  margin-inline: auto;
+  border: var(--border-width) solid var(--kd-wf-ink);
+  border-radius: var(--radius-full);
+}
+
+.kd-wf-panes {
+  display: flex;
+  flex: 1;
+  min-block-size: 0;
+}
+
+.kd-wf-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--layout-space-6);
+  min-inline-size: 0;
+  padding: var(--layout-space-5);
+  overflow: clip;
+}
+
+.kd-wf-pane + .kd-wf-pane {
+  border-inline-start: var(--border-width) solid var(--kd-wf-ink);
+}
+
+.kd-wf-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+}
+
+.kd-wf-group[data-row] {
+  flex-direction: row;
+  align-items: center;
+}
+
+.kd-wf-group[data-between] {
+  justify-content: space-between;
+}
+
+.kd-wf-group[data-between],
+.kd-wf-group[data-fill] {
+  align-self: stretch;
+}
+
+.kd-wf-group[data-row][data-fill] > * {
+  flex: 1;
+}
+
+.kd-wf-icon {
+  flex: none;
+  color: var(--neutral-11);
+}
+
+.kd-wf-label {
+  color: var(--kd-wf-text);
+}
+
+.kd-wf-label[data-size="1"] {
+  font-size: var(--font-size-1);
+  color: var(--neutral-10);
+}
+
+.kd-wf-label[data-size="3"] {
+  font-size: var(--font-size-4);
+  line-height: var(--line-height-4);
+  color: var(--neutral-12);
+}
+
+.kd-wf-label[data-size="4"] {
+  font-size: var(--font-size-6);
+  line-height: var(--line-height-6);
+  color: var(--neutral-12);
+}
+
+/* A picture or card: an outline with a small corner. */
+.kd-wf-box {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  border: var(--border-width) solid var(--kd-wf-ink);
+  border-radius: var(--layout-space-2);
+}
+
+.kd-wf-box[data-grow] {
+  flex: 1;
+}
+
+/* A control: an outlined pill a control high. */
+.kd-wf-control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--layout-space-2);
+  box-sizing: border-box;
+  block-size: var(--control-height-2);
+  padding-inline: var(--layout-space-5);
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--radius-full);
+}
+
+.kd-wf-control[data-wide] {
+  align-self: stretch;
+}
+
+.kd-wf-control[data-field] {
+  justify-content: flex-start;
+  border-radius: var(--layout-space-3);
+  color: var(--neutral-10);
+}
+
+.kd-wf-control[data-round] {
+  inline-size: var(--control-height-2);
+  padding: 0;
+}
+
+/* EMPHASIS IS HATCHING (2026-11-08, Kushagra: "find a way to show emphasis. Try slanted lines"):
+   diagonal lines inside the outline, the draughtsman's way to darken a shape without filling it.
+   Dense for the one loud action, sparse for the selection, none anywhere else. */
+.kd-wf-control[data-loud] {
+  border: calc(2 * var(--border-width)) solid var(--neutral-12);
+  color: var(--neutral-12);
+  font-weight: 500;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--neutral-a8) 0 var(--border-width),
+    transparent var(--border-width) var(--layout-space-2)
+  );
+}
+
+.kd-wf-control[data-loud] .kd-wf-icon {
+  color: inherit;
+}
+
+/* A place in a list; the current one wears the selection's soft fill, hanging past the edge. */
+.kd-wf-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--layout-space-3);
+  padding-block: var(--layout-space-2);
+}
+
+.kd-wf-item[data-current] {
+  box-sizing: border-box;
+  margin-inline: calc(-1 * var(--layout-space-3) - var(--border-width));
+  padding-inline: var(--layout-space-3) var(--layout-space-5);
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--radius-full);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--neutral-a5) 0 var(--border-width),
+    transparent var(--border-width) var(--layout-space-3)
+  );
+}
+
+/* Blocks: a reply spans its column, the person's message is a narrower box at the end. */
+.kd-wf-lines {
+  display: block;
+  box-sizing: border-box;
+  align-self: stretch;
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--layout-space-3);
+}
+
+.kd-wf-bubble {
+  display: block;
+  box-sizing: border-box;
+  align-self: flex-end;
+  inline-size: 45%;
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--layout-space-4);
+}
+
+.kd-wf-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-3);
+  align-self: stretch;
+  margin-block-start: auto;
+  padding: var(--layout-space-4);
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--layout-space-6);
+}
+
+.kd-wf-composer-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* The scratch chat (app/scratch-wire): the window fills the page, the column reads at a measure. */
+.kd-scratch-wire {
+  display: grid;
+  place-items: center;
+  min-block-size: 100dvh;
+  padding: var(--layout-space-8);
+  box-sizing: border-box;
+  background-color: var(--color-ground);
+}
+
+.kd-scratch-wire .kd-wf-window {
+  inline-size: 1200px;
+  block-size: 760px;
+}
+
+.kd-scratch-wire-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-7);
+  inline-size: 100%;
+  max-inline-size: 640px;
+  block-size: 100%;
+  margin-inline: auto;
+}
+
+/* THE CHAT WIREFRAME (app/scratch-wire), on the system's measures. Text is a hairline box a text
+   line's x-height tall, so a line reads as text without words. */
+.kd-wc-window {
+  --kd-wc-ink: var(--neutral-a8);
+  --kd-wc-pad: var(--layout-space-6);
+  display: flex;
+  box-sizing: border-box;
+  inline-size: 1200px;
+  block-size: 760px;
+  border: var(--border-width) solid var(--neutral-a7);
+  border-radius: var(--radius-surface-3);
+  background-color: var(--color-surface);
+  overflow: clip;
+}
+
+.kd-wc-text {
+  display: block;
+  box-sizing: border-box;
+  block-size: 0.6em;
+  border: var(--border-width) solid var(--kd-wc-ink);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-3);
+}
+
+/* Rank, two steps apart each: title, heading, body, label. */
+.kd-wc-title {
+  font-size: var(--font-size-4);
+  border-color: var(--neutral-a11);
+  border-width: calc(2 * var(--border-width));
+}
+
+.kd-wc-heading {
+  font-size: var(--font-size-5);
+  border-color: var(--neutral-a11);
+  border-width: calc(2 * var(--border-width));
+}
+
+.kd-wc-label {
+  font-size: var(--font-size-2);
+  border-color: var(--neutral-a6);
+  margin-block-end: var(--layout-space-2);
+}
+
+.kd-wc-sidebar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--layout-space-7);
+  inline-size: 280px;
+  box-sizing: border-box;
+  padding: var(--kd-wc-pad);
+  border-inline-end: var(--border-width) solid var(--neutral-a6);
+}
+
+.kd-wc-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: var(--kd-wc-pad);
+}
+
+/* A band is a control high, its title on the pane's edge and its button at the end. */
+.kd-wc-band {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--control-height-2);
+}
+
+/* A group: its label, then rows flush, a control high each. Groups stand a large step apart. */
+.kd-wc-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.kd-wc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--layout-space-3);
+  box-sizing: border-box;
+  block-size: var(--control-height-2);
+  margin-inline: calc(-1 * var(--control-px-2));
+  padding-inline: var(--control-px-2);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-full);
+}
+
+.kd-wc-row > .kd-wc-text {
+  flex: none;
+}
+
+/* The selection: an outline and sparse hatching, hanging past the text edge. */
+.kd-wc-row[data-current] {
+  border-color: var(--neutral-a8);
+  background-image: repeating-linear-gradient(-45deg, var(--neutral-a5) 0 var(--border-width), transparent var(--border-width) var(--layout-space-3));
+}
+
+.kd-wc-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--layout-space-2);
+  box-sizing: border-box;
+  inline-size: var(--control-height-2);
+  block-size: var(--control-height-2);
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--radius-full);
+}
+
+/* The one loud action: the heaviest stroke and dense hatching. */
+.kd-wc-button[data-loud] {
+  border: calc(2 * var(--border-width)) solid var(--neutral-12);
+  background-image: repeating-linear-gradient(-45deg, var(--neutral-a8) 0 var(--border-width), transparent var(--border-width) var(--layout-space-2));
+}
+
+/* The transcript: a reading measure, turns a large step apart, the composer at the foot. */
+.kd-wc-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--layout-space-7);
+  inline-size: 100%;
+  max-inline-size: 640px;
+  min-block-size: 0;
+  margin-inline: auto;
+  padding-block-start: var(--layout-space-7);
+}
+
+.kd-wc-para {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--line-height-3) - 0.6 * var(--font-size-3));
+  font-size: var(--font-size-3);
+}
+
+/* The person's message: a box at the end, padded like a control, the row's corner. */
+.kd-wc-mine {
+  align-self: flex-end;
+  inline-size: 55%;
+  padding: var(--layout-space-3) var(--layout-space-4);
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--radius-row-3);
+}
+
+.kd-wc-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-4);
+  margin-block-start: auto;
+  padding: var(--layout-space-4) var(--layout-space-3) var(--layout-space-3) var(--layout-space-4);
+  border: var(--border-width) solid var(--neutral-a8);
+  border-radius: var(--radius-surface-2);
+}
+
+.kd-wc-composer-row {
+  display: flex;
+  justify-content: space-between;
+}

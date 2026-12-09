@@ -253,8 +253,8 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
               the clicks on the rows passing beneath. */}
           <ShellPaneHeader float>
             {/* A TOOLBAR SINCE 2026-09-06 (§45, Kushagra: "I want sidebar's toolbar at size
-                3, is sidebar not using toolbar?" — it was not). The mark and the search are
-                this pane's chrome, so the row states their rhythm and their index, and the
+                3, is sidebar not using toolbar?" — it was not). The mark is this
+                pane's chrome, so the row states their rhythm and their index, and the
                 band publishes its own row back to the pane so the frame's safe area follows
                 the toolbar's own index (§27).
 
@@ -284,7 +284,6 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
                     line rather than a raw number, so it stands with the row it sits in. */}
                 <Logo height="var(--line-height-7)" />
               </Link>
-              <DocsSearch index={buildSearchIndex()} />
             </Toolbar>
           </ShellPaneHeader>
 
@@ -479,6 +478,10 @@ export function DocsChrome({ children }: { children: React.ReactNode }) {
                   href={GITHUB.href}
                 />
               </ToolbarOverflow>
+              {/* SEARCH, at the trailing edge of the top bar (2026-12-09). After the overflow, not
+                  in it: see docs-search.tsx. The overflow grows to fill the row, so this sits at
+                  the far end, where a Mac toolbar puts its search. */}
+              <DocsSearch index={buildSearchIndex()} />
             </Toolbar>
           </ShellPaneHeader>
           <ShellScroll className="kd-scroll" fade>

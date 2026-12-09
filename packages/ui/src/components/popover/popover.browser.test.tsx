@@ -953,3 +953,66 @@ describe("a popover's title and description take the dialog's gaps", () => {
     expect(computed(bar, "margin-bottom")).toBe(tokenOn(bar, "--layout-space-6"));
   });
 });
+
+/**
+ * TOOLBAR, SCROLLAREA, TOOLBAR (2026-12-05, from the screen loop): the last thing in the scroller
+ * can scroll clear of the floating action row; a later popover rule had taken that room back.
+ */
+describe("a popover's last field can scroll clear of its action row", () => {
+  it("scrolled to the end, the last line sits above the action row", async () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger render={<button type="button">Open</button>} />
+        <PopoverContent>
+          <Toolbar>
+            <ToolbarTitle render={<PopoverTitle />}>Filters</ToolbarTitle>
+          </Toolbar>
+          <ScrollArea>
+            {Array.from({ length: 60 }, (_, i) => (
+              <p key={i} data-last={i === 59 ? "" : undefined}>Filter {i + 1}</p>
+            ))}
+          </ScrollArea>
+          <Toolbar aria-label="Actions">
+            <ToolbarButton emphasis="loud" data-action>Apply</ToolbarButton>
+          </Toolbar>
+        </PopoverContent>
+      </Popover>,
+    );
+    await vi.waitFor(() => expect(document.querySelector("[data-action]")).not.toBeNull());
+    const viewport = document.querySelector<HTMLElement>(".kui-popover-popup .kui-floating-body > .kui-scroll-area > .kui-scroll-viewport")!;
+    viewport.scrollTop = viewport.scrollHeight;
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    const last = document.querySelector<HTMLElement>("[data-last]")!.getBoundingClientRect();
+    const action = document.querySelector<HTMLElement>("[data-action]")!.getBoundingClientRect();
+    expect(last.bottom, "the last line is under the action row").toBeLessThanOrEqual(action.top);
+  });
+});
+
+describe("who opened it decides where focus lands (2026-12-06, `popover-no-initialfocus`)", () => {
+  const ui = (
+    <Popover>
+      <PopoverTrigger render={<Button />}>Guests</PopoverTrigger>
+      <PopoverContent aria-label="Guests">
+        <input aria-label="Adults" defaultValue="2" />
+      </PopoverContent>
+    </Popover>
+  );
+  const until = async (ok: () => boolean) => {
+    for (let i = 0; i < 60 && !ok(); i++) await new Promise((r) => setTimeout(r, 16));
+  };
+
+  it("a pointer open focuses the panel, so no field shows a ring", async () => {
+    mounted(ui, { theme: {} });
+    await userEvent.click(page.getByRole("button", { name: "Guests" }));
+    await until(() => document.activeElement?.classList.contains("kui-popover-popup") ?? false);
+    expect(document.activeElement?.classList.contains("kui-popover-popup"), "a pointer open focused a control").toBe(true);
+  });
+
+  it("a keyboard open focuses the first control", async () => {
+    mounted(ui, { theme: {} });
+    (document.querySelector("button") as HTMLButtonElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await until(() => document.activeElement?.getAttribute("aria-label") === "Adults");
+    expect(document.activeElement?.getAttribute("aria-label"), "a keyboard open left the first control unfocused").toBe("Adults");
+  });
+});

@@ -1,0 +1,45 @@
+/* Search (§44; PLAN piece 1). The field is TextField's or SearchField's, the panel is
+   SearchField's and the narrow full page is Command's, so almost nothing is stated here: the
+   root, the gap in the trailing slot, and the empty message. */
+
+/* The root holds one field and fills the width its parent gives it, as a field above a list
+   does. It carries the search's answer (`data-search-results`) for the search check. */
+.kui-search {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.kui-search > .kui-field {
+  inline-size: 100%;
+}
+
+/* The field is a search box, so the browser draws its own clear button inside it. Kookie's
+   clear button already sits in the trailing slot, so the browser's one is hidden: one clear
+   button, never two. */
+.kui-search input[type="search"]::-webkit-search-cancel-button,
+.kui-search input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* A spinner and the clear button can share the trailing slot; the slot sets the room
+   between them, as a parent does. */
+.kui-search .kui-field-slot[data-slot="trailing"] {
+  gap: var(--layout-space-2);
+}
+
+/* Nothing matched: one block that stands where the results were, with the room a message
+   standing alone needs (Command's empty message takes the same). Its children are the app's:
+   the sentence, the query, one way forward. Inside a panel or the full page, the results'
+   own empty seat already gives it that room, so only the page's own block pads. */
+.kui-search-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--layout-space-3);
+}
+
+.kui-search-empty[role="status"] {
+  padding-block: var(--layout-space-6);
+}

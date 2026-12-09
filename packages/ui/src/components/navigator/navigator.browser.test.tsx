@@ -9,7 +9,7 @@ import * as React from "react";
 import { describe, expect, it } from "vitest";
 
 import { mounted, until } from "../../test/browser.tsx";
-import { Shell, ShellContent, ShellPaneHeader, ShellScroll } from "../shell/shell.tsx";
+import { Shell, ShellContent, ShellPaneHeader, ShellScroll, ShellSidebar } from "../shell/shell.tsx";
 import { Toolbar, ToolbarTitle } from "../toolbar/toolbar.tsx";
 import { Dialog, DialogContent } from "../dialog/dialog.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/popover.tsx";
@@ -345,5 +345,37 @@ describe("outside a pane, the title sits under the row and the row shows it on s
     expect(Math.abs(off())).toBeLessThan(1);
     // A new screen opens at its top, not where the last one was left.
     expect(scroller().scrollTop).toBe(0);
+  });
+});
+
+/**
+ * A SIDE PANE PUTS ITS TITLE UNDER BACK (2026-12-05, Kushagra: "WE HAVE NAVIGATOR!!! WHY IS TITLE
+ * IN SAME ROW"), and a screen takes a description under its title as a Page does.
+ */
+describe("a navigator screen in a side pane", () => {
+  it("draws its title and description under the band, not beside Back", async () => {
+    const host = mounted(
+      <Shell contained style={{ height: 500 }}>
+        <ShellSidebar aria-label="Settings">
+          <Navigator
+            defaultPath={["Downloads"]}
+            root={<NavigatorScreen title="Settings"><NavigatorLink value="Downloads">Downloads</NavigatorLink></NavigatorScreen>}
+            screen={() => (
+              <NavigatorScreen title="Downloads" description="Where files go">
+                <p>Rows</p>
+              </NavigatorScreen>
+            )}
+          />
+        </ShellSidebar>
+        <ShellContent>Work</ShellContent>
+      </Shell>,
+      {},
+    );
+    const shown = () => [...host.querySelectorAll<HTMLElement>(".kui-navigator-heading")].find((h) => h.checkVisibility() && h.textContent?.includes("Downloads"));
+    expect(await until(() => shown() !== undefined)).toBe(true);
+    const heading = shown()!;
+    const back = [...host.querySelectorAll<HTMLElement>("button")].find((b) => /back|settings/i.test(b.getAttribute("aria-label") ?? b.textContent ?? "") && b.checkVisibility())!.getBoundingClientRect();
+    expect(heading.getBoundingClientRect().top, "the title sits in Back's row").toBeGreaterThanOrEqual(back.bottom - 0.5);
+    expect(heading.textContent).toContain("Where files go");
   });
 });

@@ -58,3 +58,18 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+/* A LINK RENDERED AS A BUTTON (2026-12-06, the loop's `link-as-button-chrome`: Apple Store's and
+   Stripe's text actions, such as "Remove" in a bag, are buttons that read as links). The browser
+   gives a <button> its own border, fill, padding and font; a link has none of them, so they are
+   taken back here and the element reads as the words around it. */
+button.kui-link {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+}

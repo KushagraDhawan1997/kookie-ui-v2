@@ -90,6 +90,29 @@ import {
   PopoverTitle,
   PopoverTrigger,
   Progress,
+  RangeBar,
+  Artwork,
+  Chart,
+  ColorField,
+  DatePicker,
+  MapView,
+  MapPin,
+  MapCallout,
+  Section,
+  Rating,
+  Search,
+  SearchEmpty,
+  SearchItem,
+  SearchField,
+  SearchFieldContent,
+  SearchFieldEmpty,
+  SearchFieldInput,
+  SearchFieldItem,
+  SearchFieldList,
+  SelectionMark,
+  Facts,
+  Fact,
+  VisuallyHidden,
   Row,
   Radio,
   RadioGroup,
@@ -135,6 +158,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableRowButton,
   Text,
   SplitButton,
   ButtonGroup,
@@ -1006,6 +1030,20 @@ function ContextMenuSection() {
   );
 }
 
+function CodeBlockLogSection() {
+  // GitHub Actions' job log: numbered lines, the searched word marked.
+  const log = `Run pnpm test
+> vitest run
+ FAIL src/cart.test.ts > applies the discount once
+AssertionError: expected 90 to be 81
+Error: Process completed with exit code 1.`;
+  return (
+    <CodeBlock lineNumbers={41} mark="fail">
+      {log}
+    </CodeBlock>
+  );
+}
+
 function CodeBlockSection() {
   const source = `export function App() {
   return (
@@ -1499,6 +1537,226 @@ function PopoverSection() {
           </Popover>
         </HostileBed>
       </Demo>
+    </Stack>
+  );
+}
+
+function ArtworkSection() {
+  // Album covers in a grid: one loaded, one wide, one that never loads and keeps its shape.
+  return (
+    <Grid columns="3" gap="5">
+      <Artwork src="/weather/sky-cumulus.jpg" />
+      <Artwork src="/living-room.jpg" ratio="16/9" />
+      <Artwork src="/missing.jpg" />
+    </Grid>
+  );
+}
+
+function ChartSection() {
+  // One series as bars (a count per five minutes) and as a line (a price over a week).
+  return (
+    <Grid columns="2" gap="5">
+      <Chart aria-label="Errors every five minutes" values={[12, 18, 9, 22, 30, 26, 41, 38]} labels={["10:00", "10:35"]} />
+      <Chart kind="line" tone="blue" aria-label="Price this week" values={[182, 179, 185, 191, 188]} labels={["Mon", "Fri"]} />
+    </Grid>
+  );
+}
+
+function ColorFieldSection() {
+  // Figma's fill and stroke: a colour, and a white one that still has an edge.
+  return (
+    <Stack gap="3">
+      <ColorField aria-label="Fill" defaultValue="#1e88e5" />
+      <ColorField aria-label="Stroke" defaultValue="#ffffff" />
+    </Stack>
+  );
+}
+
+function DatePickerSection() {
+  // Asana's due date: one chosen, one still empty.
+  return (
+    <Stack gap="3">
+      <DatePicker aria-label="Due date" defaultValue="2026-12-18" />
+      <DatePicker aria-label="Start date" placeholder="No start date" />
+    </Stack>
+  );
+}
+
+function MapViewSection() {
+  // Airbnb's search map: prices as pins, the picked one loud, its card above it.
+  return (
+    <div style={{ blockSize: 320 }}>
+      <MapView src="/map-sample.svg" alt="Map of stays">
+        <MapPin x={0.3} y={0.38}>€120</MapPin>
+        <MapPin x={0.68} y={0.46} selected>€95</MapPin>
+        <MapPin x={0.5} y={0.2} aria-label="Time Out Market" />
+        <MapCallout x={0.68} y={0.46}>Alfama loft</MapCallout>
+      </MapView>
+    </div>
+  );
+}
+
+function SectionSection() {
+  // An inspector's parts: one with an add action, one without; the column sets the gap.
+  return (
+    <Stack gap="6">
+      <Section title="Layer">
+        <TextField aria-label="Name" defaultValue="Rectangle 1" />
+      </Section>
+      <Section title="Fill" actions={<Button iconOnly emphasis="quiet" tone="neutral" aria-label="Add fill">+</Button>}>
+        <ColorField aria-label="Fill colour" defaultValue="#d9d9d9" />
+      </Section>
+    </Stack>
+  );
+}
+
+function RatingSection() {
+  // The App Store's score line, and Booking's amber stars.
+  return (
+    <Stack gap="3">
+      <Text size="2">4.6 <Rating value={4.6} /> 2,318 ratings</Text>
+      <Text size="3"><Rating value={4} tone="amber" /></Text>
+    </Stack>
+  );
+}
+
+function SearchSection() {
+  // Claude's chat history (a field above the list) and Perplexity's stock search (results drop
+  // down under the field); the empty message a search shows when nothing matched.
+  const stocks = [
+    { value: "AAPL", label: "Apple Inc." },
+    { value: "ORCL", label: "Oracle Corporation" },
+  ];
+  return (
+    <Stack gap="5" style={{ maxWidth: "24rem" }}>
+      <Search results="page" label="Search chats" placeholder="Search your chats" defaultQuery="build" />
+      <Search
+        results="dropdown"
+        label="Search stocks"
+        placeholder="Search for stocks"
+        items={stocks}
+        renderItem={(stock) => (
+          <SearchItem key={stock.value} value={stock} render={<a href={`#${stock.value}`} />}>
+            {stock.label}
+          </SearchItem>
+        )}
+        empty={<SearchEmpty>No stock matches.</SearchEmpty>}
+      />
+      <SearchEmpty>
+        <Text>No chats match “zzz”.</Text>
+      </SearchEmpty>
+    </Stack>
+  );
+}
+
+function SearchFieldSection() {
+  // Stripe's dashboard search: free text, pages suggested under it.
+  const pages = ["Payments", "Payouts", "Balances", "Customers", "Products", "Invoices"];
+  return (
+    <SearchField items={pages} defaultValue="pay">
+      <SearchFieldInput aria-label="Search" placeholder="Search" />
+      <SearchFieldContent>
+        <SearchFieldEmpty>No results</SearchFieldEmpty>
+        <SearchFieldList>
+          {(page: string) => (
+            <SearchFieldItem key={page} value={page}>
+              {page}
+            </SearchFieldItem>
+          )}
+        </SearchFieldList>
+      </SearchFieldContent>
+    </SearchField>
+  );
+}
+
+function SelectionMarkSection() {
+  // Figma's canvas: the selected layer's box, handles and size; and a button marked in place.
+  return (
+    <Stack gap="6">
+      <Box position="relative" width="320px" height="200px" style={{ background: "var(--color-ground)" }}>
+        <Box position="absolute" style={{ left: 60, top: 50, width: 200, height: 80, background: "var(--color-track)" }} />
+        <SelectionMark x={60} y={50} width={200} height={80} label="200 × 80" />
+      </Box>
+      <Flex gap="3">
+        <SelectionMark>
+          <Button emphasis="loud">Start free</Button>
+        </SelectionMark>
+        <Button>See pricing</Button>
+      </Flex>
+    </Stack>
+  );
+}
+
+function FactsSection() {
+  // Finder's Get Info, and Apple Maps' place card facts row.
+  return (
+    <Stack gap="6">
+      <Facts>
+        <Fact label="Kind">PDF document</Fact>
+        <Fact label="Size">2.4 MB on disk</Fact>
+        <Fact label="Where">Macintosh HD, Users, maya, Documents</Fact>
+      </Facts>
+      <Facts direction="across">
+        <Fact label="Hours">Open</Fact>
+        <Fact label="Ratings">94% (312)</Fact>
+        <Fact label="Cost">$$</Fact>
+        <Fact label="Distance">0.3 mi</Fact>
+      </Facts>
+    </Stack>
+  );
+}
+
+function VisuallyHiddenSection() {
+  // Fantastical's week grid: the hour column's heading is blank, and a screen reader hears "Hour".
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>
+            <VisuallyHidden>Hour</VisuallyHidden>
+          </TableHead>
+          <TableHead>Mon</TableHead>
+          <TableHead>Tue</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        <TableRow>
+          <TableCell>9 AM</TableCell>
+          <TableCell>Design review</TableCell>
+          <TableCell />
+        </TableRow>
+      </TableBody>
+    </Table>
+  );
+}
+
+function RangeBarSection() {
+  // Apple Weather's ten-day column: every bar on one shared scale, the dot on today only.
+  const days = [
+    { day: "Today", min: 9, max: 17, now: 13 },
+    { day: "Tue", min: 7, max: 15 },
+    { day: "Wed", min: 11, max: 21 },
+  ];
+  return (
+    <Stack gap="3">
+      {days.map((d) => (
+        <Row
+          key={d.day}
+          render={<div />}
+          trailing={
+            <RangeBar
+              min={d.min}
+              max={d.max}
+              low={6}
+              high={22}
+              {...(d.now === undefined ? {} : { current: d.now })}
+              aria-label={`Low ${d.min}°, high ${d.max}°`}
+            />
+          }
+        >
+          {d.day}
+        </Row>
+      ))}
     </Stack>
   );
 }
@@ -2433,6 +2691,23 @@ function TableSection() {
               </TableBody>
             </Table>
           </Card>
+        </Box>
+      </Demo>
+      {/* A pressable row: one tab stop, the whole row fills on hover, the selected row keeps
+          the fill and its text stays ink. */}
+      <Demo label="Rows you can press — the second is selected">
+        <Box maxWidth="40rem">
+          <Table size="2">
+            <TableBody>
+              {TABLE_ROWS.map(([id, customer, , amount], i) => (
+                <TableRowButton key={id} selected={i === 1}>
+                  <TableCell>{id}</TableCell>
+                  <TableCell>{customer}</TableCell>
+                  <TableCell align="end">{amount}</TableCell>
+                </TableRowButton>
+              ))}
+            </TableBody>
+          </Table>
         </Box>
       </Demo>
     </Stack>
@@ -3626,6 +3901,7 @@ export const SECTIONS: { id: string; name: string; body: React.ReactNode; standa
   { id: "checkbox", name: "Checkbox", body: <CheckboxSection /> },
   { id: "code", name: "Code and Kbd", body: <CodeSection /> },
   { id: "code-block", name: "CodeBlock", body: <CodeBlockSection /> },
+  { id: "code-block-log", name: "CodeBlock log", body: <CodeBlockLogSection /> },
   ported("combobox"),
   { id: "context-menu", name: "ContextMenu", body: <ContextMenuSection /> },
   ported("alert-dialog"),
@@ -3648,6 +3924,19 @@ export const SECTIONS: { id: string; name: string; body: React.ReactNode; standa
   { id: "message-scroller", name: "Message scroller", body: <MessageScrollerSection /> },
   { id: "popover", name: "Popover", body: <PopoverSection /> },
   { id: "progress", name: "Progress", body: <ProgressSection /> },
+  { id: "range-bar", name: "RangeBar", body: <RangeBarSection /> },
+  { id: "artwork", name: "Artwork", body: <ArtworkSection /> },
+  { id: "chart", name: "Chart", body: <ChartSection /> },
+  { id: "color-field", name: "ColorField", body: <ColorFieldSection /> },
+  { id: "date-picker", name: "DatePicker", body: <DatePickerSection /> },
+  { id: "map-view", name: "MapView", body: <MapViewSection /> },
+  { id: "section", name: "Section", body: <SectionSection /> },
+  { id: "rating", name: "Rating", body: <RatingSection /> },
+  { id: "search", name: "Search", body: <SearchSection /> },
+  { id: "search-field", name: "SearchField", body: <SearchFieldSection /> },
+  { id: "selection-mark", name: "SelectionMark", body: <SelectionMarkSection /> },
+  { id: "facts", name: "Facts", body: <FactsSection /> },
+  { id: "visually-hidden", name: "VisuallyHidden", body: <VisuallyHiddenSection /> },
   { id: "radio", name: "Radio", body: <RadioSection /> },
   { id: "row", name: "Row", body: <RowSection /> },
   { id: "scroll-area", name: "Scroll area", body: <ScrollAreaSection /> },

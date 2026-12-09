@@ -317,7 +317,7 @@ export const BLOCKS: readonly BlockEntry[] = [
        more paper (the package's own warning fired: a Card inside a Card). */
     usagePane: false,
     blurb:
-      "A live component and its source code, shown as one figure. If the example has more than one file, each file gets a tab. A ground holds the running component on paper, with its code below it. Thus the pair looks like one thing and its source, not like two unrelated boxes. This arrangement follows the rule of the system for grounds and objects. The surface sizes give the ground larger corners than the paper, so you do not pick a number. The code half is the full code-sample block, so it includes annotations, the copy button, line numbers and the line limit. If the example is already a panel, say so, because a card on paper is the problem that this figure avoids.",
+      "A live component and its source code, shown as one box. The top of the box is the preview, edge to edge, and the code sits under it. The copy button and any settings float over the preview's top right corner. If the example has more than one file, a segmented control above the code picks the file, with its copy button beside it. The code half is the full code-sample block, so it includes annotations, line numbers and the line limit. If the example is already a card, say so, and the preview stays grey so the card is the only one.",
     /* `file-tabs.tsx` joined on 2026-09-01: the code half takes tabs when a block is several
        files, and the state that picks one is a client component, so it is the specimen's second
        file rather than the code sample's. Which also means this block now documents itself with

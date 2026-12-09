@@ -297,3 +297,50 @@
   padding-inline: var(--kui-atom-inset);
   padding-block: 0;
 }
+
+/* A GLYPH ON A LINE OF WORDS CENTRES ON THE WORDS (2026-12-05, Kushagra, of a card's icon beside
+   its title: "THE FUCKING ICON <> TITLE ARENT CENTER ALIGNED VERTICALLY"). An inline icon stands
+   on the baseline like a letter with no descender, so its middle sat about a seventh of the
+   size above the words' middle, and beside a title in a row it read high. Lowered by an eighth
+   of the type size, a 1em glyph's middle lands on the middle of the lowercase and capital line,
+   the same nudge every icon set documents for text. */
+.kui-type svg:not(.kui-control svg) {
+  vertical-align: -0.125em;
+}
+
+/* A LINE LIMIT (2026-12-06, the screen loop: a list row's preview wrapped in full where every
+   platform cuts it at two lines; ranked first among the library's missing pieces). One line cuts
+   with an ellipsis on one line; more lines clamp the block. */
+.kui-text[data-lines] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* One line is a plain ellipsis, which holds in a flex row too, where a clamped box was given
+   another display and the cut never applied (2026-12-06, the screen loop). */
+.kui-type.kui-text[data-lines="1"] {
+  display: block;
+  min-inline-size: 0;
+  /* Its smallest width is nothing, so a long name never widens its pane; in a row it takes the
+     room the row has (2026-12-06, the screen loop: a sidebar scrolled 35px sideways). */
+  contain: inline-size;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.kui-text[data-lines="2"] {
+  -webkit-line-clamp: 2;
+}
+.kui-text[data-lines="3"] {
+  -webkit-line-clamp: 3;
+}
+/* Beside a line that cuts, the other words in the row keep their size (2026-12-06, the screen
+   loop: a list row's time wrapped to "9:47 / AM" beside a long name). The line that can cut is the
+   one that gives way; its neighbours never shrink. */
+.kui-text[data-lines] ~ .kui-text:not([data-lines]),
+.kui-text:not([data-lines]):has(~ .kui-text[data-lines]) {
+  flex-shrink: 0;
+}
+

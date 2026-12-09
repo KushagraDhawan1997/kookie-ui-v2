@@ -16,12 +16,10 @@
  * Everything else the ecosystem ships is another component wearing this one's name (code
  * groups are Tabs; preview is the Example frame) or decoration (window chrome, icons).
  *
- * THE CHROME'S SHAPE: the NAME sits outside, a sibling row aligned to the code with the
- * pane's own inset token (`--surface-p-N`); the ACTIONS float over the pane — copy top-right,
- * expand bottom-centre — as
- * GLASS (`backdrop`, the theme's material: the docs Theme runs `material="3"`), at
- * Button's own medium default, because a floating control over content is exactly what the
- * material defends. No gradient — a scrollable well with a scrollbar already says "more".
+ * THE CHROME'S SHAPE: a NAME is the title of a Toolbar above the code, with the copy button at
+ * its end, both on the box's outer line. With no name, the copy button is a Toolbar of its own
+ * floating over the code's top-right corner. Show all floats bottom-centre. All of it is GLASS
+ * (`backdrop`), because the controls float over code or sit in the box's band.
  * SIZE PRICES EVERYTHING — pane, code step, label, copy and expand buttons all ride one
  * index — the ownership rule (§25, §30).
  *
@@ -44,13 +42,10 @@ import "./code.css";
 
 import * as React from "react";
 import {
-  Box,
-  Code,
   CodeBlock,
   type Size,
   Surface,
   Toolbar,
-  ToolbarGroup,
   ToolbarTitle,
 } from "@kushagradhawan/kookie-ui-react";
 
@@ -139,10 +134,139 @@ export type CodeSampleProps = {
   hosted?: boolean;
 };
 
+/**
+ * WHICH PART OF A PANEL EACH COMPONENT IS, so a reader can scan a sample's anatomy: the pane,
+ * its toolbar, its header and its body. A component name in the code takes its part's colour
+ * from `--kd-part-<part>` (`code.css`).
+ * With no colour stated, or for a name not listed here, it keeps the theme's colour.
+ */
+export const CODE_PARTS: Record<string, "padding" | "toolbar" | "header" | "body"> = {
+  Dialog: "padding",
+  DialogContent: "padding",
+  AlertDialog: "padding",
+  AlertDialogContent: "padding",
+  Card: "padding",
+  Sheet: "padding",
+  SheetContent: "padding",
+  Popover: "padding",
+  PopoverContent: "padding",
+  Toolbar: "toolbar",
+  ToolbarTitle: "toolbar",
+  ToolbarButton: "toolbar",
+  ToolbarGroup: "toolbar",
+  DialogClose: "toolbar",
+  SheetClose: "toolbar",
+  PopoverClose: "toolbar",
+  DialogTitle: "header",
+  DialogDescription: "header",
+  AlertDialogTitle: "header",
+  AlertDialogDescription: "header",
+  SheetTitle: "header",
+  SheetDescription: "header",
+  PopoverTitle: "header",
+  PopoverDescription: "header",
+  ScrollArea: "body",
+  Stack: "body",
+  Flex: "body",
+  Grid: "body",
+  Box: "body",
+  Field: "body",
+  FieldLabel: "body",
+  FieldDescription: "body",
+  FieldError: "body",
+  Text: "body",
+  Heading: "body",
+};
+
+/* THE REST STEPS BACK, so the component names are what a scan finds: props, values and
+   keywords take `--kd-code-quiet`, brackets `--kd-code-faint`, and a component name with no part
+   `--kd-code-plain` (`code.css`), so only the parts carry colour. With
+   neither stated, every token keeps the theme's colour. */
+const QUIET = /--code-token-(?:keyword|string|string-expression|function|link)\b/;
+const FAINT = /--code-token-punctuation\b/;
+
+function tokenColor(token: CodeLine["tokens"][number]): string | undefined {
+  const color = token.color;
+  if (!color) return color;
+  if (color.includes("--code-token-constant")) {
+    const part = CODE_PARTS[token.text];
+    return part ? `var(--kd-part-${part}, ${color})` : `var(--kd-code-plain, ${color})`;
+  }
+  if (QUIET.test(color)) return `var(--kd-code-quiet, ${color})`;
+  if (FAINT.test(color)) return `var(--kd-code-faint, ${color})`;
+  return color;
+}
+
 /** One rendered line: a block-level span carrying the author's flags as classes, so the
     theme (`code.css`) owns every colour and this file owns none. */
-function Line({ line, marker }: { line: CodeLine; marker: boolean }) {
+/**
+ * THE SPACE BETWEEN SIBLING ELEMENTS, so a sample's anatomy reads in one scan (RULES 11: the gap
+ * inside a group is at least two steps smaller than the gap around it). A gap appears only
+ * between siblings where at least one spans more than one line, a block: one-line siblings stay
+ * tight as one group. Children of a pane (Dialog, DialogContent, Card: its trigger, content,
+ * toolbars and scroll area) take the larger gap; blocks deeper inside a part take the smaller.
+ * Visual only: no line is added, so the numbers and the copy are the code's own.
+ */
+const LAYOUT = new Set(["Stack", "Flex", "Grid", "Box"]);
+
+function siblingGaps(lines: readonly CodeLine[]): Map<number, "pane" | "inner"> {
+  const text = lines.map((line) => line.tokens.map((token) => token.text).join(""));
+  const depth = (t: string) => t.length - t.trimStart().length;
+  const opens = (t: string) => /^<([A-Z][A-Za-z0-9.]*)/.exec(t.trim())?.[1];
+  const oneLine = (t: string) => {
+    const s = t.trim();
+    if (/\/>$/.test(s)) return true;
+    const both = /^<([A-Z][A-Za-z0-9.]*)\b.*<\/([A-Z][A-Za-z0-9.]*)>$/.exec(s);
+    return Boolean(both && both[1] === both[2]);
+  };
+  const gaps = new Map<number, "pane" | "inner">();
+  for (let i = 1; i < text.length; i++) {
+    if (!opens(text[i]!)) continue;
+    const d = depth(text[i]!);
+    let j = i - 1;
+    while (j >= 0 && text[j]!.trim() === "") j--;
+    if (j < 0 || depth(text[j]!) !== d) continue;
+    const prev = text[j]!.trim();
+    // The previous sibling's first line: the closest line above at this depth that opens a tag.
+    let start = j;
+    if (!opens(prev)) {
+      if (!(prev.startsWith("</") || prev === "/>")) continue;
+      start = -1;
+      for (let k = j - 1; k >= 0; k--) {
+        if (depth(text[k]!) === d && opens(text[k]!)) {
+          start = k;
+          break;
+        }
+      }
+      if (start < 0) continue;
+    } else if (!oneLine(prev)) {
+      continue; // the line above opens a parent written at this depth: not a sibling
+    }
+    const prevBlock = start !== j;
+    const thisBlock = !oneLine(text[i]!);
+    if (!prevBlock && !thisBlock) continue;
+    // The element that holds them, and the one that holds that: a layout box written straight
+    // inside a pane (a Card's Stack) is the pane's column, so its children are the pane's too.
+    const holder = (from: number, below: number) => {
+      for (let k = from; k >= 0; k--) {
+        if (depth(text[k]!) < below && opens(text[k]!)) return k;
+      }
+      return -1;
+    };
+    const p1 = holder(start - 1, d);
+    const parent = p1 < 0 ? undefined : opens(text[p1]!);
+    const p2 = p1 < 0 ? -1 : holder(p1 - 1, depth(text[p1]!));
+    const grand = p2 < 0 ? undefined : opens(text[p2]!);
+    const column = parent !== undefined && LAYOUT.has(parent) && grand !== undefined && CODE_PARTS[grand] === "padding";
+    gaps.set(i, (parent && CODE_PARTS[parent] === "padding") || column ? "pane" : "inner");
+  }
+  return gaps;
+}
+
+function Line({ line, marker, gap }: { line: CodeLine; marker: boolean; gap?: "pane" | "inner" | undefined }) {
   const classes = ["kd-line"];
+  if (gap === "pane") classes.push("kd-line-gap");
+  if (gap === "inner") classes.push("kd-line-gap-inner");
   if (line.highlight) classes.push("kd-line-highlight");
   if (line.add) classes.push("kd-line-add");
   if (line.remove) classes.push("kd-line-remove");
@@ -181,7 +305,7 @@ function Line({ line, marker }: { line: CodeLine; marker: boolean }) {
           key={index}
           className={token.word ? "kd-word" : undefined}
           style={{
-            color: token.color,
+            color: tokenColor(token),
             ...(token.italic ? { fontStyle: "italic" } : null),
           }}
         >
@@ -245,8 +369,9 @@ export function CodeSampleView({
   ].filter(Boolean);
   const className = paneClasses.length ? paneClasses.join(" ") : undefined;
 
+  const gaps = siblingGaps(lines);
   const content = lines.map((line, index) => (
-    <Line key={index} line={line} marker={diff} />
+    <Line key={index} line={line} marker={diff} gap={gaps.get(index)} />
   ));
 
   // The bound binds only when the code exceeds it BY ENOUGH TO BE WORTH A PRESS — decided
@@ -287,61 +412,10 @@ export function CodeSampleView({
      a new one has to argue its way in here. */
   const name = title ?? (lang === "bash" ? LANG_LABEL[lang] : null);
 
-  /* ONE ROW, FLOATING OVER THE CODE.
-
-     Moving it into FLOW is the wrong repair for the overlap it causes: a translucent control
-     exists to be legible with content passing behind it, so a glass row with nothing behind it
-     is decoration wearing a material's name. What is actually wrong is that the first line has
-     nowhere to rest, and the answer to that is an inset, not flow — the platform pattern, where
-     a scroll view holds a top contentInset and its content passes under a translucent toolbar.
-     The band is a safe area, not an apology.
-
-     IT SPANS THE PANE AND PADS ITSELF. The pane's inset is a READING measure — the distance
-     a line of code needs from a wall — and chrome is not reading matter, so `inset-inline`
-     reaches both walls and `p` puts a smaller number back.
-     The buttons sit closer to the edge than the code does, which is what says they belong to
-     the pane rather than to the text.
-
-     A HOSTED SAMPLE IS THE OTHER CASE and does not disagree with it. Its own box IS the code
-     column, so `inset-inline: 0` starts at the host's inset and any padding adds to it; the
-     chrome REACHES the host's wall, which is the line below. Aligning both arrangements to the
-     code is the wrong repair — one of them is already right.
-
-     `z-index` is deliberately absent, and the row is rendered AFTER the scroller instead.
-     Paint order alone does not settle it — `.kui-scroll-area` is positioned too, so the two
-     settle on DOM order — and order is the whole fix: a z-index would be the number ladder
-     §20 exists to avoid. */
-  /* AND THE BAND IS ALWAYS RESERVED, name or no name.
-
-     It was conditional: with a name at one wall and the copy button at the other the row covers
-     the whole of line 1, so line 1 needed somewhere else to be — and with only the button, the
-     argument ran, reserving a pane's width of clearance for a control in one corner puts a
-     hand's width of nothing in the top-left.
-
-     That argument is about the pixels the chrome COVERS, and a safe area is not about coverage.
-     It is the band the pane says its chrome lives in, and a reader scanning a page of fences
-     should not have to work out per fence whether the code begins under the buttons or beside
-     them. The conditional bought a little of the top-left back and paid for it with two
-     different code blocks on one page, which is the more expensive thing by a distance.
-
-     So one rule: a fence that draws chrome reserves the band for it. `bare` still reserves
-     nothing, because a bare fence draws no chrome at all — that is not the same fact wearing a
-     condition, it is the absence of the row.
-
-     `space-between` with ONE child pushes it to the START, so the empty wall has to be stated:
-     the row means "name at one wall, action at the other", and with no name there is only the
-     action, which takes the end.
-
-A TOOLBAR, NOT A `Flex`. The row was stating the alignment, the split and the air itself —
-     the three facts a Toolbar says once — and it earns the keyboard too whenever there is a
-     name, because a path here is a `CopyButton` and not a label, so this row is usually TWO
-     controls that were two separate tab stops.
-
-     The justification conditional went with it, and that is the trade rather than a win: a
-     toolbar is always `space-between`, so the empty wall is an empty child instead of a
-     different value. It is honest in the same way the old spelling was — both say "there is
-     nothing on that side" — and the toolbar cannot guess which side that is, because which
-     controls sit where is what those controls mean. */
+  /* THE COPY BUTTON, WHEN THERE IS NO NAME: a real Toolbar holding only copy, floating over
+     the code's top-right corner on the box's outer line. The code scrolls under it and starts
+     where it always does: no band is reserved. The empty first child holds the reading wall,
+     because a toolbar cannot guess which side its one control belongs on. */
   const topbar = (
     <Toolbar size="3">
       <span />
@@ -350,11 +424,16 @@ A TOOLBAR, NOT A `Flex`. The row was stating the alignment, the split and the ai
   );
 
   const named = name !== null;
-  /* HOSTED AND BARE WHEN THE FIGURE DRAWS THE BOX. A well inside a ground is the same ground
-     twice with a hairline between saying nothing, and the row over it would be a second copy
-     button under the one the figure already floats. */
+  /* A NAMED SAMPLE IS A BOX WITH A ROW: the well inside it is hosted and bare, so the box is
+     drawn once and the copy button is the row's. */
   const wellHosted = hosted || named;
   const wellBare = bare || named;
+
+  /* THE NUMBER COLUMN IS AS WIDE AS THE LONGEST NUMBER, so the digits start on the box's text
+     line and the code starts a small step after them (see `code.css`). */
+  const digits = lineNumbers
+    ? ({ "--kd-digits": String(lines.length).length } as React.CSSProperties)
+    : undefined;
 
   const well = (
     <>
@@ -366,6 +445,7 @@ A TOOLBAR, NOT A `Flex`. The row was stating the alignment, the split and the ai
           topbar={wellBare ? undefined : topbar}
           {...(wellHosted ? { hosted: true } : {})}
           className={className}
+          style={digits}
         >
           {content}
         </Expandable>
@@ -375,6 +455,7 @@ A TOOLBAR, NOT A `Flex`. The row was stating the alignment, the split and the ai
           {...(wellBare ? {} : { topbar })}
           {...(wellHosted ? { hosted: true } : {})}
           {...(className ? { className } : {})}
+          {...(digits ? { style: digits } : {})}
         >
           {content}
         </CodeBlock>
@@ -382,46 +463,18 @@ A TOOLBAR, NOT A `Flex`. The row was stating the alignment, the split and the ai
     </>
   );
 
-  /* THE NAME IS A `Code`, IN FLOW, INSIDE THE PANE.
-
-     A file's name is not a control and not a state: it is a literal, in the same face as the
-     code under it, said once at the top of the thing it names. `Code` is the atom for exactly
-     that — mono, sized off the line it sits in, no box of its own to disagree with the row's.
-
-     WHAT IT IS NOT, and each was tried: a `Chip`, which is an atom priced for a sentence and
-     lands at neither a chrome row's height nor its step; a `CopyButton`, which makes a name
-     pressable; a TAB, which announces a list of places when there is one; and anything in the
-     TOOLBAR, which is where controls live — the name is not one, and putting it there was what
-     made it float over the first line it was naming.
-
-     IT SITS IN THE PANE WITH THE CODE, which is what the figure already does one file over
-     (`file-tabs.tsx`): the label names the code, so it belongs in the box the code is in. So a
-     named sample takes the figure's arrangement — a Surface holding the label and a HOSTED
-     well — rather than a caption stacked above a pane that draws itself. One pane either way.
-
-     The copy button floats from the FIGURE, for the reason it does with several files: a hosted
-     well has no pane of its own to float over, so the chrome hangs off the box that does. */
+  /* THE NAME IS THE ROW'S TITLE. A named sample is a box: a Toolbar first, holding the name as
+     an ordinary `ToolbarTitle` in the text face (mono at a title's size reads too big) and the
+     copy button at its end, both on the box's outer line. The code starts one padding step
+     under the row, and the box sets that gap. */
   if (name === null) return well;
 
   return (
     <Surface size={size} className="kd-figure">
-      {/* THE NAME RIDES THE CHROME ROW. Under it, the label sat a chrome's height below the
-          figure's top wall, with a band of nothing between the wall and the word naming the
-          code. The row already reaches that wall and already holds a control at its end, so the
-          label takes the start the row was leaving empty: one row, the name at one end and the
-          copy at the other, and the code directly under the thing that names it. */}
-      <Box className="kd-figure-chrome">
-        <Toolbar size="3">
-          {/* THE NAME IS THE BAND'S TITLE, IN THE CODE FACE. As plain code text in
-              the row it missed the title's air beside the copy button and could push the button
-              when it ran long. `ToolbarTitle` brings both; `render` keeps the atom, so the face
-              and the step are unchanged. */}
-          <ToolbarTitle render={<Code size={size} />}>{name}</ToolbarTitle>
-          <ToolbarGroup backdrop>
-            <CopyButton code={copyText} size="3" iconOnly />
-          </ToolbarGroup>
-        </Toolbar>
-      </Box>
+      <Toolbar size="3">
+        <ToolbarTitle>{name}</ToolbarTitle>
+        <CopyButton code={copyText} size="3" iconOnly />
+      </Toolbar>
       {well}
     </Surface>
   );

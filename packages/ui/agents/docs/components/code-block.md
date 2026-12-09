@@ -20,11 +20,13 @@ CodeBlock doesn't highlight code itself. Use any highlighter that has a CSS-vari
 
 Use `topbar` for a row at the top of the block, such as a file name and a copy button. When that row spans the full width, also set `band` so the first line of code starts below it. Use `footer` for a row at the bottom, such as a status line.
 
+For a log, set `lineNumbers` to number each line, or pass a number to start from it. Set `mark` to the words someone searched for, and every place they appear is marked. Both work when the code is plain text, not spans from a highlighter.
+
 ## Not supported
 
 - Highlighting — Every app has its own highlighter and languages, so CodeBlock doesn't bundle one. Point your highlighter's CSS-variables mode at the `--code-` variables instead.
 - A switch for wrapping — Lines always wrap at spaces, so names and paths are never split, and a line with no spaces scrolls. That works for every kind of code, so there is nothing to switch.
-- A copy button, line numbers, and a collapse — Put a copy button in `topbar`, and add line numbers in your highlighter. Long code scrolls with `maxLines` rather than collapsing, so no line is ever hidden.
+- A copy button and a collapse — Put a copy button in `topbar`. Long code scrolls with `maxLines` rather than collapsing, so no line is ever hidden.
 - `tone` and `emphasis` — A block of code has no meaning to colour and no reason to be louder than another block. The syntax colours come from your highlighter and the `--code-` variables.
 - A Card as the panel — Code is part of the page rather than an object placed on it, so the panel uses the fill of a Surface instead of a Card.
 
@@ -240,6 +242,48 @@ export default function Example() {
 }
 ```
 
+### A log
+
+A job's log with `lineNumbers`, and `mark` set to what is typed in the search field above it, so every match is marked in its line. The numbers are not copied with the code, and a long line wraps under its own code.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Search01Icon } from "@hugeicons/core-free-icons";
+import { CodeBlock, Stack, TextField, iconStroke } from "@kushagradhawan/kookie-ui-react";
+
+const LOG = `Run pnpm test
+> vitest run
+ ✓ src/price.test.ts (12 tests)
+ ✓ src/tax.test.ts (8 tests)
+ FAIL src/cart.test.ts > applies the discount once
+AssertionError: expected 90 to be 81
+ ❯ src/cart.test.ts:42:18
+Test Files  1 failed | 2 passed (3)
+Error: Process completed with exit code 1.`;
+
+// A job log: numbered lines, and the searched word marked where it appears.
+export default function Example() {
+  const [query, setQuery] = React.useState("fail");
+  return (
+    <Stack gap="3">
+      <TextField
+        aria-label="Search logs"
+        placeholder="Search logs"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        leading={<HugeiconsIcon icon={Search01Icon} strokeWidth={iconStroke} aria-hidden />}
+      />
+      <CodeBlock lineNumbers mark={query}>
+        {LOG}
+      </CodeBlock>
+    </Stack>
+  );
+}
+```
+
 ## Props
 
 Generated from the types. It lists what this component DECLARES: a prop that arrives from a shared type or from the platform is real and is not repeated here.
@@ -251,6 +295,8 @@ Generated from the types. It lists what this component DECLARES: a prop that arr
 | `className?` | `string` | Your classes, appended to the ones this component resolves rather than replacing them. |
 | `footer?` | `React.ReactNode` | Content for a row at the bottom of the block, such as an expand button or a status line. |
 | `hosted?` | `boolean` | Removes the block's own background, border and padding. |
+| `lineNumbers?` | `boolean \| number` | Numbers each line in a column before it, such as the lines of a build log. |
+| `mark?` | `string` | Marks every place this text appears, ignoring case, such as the words someone searched a log for. |
 | `maxLines?` | `number` | The maximum height of the block, in lines of code. |
 | `size?` | `"1" \| "2" \| "3" \| "4"` | The size step of the code block, from `1` to `4`. |
 | `style?` | `React.CSSProperties` | Inline styles, merged last, so your value wins over anything the component resolved. |

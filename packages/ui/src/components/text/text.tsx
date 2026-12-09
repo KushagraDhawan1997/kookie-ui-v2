@@ -38,6 +38,11 @@ export type TextProps = ComponentRefusals & Omit<
       emphasis levels then use colours from that family. Unset, the text uses the colour of
       the surface it sits on. */
   tone?: Tone;
+  /**
+   * Cuts the text off with an ellipsis after this many lines, such as a list row's one-line
+   * name or two-line preview. Leave it out to let the text wrap in full.
+   */
+  lines?: 1 | 2 | 3;
   /** Renders the text as a different element, such as a `<p>` or a `<label>`. */
   render?: RenderElement;
   className?: string;
@@ -60,6 +65,7 @@ export function Text({
   weight = "regular",
   emphasis = "loud",
   tone,
+  lines,
   render,
   className,
   style,
@@ -76,6 +82,7 @@ export function Text({
     // reads its surface's context — and stays collapsible on a loud surface, where an
     // explicit tone deliberately survives.
     "data-tone": tone,
+    "data-lines": lines,
     className: className ? `kui-type kui-text ${className}` : "kui-type kui-text",
     style,
     ...props,

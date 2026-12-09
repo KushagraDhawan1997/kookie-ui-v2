@@ -15,6 +15,8 @@ import { BrowserBar } from "../../(docs)/browser-chrome";
 import { EditorApp } from "../../(docs)/editor-app";
 import { ShootingContext } from "../../(docs)/figure-shot";
 import * as Figures from "../../(docs)/principle-figures";
+import { AgentApp } from "../../(docs)/principle-figures";
+import { ChatApp } from "../../(docs)/chat-app";
 
 type Scheme = "light" | "dark";
 
@@ -26,19 +28,38 @@ const WINDOWS: Record<string, () => React.ReactNode> = {
       <EditorApp timelineEnd />
     </Theme>
   ),
+  // The Composition figure's editor at a 14-inch screen's size, to judge it whole.
+  composition: () => (
+    <Theme size="2" material="3" className="kd-band-window kd-laptop-window">
+      <BrowserBar url="kookie.studio/chat" />
+      <ChatApp />
+    </Theme>
+  ),
+  // The Control figure's app at its real size, to judge before it is cropped into its band.
+  agent: () => (
+    <Theme size="2" material="3" className="kd-band-window kd-agent-window">
+      <BrowserBar url="kookie.studio/agent" />
+      <AgentApp />
+    </Theme>
+  ),
 };
 
 export default function Shoot() {
   const { name } = useParams<{ name: string }>();
   // The appearance is stated, not read from the page: `?theme=dark` (the script passes it).
-  const appearance: Scheme = useSearchParams().get("theme") === "dark" ? "dark" : "light";
+  const params = useSearchParams();
+  const appearance: Scheme = params.get("theme") === "dark" ? "dark" : "light";
+  // A figure whose open panel portals out at the page's scale is shot wider, so its band does not
+  // scale it down (`?width=`, the script passes it); the docs show the picture at the band's size,
+  // so its ground is drawn larger by the same ratio (`--kd-shot-scale`).
+  const width = Number(params.get("width")) || undefined;
   const window = WINDOWS[name];
   const Figure = name in Figures.PRINCIPLE_FIGURES ? (Figures as unknown as Record<string, React.ComponentType>)[name] : undefined;
   if (process.env.NODE_ENV === "production" || (!window && !Figure)) notFound();
   return (
     <ShootingContext value>
       <Theme appearance={appearance} className="kd-shoot">
-        {window ? window() : <div className="kd-figure kd-shoot-figure">{Figure && <Figure />}</div>}
+        {window ? window() : <div className="kd-figure kd-shoot-figure" style={width ? ({ inlineSize: width, "--kd-shot-scale": width / 704 } as React.CSSProperties) : undefined}>{Figure && <Figure />}</div>}
       </Theme>
     </ShootingContext>
   );

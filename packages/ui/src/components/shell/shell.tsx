@@ -49,7 +49,7 @@ import type { Size } from "../../system/axes.ts";
 import { useLensRef } from "../../system/refraction.tsx";
 import { ScrollArea, type ScrollAreaProps } from "../scroll-area/scroll-area.tsx";
 import { Notice, type NoticeProps } from "../notice/notice.tsx";
-import { GlassScope, useMaterial, themeDefaults, type SurfaceMaterial } from "../../theme/theme.tsx";
+import { BackdropContext, GlassScope, useMaterial, themeDefaults, type SurfaceMaterial } from "../../theme/theme.tsx";
 import { DEV } from "../../system/dev.ts";
 import { shellResize } from "../../tokens/config.ts";
 import { SizeScopeContext, useSize } from "../../system/size.ts";
@@ -849,6 +849,14 @@ export type ShellContentProps = ComponentRefusals & Omit<React.ComponentPropsWit
      * `size`.
      */
     size?: Size;
+    /**
+     * A picture or video that fills the pane edge to edge behind everything in it, such as a
+     * weather app's sky. The pane's bands and controls then sit over it as glass when the
+     * theme's material is glass. Pass the element itself, such as an `<img>`; it is cropped to
+     * cover the pane and hidden from screen readers. Everything over it takes the dark
+     * appearance, so words written on the picture are light, as Apple Weather's are.
+     */
+    media?: React.ReactNode;
   };
 
 /** The work area — renders `<main>`, takes whatever room the panes leave, and scrolls inside
@@ -872,6 +880,7 @@ export type ShellContentProps = ComponentRefusals & Omit<React.ComponentPropsWit
 export function ShellContent({
   flush = true,
   size: statedSize,
+  media,
   className,
   children,
   ...props
@@ -887,6 +896,11 @@ export function ShellContent({
       {...stamps}
       ref={ref}
       data-size={size}
+      // WHAT SITS ON A PICTURE TAKES THE DARK APPEARANCE (2026-12-06, the Weather example: a title
+      // in dark ink on a blue sky failed contrast). A picture is not the page's colour, so words
+      // written straight on it take light ink, as Apple Weather's do, and the glass over it is the
+      // dark glass that ink reads on. The attribute scopes the dark tokens to this pane's subtree.
+      {...(media === undefined || media === null ? {} : { "data-appearance": "dark" })}
       className={cx("kui-surface kui-region kui-shell-pane kui-shell-content", className)}
     >
       <GlassScope material={material}>
@@ -900,7 +914,21 @@ export function ShellContent({
               the arrangement by construction — a `ToolbarTitle` there can find no page and so
               always speaks for itself. */}
           <WorkAreaContext.Provider value={true}>
-            <PageScope>{children}</PageScope>
+            {media === undefined || media === null ? (
+              <PageScope>{children}</PageScope>
+            ) : (
+              <>
+                {/* A PICTURE GROUND (2026-12-06, the Weather example): the pane's own picture,
+                    behind everything in it. What sits over it is over content, so it is a
+                    backdrop region: bands and controls express the theme's material. */}
+                <div className="kui-shell-media" aria-hidden="true">
+                  {media}
+                </div>
+                <BackdropContext.Provider value={true}>
+                  <PageScope>{children}</PageScope>
+                </BackdropContext.Provider>
+              </>
+            )}
           </WorkAreaContext.Provider>
         </ShellSizeContext.Provider>
       </GlassScope>
@@ -2273,7 +2301,9 @@ function useBandMeasure(end: "start" | "end" | null): React.RefCallback<HTMLDivE
 
 export type ShellPaneHeaderProps = ComponentRefusals & Omit<React.ComponentPropsWithoutRef<"div">, "color"> & {
   /**
-   * Makes the row float over the pane's scrolling content, so the content passes behind it.
+   * The row floats over the pane's scrolling content, so the content passes behind it. On by
+   * default since 2026-12-05 (Kushagra: "TOOLBAR NEEDS TO FLOAT ON TOP DUDE SO CONTENT SCROLLS AT
+   * THE BACK!"); `float={false}` pins it above the scroller, for a pane with nothing that scrolls.
    *
    * The pane then sets `--kui-pane-inset-block-start` (or `--kui-pane-inset-block-end` for a
    * footer) to the row's height. Use it to pad content that must not go under the row. Use it with
@@ -2307,9 +2337,9 @@ function useRowsWarning(what: string): React.RefCallback<HTMLDivElement> {
 }
 
 /** A pane's own band: its children stack as rows, the first a Toolbar one control row tall at
-    the pane's index, anything after it a row under it. Pinned above the scroller, or floating
-    over it with `float`, its reach (every row) published for the pane's content to spend. */
-export function ShellPaneHeader({ className, float, ref, ...props }: ShellPaneHeaderProps & { ref?: React.Ref<HTMLDivElement> }) {
+    the pane's index, anything after it a row under it. It floats over the scroller by default,
+    its reach (every row) published for the pane's content to spend; `float={false}` pins it. */
+export function ShellPaneHeader({ className, float = true, ref, ...props }: ShellPaneHeaderProps & { ref?: React.Ref<HTMLDivElement> }) {
   const measured = useMergedRefs(ref, useBandMeasure(float ? "start" : null), useRowsWarning("ShellPaneHeader"));
   return (
     <ChromeSize>
@@ -2326,7 +2356,7 @@ export function ShellPaneHeader({ className, float, ref, ...props }: ShellPaneHe
 export type ShellPaneFooterProps = ComponentRefusals & ShellPaneHeaderProps;
 
 /** The same row at the pane's other end; with `float` it publishes `--kui-pane-inset-block-end`. */
-export function ShellPaneFooter({ className, float, ref, ...props }: ShellPaneFooterProps & { ref?: React.Ref<HTMLDivElement> }) {
+export function ShellPaneFooter({ className, float = true, ref, ...props }: ShellPaneFooterProps & { ref?: React.Ref<HTMLDivElement> }) {
   const measured = useMergedRefs(ref, useBandMeasure(float ? "end" : null), useRowsWarning("ShellPaneFooter"));
   return (
     <ChromeSize>
@@ -2576,8 +2606,8 @@ export type ShellNavItemProps = ComponentRefusals & Omit<React.ComponentPropsWit
    */
   current?: boolean;
   /**
-   * Sets the icon before the label. It uses the label's neutral colour, and the accent colour on
-   * the current row.
+   * Sets the icon before the label. It uses the label's colour, on the current row too: the
+   * row's fill is what shows it is current.
    */
   leading?: React.ReactNode;
   /**

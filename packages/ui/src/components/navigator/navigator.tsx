@@ -6,13 +6,14 @@ import * as React from "react";
 
 import { CHEVRON_BACK_PATH, DISMISS_PATH, GLYPH_VIEWBOX } from "../../system/glyphs.ts";
 import { glyphStroke } from "../../tokens/config.ts";
-import { PageScope, SpokenTitleContext, setPageCollapsed, useClaimPage, usePageScope } from "../../system/page.tsx";
+import { PageScope, SpokenTitleContext, useClaimPage, usePageScope } from "../../system/page.tsx";
 import { BAND_STEP, useSize } from "../../system/size.ts";
 import { ScrollArea } from "../scroll-area/scroll-area.tsx";
 import { ShellPaneHeader, ShellScroll, useInWorkArea } from "../shell/shell.tsx";
 import { Flex } from "../flex/flex.tsx";
 import { HostCloseContext, HostTitleContext } from "../../system/host-title.ts";
 import { Heading } from "../heading/heading.tsx";
+import { Text } from "../text/text.tsx";
 import { Page, useCollapseMarker } from "../page/page.tsx";
 import { Row, type RowProps } from "../row/row.tsx";
 import { Toolbar, ToolbarButton, ToolbarTitle } from "../toolbar/toolbar.tsx";
@@ -405,6 +406,9 @@ export function NavigatorBack(props: NavigatorBackProps) {
 export type NavigatorScreenProps = ComponentRefusals & {
   /** The screen's title. In a pane it is the page's large title; elsewhere it names the region. */
   title: string;
+  /** A line under the title, as a `Page` takes: what the screen is about, such as an app's
+   *  developer or an episode's date. */
+  description?: React.ReactNode;
   /** The screen's content, under its title. */
   children?: React.ReactNode;
   className?: string;
@@ -415,7 +419,7 @@ export type NavigatorScreenProps = ComponentRefusals & {
  * screen is a `Page`, and the pane's band carries Back and the collapsed title. Anywhere else the
  * navigator's band carries Back and this title, and the screen is only its content.
  */
-export function NavigatorScreen({ title, children, className }: NavigatorScreenProps) {
+export function NavigatorScreen({ title, description, children, className }: NavigatorScreenProps) {
   const state = useNavigatorState();
   const depth = React.use(LevelContext);
   const ownFrame = React.use(OwnFrameContext);
@@ -451,25 +455,19 @@ export function NavigatorScreen({ title, children, className }: NavigatorScreenP
   if (inPane && inWorkArea) {
     return (
       <div ref={heading} className={cls}>
-        <Page title={title}>{children}</Page>
+        <Page title={title} {...(description === undefined ? {} : { description })}>
+          {children}
+        </Page>
       </div>
     );
   }
-  if (inPane) {
-    // A SIDE PANE KEEPS ITS TITLE IN ITS BAND (2026-11-02, review: a page's 9-step title in a
-    // 240px inspector dwarfed its three rows). The screen claims the pane's title so the band's
-    // `ToolbarTitle` shows it from the start, and draws no large title of its own.
-    return (
-      <div ref={heading} className={cls}>
-        <SidePaneTitle title={title} />
-        {children}
-      </div>
-    );
-  }
-
+  // A SIDE PANE PUTS ITS TITLE UNDER BACK TOO (2026-12-05, Kushagra, of a sidebar with the
+  // title beside Back: "WE HAVE NAVIGATOR!!! WHY IS TITLE IN SAME ROW"). This reverses the
+  // 2026-11-02 side-pane rule that kept the title in the band; the heading below is the same
+  // one every other screen draws, at the navigator's own title size, not a page's.
   return (
     <div ref={heading} className={cls}>
-      <ScreenHeading title={title} />
+      <ScreenHeading title={title} description={description} />
       {children}
     </div>
   );
@@ -480,7 +478,7 @@ export function NavigatorScreen({ title, children, className }: NavigatorScreenP
  * so it names the panel. A marker at its foot tells the row when it has scrolled behind it, the
  * way a `Page` tells a pane's row.
  */
-function ScreenHeading({ title }: { title: string }) {
+function ScreenHeading({ title, description }: { title: string; description?: React.ReactNode }) {
   const store = usePageScope();
   const state = useNavigatorState();
   // Only the screen on show holds the panel's title part. A screen underneath is still in the
@@ -502,6 +500,9 @@ function ScreenHeading({ title }: { title: string }) {
         <Heading size="5" render={<h2 />}>
           {title}
         </Heading>
+      )}
+      {description === undefined || description === null ? null : (
+        <Text emphasis="medium">{description}</Text>
       )}
       <div ref={marker} className="kui-navigator-marker" aria-hidden="true" />
     </div>
@@ -555,16 +556,7 @@ function NavigatorBar() {
   );
 }
 
-function SidePaneTitle({ title }: { title: string }) {
-  const store = usePageScope();
-  useClaimPage(store, title);
-  React.useEffect(() => {
-    if (!store) return;
-    setPageCollapsed(store, true);
-    return () => setPageCollapsed(store, false);
-  }, [store]);
-  return null;
-}
+
 
 export type NavigatorLinkProps<T> = ComponentRefusals &
   Omit<RowProps, "onClick" | "trailing" | "value"> & {

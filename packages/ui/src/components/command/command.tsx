@@ -10,6 +10,7 @@ import { filled, unwrapLazy, type RenderElement } from "../../system/render.ts";
 import { rowProps } from "../../system/rows.ts";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogTrigger,
   type DialogProps,
@@ -22,6 +23,10 @@ import { useLensRef } from "../../system/refraction.tsx";
 import { GlassScope, useMaterial, themeDefaults } from "../../theme/theme.tsx";
 import { Text, type TypeSize } from "../text/text.tsx";
 import { useAppSize } from "../../system/size.ts";
+import { useWindowClass } from "../../system/window.ts";
+import { DISMISS_PATH, GLYPH_VIEWBOX } from "../../system/glyphs.ts";
+import { glyphStroke } from "../../tokens/config.ts";
+import { Toolbar, ToolbarButton } from "../toolbar/toolbar.tsx";
 
 /* ── Contexts: the size, and the items the content hands to Base UI ────────────────────── */
 
@@ -61,6 +66,20 @@ const CommandCloseContext = React.createContext<((event: Event) => void) | null>
  * React portal keeps the context, which is what `Autocomplete.Empty` needs to stay Base UI's live
  * region, and puts the element where the box it belongs to actually is.
  */
+/**
+ * The name of the Close button a narrow window's full page shows. `CommandContent` states it and
+ * `CommandInput` draws the button beside the field, because the field is the top row's first
+ * member and the caller writes it, not this file.
+ */
+const CommandCloseLabelContext = React.createContext("Close");
+
+/**
+ * What kind of search the popup is, stamped for the search check. A palette, unless `Search`
+ * borrows this covering page for its narrow dropdown. Internal: the package index does not
+ * export it.
+ */
+export const CommandResultsContext = React.createContext<"palette" | "dropdown">("palette");
+
 const CommandSlotContext = React.createContext<{
   slot: HTMLElement | null;
   setSlot: (node: HTMLElement | null) => void;
@@ -262,14 +281,15 @@ export function Command({ size: sizeProp, items, open, defaultOpen, onOpenChange
   );
 }
 
-/** The control that opens it. A palette usually opens on a chord instead, and then this is not
-    rendered at all — which is why it is a separate export rather than a prop. */
+/** The control that opens it. A palette always shows one, as well as any keyboard shortcut your
+    app binds, so people who don't know the shortcut can still find it. */
 export type CommandTriggerProps = ComponentRefusals & DialogTriggerProps;
 /**
  * The node that opens the palette. It is `DialogTrigger` under another name, because a palette
  * is a dialog and the trigger has nothing of its own to add.
  *
- * Most palettes are opened by a keyboard shortcut and never render one at all.
+ * Every palette has one (2026-12-07, Kushagra: "Command palette always has a visible button
+ * too, never shortcut only"). A shortcut is a second way in, never the only one.
  */
 export function CommandTrigger(props: CommandTriggerProps) {
   return <DialogTrigger {...props} />;
@@ -288,6 +308,16 @@ export type CommandContentProps = ComponentRefusals & {
    * which `filter` can't do.
    */
   onQueryChange?: (query: string) => void;
+  /**
+   * The name of the Close button. On a narrow window the palette covers the whole window as its
+   * own page, and an X at the trailing end of the field closes it. The default is "Close".
+   */
+  closeLabel?: string;
+  /**
+   * The text in the field when the palette opens. Use it when the palette continues a search
+   * that started somewhere else, such as a search field that opens this page on a phone.
+   */
+  defaultQuery?: string;
   /** A `CommandInput`, a `CommandList`, and a `CommandEmpty` for when nothing matches. */
   children: React.ReactNode;
   /** A class name for the panel. */
@@ -355,11 +385,17 @@ export function CommandContent({
   "aria-label": label,
   filter,
   onQueryChange,
+  closeLabel = "Close",
+  defaultQuery,
   children,
   className,
   style,
 }: CommandContentProps) {
   const items = React.use(CommandItemsContext);
+  // On a narrow window this popup covers the window as a full page, and says so for the search
+  // check, which reads what kind of page it is looking at.
+  const covering = useWindowClass() === "narrow";
+  const kind = React.use(CommandResultsContext);
   const [slot, setSlot] = React.useState<HTMLElement | null>(null);
   const slotValue = React.useMemo(() => ({ slot, setSlot }), [slot]);
 
@@ -367,6 +403,9 @@ export function CommandContent({
     <DialogContent
       aria-label={label}
       className={className ? `kui-command ${className}` : "kui-command"}
+      /* What kind of search this is, stamped for the search check. */
+      data-search-results={kind}
+      {...(covering ? { "data-search-cover": "" } : {})}
       {...(style !== undefined ? { style } : {})}
     >
       <Autocomplete.Root
@@ -375,6 +414,7 @@ export function CommandContent({
         autoHighlight="always"
         items={items ?? []}
         keepHighlight
+        {...(defaultQuery !== undefined ? { defaultValue: defaultQuery } : {})}
         {...(filter !== undefined ? { filter } : {})}
         {...(onQueryChange !== undefined ? { onValueChange: onQueryChange } : {})}
       >
@@ -388,7 +428,9 @@ export function CommandContent({
             veil to be a member of, and each pane below states its own. */}
         <QueryReset {...(onQueryChange !== undefined ? { report: onQueryChange } : { report: undefined })} />
         <GlassScope material="solid">
-          <CommandSlotContext.Provider value={slotValue}>{children}</CommandSlotContext.Provider>
+          <CommandCloseLabelContext.Provider value={closeLabel}>
+            <CommandSlotContext.Provider value={slotValue}>{children}</CommandSlotContext.Provider>
+          </CommandCloseLabelContext.Provider>
         </GlassScope>
       </Autocomplete.Root>
     </DialogContent>
@@ -452,7 +494,15 @@ export function CommandInput({ leading, className, ...props }: CommandInputProps
     input.focus();
   }, []);
 
-  return (
+  /* ON A NARROW WINDOW THE PALETTE IS ITS OWN PAGE (2026-12-08), and a page needs a way out a
+     finger can reach: Kookie's Close, the X at the trailing end of the top row (RULES.md 1), not
+     a "Cancel" word. Whether the button EXISTS is a question about the window, which only the hook
+     can answer in code (§18: a class picks components); how the page LOOKS is command.css's
+     narrow block. `null` on the server draws no button, and the first client render answers. */
+  const narrow = useWindowClass() === "narrow";
+  const closeLabel = React.use(CommandCloseLabelContext);
+
+  const pane = (
     <div
       ref={ref}
       className="kui-surface kui-overlay kui-command-search"
@@ -504,6 +554,24 @@ export function CommandInput({ leading, className, ...props }: CommandInputProps
           }
         />
       </GlassScope>
+    </div>
+  );
+
+  if (!narrow) return pane;
+  return (
+    <div className="kui-command-top">
+      {pane}
+      <Toolbar backdrop>
+        <DialogClose
+          render={
+            <ToolbarButton iconOnly aria-label={closeLabel}>
+              <svg viewBox={GLYPH_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+                <path d={DISMISS_PATH} stroke="currentColor" strokeWidth={glyphStroke} strokeLinecap="round" />
+              </svg>
+            </ToolbarButton>
+          }
+        />
+      </Toolbar>
     </div>
   );
 }

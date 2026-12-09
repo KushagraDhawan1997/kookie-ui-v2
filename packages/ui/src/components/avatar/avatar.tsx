@@ -31,7 +31,8 @@ export type AvatarProps = ComponentRefusals & Omit<React.ComponentPropsWithoutRe
   alt?: string;
   /**
    * The content that shows when there is no picture, usually initials. Unset, the avatar
-   * shows a person icon. A string scales with the avatar. Other content shows as you give it.
+   * shows a person icon. A string scales with the avatar, and so does an icon, at the person
+   * icon's size: use it for a row that is not a person, such as "Anyone with the link".
    */
   fallback?: React.ReactNode;
   /**

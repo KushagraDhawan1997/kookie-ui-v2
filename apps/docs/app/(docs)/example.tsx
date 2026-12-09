@@ -7,6 +7,8 @@ import { tokenize } from "../../blocks/highlight";
 import { EXAMPLES } from "../../examples";
 import { controlsFor, inlineControls, slotKey, slotStates } from "./controls";
 import { Playground } from "./playground";
+import { LanguagePane, LanguagePicker, LanguageSwitch } from "./language-switch";
+import { LANGUAGE_SETS } from "./language-sets";
 
 /**
  * A live specimen and its source, from ONE file.
@@ -60,7 +62,8 @@ export type ExampleProps = {
  * box that holds full-size controls is a Card), so wrapping one puts a pane in a pane.
  */
 export const rootsOwnPane = (source: string): boolean =>
-  !opensAnOverlay(source) && /<(Card|Composer|RowGroup)\b/.test(source);
+  // MapCallout is a Card standing on the map, so a map example brings its own pane.
+  !opensAnOverlay(source) && /<(Card|Composer|RowGroup|MapCallout)\b/.test(source);
 
 /**
  * AN EXAMPLE THAT PAINTS A PICTURE BEHIND ITS CONTROLS hands the picture to the figure
@@ -97,6 +100,25 @@ export async function Example({ name, quiet }: ExampleProps) {
     // writing the file.
     throw new Error(`No example named "${name}". Add examples/${name}.tsx and register it.`);
   }
+  const languages = quiet ? undefined : LANGUAGE_SETS[name];
+  if (languages) {
+    return (
+      <LanguageSwitch languages={languages.map(({ code, label }) => ({ code, label }))}>
+        {languages.map(({ code, example }) => {
+          const Each = EXAMPLES[example]!;
+          const each = readExampleSource(example);
+          return (
+            <LanguagePane key={code} code={code}>
+              <Specimen sources={[{ code: each, lang: "tsx" }]} pane={!rootsOwnPane(each)} controls={<LanguagePicker />} {...picture(each)}>
+                <Each />
+              </Specimen>
+            </LanguagePane>
+          );
+        })}
+      </LanguageSwitch>
+    );
+  }
+
   const source = readExampleSource(name);
   // A picture the figure paints for the example comes off the example's own box (see
   // `stagePicture`); the wrapper takes no box of its own.

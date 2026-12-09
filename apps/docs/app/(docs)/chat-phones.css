@@ -1,0 +1,127 @@
+/* THE COMPOSITION FIGURE'S PHONES (chat-phones.tsx), ported from the site's stage. */
+
+.kd-cp-wide {
+  inline-size: 100%;
+}
+
+.kd-cp-message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-4);
+}
+
+.kd-cp-photo {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: calc(10 * var(--space-7));
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-surface-1);
+}
+
+.kd-cp-rule {
+  flex: 1;
+}
+
+.kd-cp-replies-link {
+  inline-size: fit-content;
+}
+
+
+
+/* Base UI gives the scroll content a fit-content minimum, so one long line widened the pane
+   (the site's own gotcha, CLAUDE.md). */
+.kd-cp-shell .kui-shell-scroll > * > .kui-scroll-content {
+  min-inline-size: 0 !important;
+}
+
+.kd-cp-inbox-row {
+  inline-size: 100%;
+}
+
+.kd-cp-phone-shell {
+  flex: 1;
+  min-block-size: 0;
+}
+
+/* Content starts below the floating header and ends above the floating footer. */
+.kd-cp-phone-clear {
+  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-p)) calc(var(--kui-pane-inset-block-end, 0px) - var(--kui-sf-p) + var(--space-4));
+}
+
+/* An inbox row is two lines: the name, and the last message cut to one line. */
+.kd-cp-inbox-row {
+  block-size: auto;
+  padding-block: var(--space-3);
+}
+
+.kd-cp-inbox-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.kd-cp-one-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The unread count: the accent's one mark per row, a pill a line high. Read rows keep the space. */
+.kd-cp-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--line-height-2);
+  block-size: var(--line-height-2);
+  padding-inline: var(--space-2);
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-9);
+  color: var(--accent-contrast);
+  font: 500 var(--font-size-1) / 1 var(--font-body);
+}
+
+.kd-cp-count[data-empty] {
+  visibility: hidden;
+}
+
+/* The reader's own words: at the end, on a quiet tint, no edge, as Kookie's conversation draws
+   the person's message. */
+.kd-cp-mine {
+  max-inline-size: 80%;
+  padding: var(--space-3) var(--space-4);
+  /* The row corner, as Kookie's conversation block rounds the person's message: one line still
+     reads as a capsule, and more lines keep a fixed corner instead of turning into a pill. */
+  border-radius: var(--radius-row-3);
+  background-color: var(--neutral-a3);
+}
+
+.kd-cp-room .kd-cp-photo {
+  max-inline-size: 100%;
+}
+
+
+/* The inbox shows its top; the conversation rises so its composer sits in the band, as Craft's
+   phones do, so between them the band holds both screens' work. */
+.kd-cp-phones > :last-child {
+  translate: 0 calc(-10 * var(--layout-space-7));
+}
+
+.kd-cp-annotate-wrap {
+  display: inline-flex;
+}
+
+/* The typing line starts where the composer's text starts. On one line the text follows the
+   composer's inset, the attach button at a full control's height, the gap, and the text's own
+   step of air. */
+.kd-cp-typing {
+  padding-inline-start: calc(var(--slot-inset-2) + var(--control-height-2) + 2 * var(--layout-space-2));
+}
+
+
+/* The typing line starts where the composer's text starts. On one line the text follows the
+   composer's inset, the attach button at a full control's height, the gap, and the text's own
+   step of air. */
+.kd-cp-typing {
+  padding-inline-start: calc(var(--slot-inset-2) + var(--control-height-2) + 2 * var(--layout-space-2));
+}

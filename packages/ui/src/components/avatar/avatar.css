@@ -57,8 +57,11 @@
 }
 
 /* The generic person, sized in the atom's own currency: a share of the glyph line it sits
-   in, which is a share of the box by derivation. */
-.kui-avatar-glyph {
+   in, which is a share of the box by derivation. An icon given as the fallback takes the same
+   size (2026-12-06, the loop's `no-icon-tile`: Google Docs' "Anyone with the link" row put a
+   globe in an avatar and it showed at its own size). */
+.kui-avatar-glyph,
+.kui-avatar-fallback > svg {
   inline-size: 1.5em;
   block-size: 1.5em;
 }
@@ -153,4 +156,21 @@
 }
 .kui-avatar-group > .kui-avatar + .kui-avatar {
   margin-inline-start: calc(-1lh * var(--avatar-overlap));
+}
+
+/* AN AVATAR STAYS A DISC ON A LIT ROW (2026-12-06, Kushagra on the Messages sidebar: the selected
+   Leo row lost its "L" disc). The avatar's wash and a current row's fill are the same soft step,
+   so the disc vanished into the row. On a row that is lit (current at rest) the disc takes the
+   next step up, and on a lit row under the pointer the one after, so it always stands one step
+   above whatever it sits on. */
+.kui-row[aria-current] .kui-avatar {
+  --kui-atom-fill: var(--tone-soft-hover);
+}
+@media (hover: hover) {
+  .kui-row[data-hover-lit]:hover .kui-avatar {
+    --kui-atom-fill: var(--tone-soft-hover);
+  }
+  .kui-row[aria-current][data-hover-lit]:hover .kui-avatar {
+    --kui-atom-fill: var(--tone-soft-active);
+  }
 }

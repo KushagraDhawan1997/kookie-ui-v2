@@ -80,10 +80,26 @@
      a component stylesheet may not name `data-size` — the rule that keeps this layer additive,
      and the one the first cut of this file broke. */
   max-inline-size: var(--kui-overlay-w);
+  /* THE PANEL IS ITS CONTENT'S CONTAINER (2026-12-06, the loop's "dialog sits outside the app's
+     container": a FieldRow in any dialog stacked its fields). A dialog renders in a portal, which
+     is outside the Theme's container, so the column queries a FieldRow and a Grid answer had no
+     container to ask and fell back to one column at every width. The panel's width is its own
+     (the room, capped at its size's maximum), never its content's, so it can be the container. */
+  container-type: inline-size;
   /* Base UI focuses the popup itself when a dialog opens by touch. The ring is a keyboard
      affordance for CONTROLS; a panel holding focus is a mode, and its own controls carry the
      ring — the menu popup's sentence one component over. */
   outline: none;
+}
+
+/* A DIALOG THAT HOLDS A SCROLLER STOPS AT THE WINDOW (2026-12-05, from the screen loop: the
+   whole panel scrolled unless the caller set a height by hand; RULES 31). Its ScrollArea is the
+   one box meant to scroll, and the shared layer already makes the body a column it can fill —
+   all it lacked was a ceiling to fill up to. The viewport's padded height is that ceiling, so
+   the bands above and below the scroller stay in view and only the middle moves. A dialog
+   without a scroller keeps growing and lets the viewport scroll it, as before. */
+.kui-dialog-popup:has(> .kui-dialog-body > .kui-scroll-area) {
+  max-block-size: 100%;
 }
 
 /* The corner and the width both come from the OVERLAY size join in the shared layer

@@ -128,6 +128,9 @@ function chapterMarkdown(chapter: { title: string; source: string }): string {
       fence(readExampleSource(String(name))),
     )
     .replace(/^[ \t]*<IconSizes[ \t]*\/>[ \t]*$/m, () => iconSizesMarkdown())
+    // A prompt is for the person, not the agent: an agent reading "Regroup this screen" in its
+    // own copy would act on it. Dropped with its line and the blank line after it.
+    .replace(/^[ \t]*<Prompt text="[^"]*"[ \t]*\/>[ \t]*\n(?:[ \t]*\n)?/gm, "")
     // A figure is a picture, so the twin carries what it asks the reader to look at. Spaces
     // only around the tag, never `\s`: that eats the blank lines and glues the sentence to the
     // paragraphs on either side.

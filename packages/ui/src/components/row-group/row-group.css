@@ -20,8 +20,10 @@
    sides by exactly what a text field's box does at the same size, its text inset and hairline.
    The card's inline padding is that inset, so its rows' text lands back on the edge, and a
    card and a field stacked in one column share both outer edges. */
+/* NO LONGER STICKS OUT (2026-12-05, Kushagra: "align all to the outer safe area"): the box
+   stands on the container's edge with the label and the note, and its rows' words sit inside
+   it by its own padding. */
 .kui-row-group > .kui-row-group-rows {
-  margin-inline: calc(-1 * (var(--border-width) + var(--kui-rg-pad, var(--control-px-pill-2))));
   display: flex;
   flex-direction: column;
   /* The rows bring their own air top and bottom, and a row's fill runs to the plate's edge, so
@@ -108,8 +110,26 @@
 }
 
 
-/* A text area takes the whole row (below) and keeps its fill without an edge too. */
+/* A text area takes the whole row, so the row is its box: no fill and no edge, and the row's
+   insets are its only padding (below). The one-box rule above is for one-line values at the
+   row's end; a filled text area spanning the row drew a box inside the group's box with its
+   text flush against the fill (the screen loop, 2026-12-05). */
 .kui-row-group-rows > .kui-row > [data-slot] > .kui-textarea {
+  --dress-field-fill: transparent;
+  --dress-field-fill-hover: transparent;
+  --dress-field-fill-active: transparent;
+  --dress-field-fill-solid: transparent;
+  --dress-field-fill-hover-solid: transparent;
+  --dress-field-fill-active-solid: transparent;
   --dress-field-edge: transparent;
   --kui-ct-glass-edge: transparent;
+}
+
+/* THE LABEL AND THE NOTE SIT ON THE ROWS' TEXT (2026-12-05, the screen loop, on every grouped
+   list: the label stood on the box's edge, 15px left of its rows' words; RULES 15). The box
+   stands on the pane's line, and its label and note step in by the box's own padding and
+   hairline, so a group reads as one column of words, as iOS sets a grouped list's header. */
+.kui-row-group > .kui-row-group-label,
+.kui-row-group > .kui-row-group-note {
+  padding-inline: calc(var(--kui-rg-pad, var(--control-px-pill-2)) + var(--border-width));
 }

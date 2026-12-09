@@ -886,11 +886,12 @@ describe("the body is the box that scrolls", () => {
     );
     const first = popup.querySelector<HTMLElement>("h2")!.getBoundingClientRect();
     const border = parseFloat(computed(popup, "border-left-width"));
-    // The title is the header, and the header sits on the OUTER line (2026-11-29).
+    // The title sits on the pane's one line, the inner one (2026-12-05, Kushagra: "make it stick
+    // to inner safe area"; it sat on the outer line from 2026-11-29).
     expect(
       first.left - popup.getBoundingClientRect().left - border,
       "so the content still sits in from the panel's edge",
-    ).toBeCloseTo(parseFloat(tokenOn(popup, "--kui-sf-out")), 1);
+    ).toBeCloseTo(parseFloat(inset), 1);
   });
 });
 

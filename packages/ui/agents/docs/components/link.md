@@ -10,7 +10,7 @@ Job: Go. Move to another place in the app. A leaf: it does one thing.
 
 ## Overview
 
-Use a Link to go somewhere, such as another page, a section or another site. To perform an action, such as saving or deleting, use a `Button`. A Link renders an `<a>` element, and its text stays selectable and wraps across lines like the sentence around it.
+Use a Link to go somewhere, such as another page, a section or another site. To perform an action, such as saving or deleting, use a `Button`. When the action sits in a line of text and has to read as part of it, such as Remove under an item in a bag, render the Link as a button with `render={<button type="button" />}`: it keeps the link's look and drops the browser's button styles. A Link renders an `<a>` element, and its text stays selectable and wraps across lines like the sentence around it.
 
 Without `size` and `weight`, a link matches the text around it. It uses the `accent` tone by default. Set `tone` when the destination carries a meaning, such as `destructive`, or `neutral` when the link should not draw attention.
 

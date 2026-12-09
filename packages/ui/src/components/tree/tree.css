@@ -187,8 +187,12 @@
   --kui-ct-label-color: var(--color-text);
 }
 
+/* 2026-12-06, Kushagra on Weather's sidebar ("Why is something as simple as a sidebar
+   failing"): the picked row's text turned the accent. Selection is the fill alone; the text
+   stays ink. Icon and label still share one colour. Nav row, rail square and tree row read
+   the same value, so the parity he asked for on 2026-09-02 holds. */
 .kui-tree .kui-tree-item[aria-current],
 .kui-tree .kui-tree-item:has(> .kui-tree-split-link[aria-current]),
 .kui-tree .kui-tree-item[aria-selected="true"] {
-  --kui-ct-label-color: var(--tone-current);
+  --kui-ct-label-color: var(--color-text);
 }

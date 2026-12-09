@@ -114,11 +114,29 @@ from when they close.
 - **Alert:** It closes on Escape and on its two buttons. A press outside it does nothing, so an
   accidental click can't answer the question.
 
-Every dialog, sheet and titled popover has a Close button at the trailing edge of its top band,
-even when it also has Cancel. A person should never have to hunt for the way out, and a screen
-reader user on a touch screen needs a button to leave. The band is a real `Toolbar`: Back at the
-leading edge when there is one, the title, then Close, and it sits one step closer to the panel's
-edge than the content does.
+Every dialog, sheet and titled popover has a Close button at the trailing edge of its top band.
+A person should never have to hunt for the way out, and a screen reader user on a touch screen
+needs a button to leave. The band is a real `Toolbar`: Back at the leading edge when there is
+one, the title, then Close. Its buttons sit on the panel's line, so they end on the same edge
+as the fields and the words below.
+
+A dialog has no Cancel button, because Close already does that. Its one main action sits alone
+in a toolbar at the bottom, at the trailing edge.
+
+## Writing a dialog
+
+A simple dialog writes its title in the top toolbar, beside Close. A dialog that holds more, or
+scrolls, writes its title under the toolbar instead. Add a description only when it says
+something the title doesn't. Most titles need none.
+
+A tall dialog scrolls inside. Write a `Toolbar`, then a `ScrollArea` with `fade`, then the action
+toolbar. The title and Close stay at the top, the action stays at the bottom, and only the middle
+moves. Both toolbars float over the content as it scrolls, and a title that scrolls away shows in
+the top toolbar. Put a `ToolbarTitle` with no words in the top toolbar for this. Never wire it by
+hand.
+
+Give the action row one main action in words, and at most one other. Anything else, such as
+Delete, Share or Copy, is a quiet icon button.
 
 ## Flows inside a panel
 

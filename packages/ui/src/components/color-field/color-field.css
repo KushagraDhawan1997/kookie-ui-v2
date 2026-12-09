@@ -1,0 +1,32 @@
+/* ColorField (2026-12-06): the colour as a swatch in a TextField's leading slot. The swatch is
+   an empty <svg>, so the shared icon rule gives it the slot's icon box and the code lines up with
+   the text of the fields beside it. It takes the mark's corner (a checkbox's) and a hairline
+   edge, so white on a white field still has an edge. The platform's colour input lies invisibly
+   over the slot: pressing the swatch is pressing it. */
+.kui-color-swatch {
+  box-sizing: border-box;
+  border-radius: var(--kui-ct-mark-radius);
+  border: var(--border-width) solid var(--color-border);
+  background-color: var(--kui-swatch, transparent);
+}
+
+.kui-field-slot:has(> .kui-color-native) {
+  position: relative;
+  cursor: var(--cursor-button);
+}
+
+.kui-color-native {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.kui-color-native:disabled {
+  cursor: var(--cursor-disabled);
+}

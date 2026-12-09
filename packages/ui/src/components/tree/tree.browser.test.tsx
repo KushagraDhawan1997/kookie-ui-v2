@@ -192,8 +192,9 @@ describe("selection (§33): announced by the machine, painted in the family's ow
       await userEvent.keyboard("{Enter}");
       const selected = rowsOf(tree)[0]!;
       const resting = rowsOf(tree)[1]!;
+      // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
       expect(computed(selected, "color"), `${appearance}: selected ink`).toBe(
-        colorOn(selected, "var(--tone-current)"),
+        colorOn(selected, "var(--color-text)"),
       );
       expect(computed(resting, "color"), `${appearance}: resting ink`).toBe(
         colorOn(resting, "var(--color-text)"),
@@ -210,7 +211,7 @@ describe("selection (§33): announced by the machine, painted in the family's ow
     );
     rowsOf(marked)[0]!.focus();
     await userEvent.keyboard("{Enter}");
-    expect(computed(rowsOf(marked)[0]!, "color"), "selected did not read the family").toBe(colorOn(marked, MARKER));
+    expect(computed(rowsOf(marked)[0]!, "color"), "selected still reads the family").not.toBe(colorOn(marked, MARKER));
     expect(computed(rowsOf(marked)[1]!, "color"), "the whole panel reads the family").not.toBe(colorOn(marked, MARKER));
   });
 
@@ -423,8 +424,9 @@ describe("NavTree announces as navigation, never as a tree (§33)", () => {
       const resting = [...nav.querySelectorAll<HTMLElement>("a[href]")].find(
         (a) => !a.hasAttribute("aria-current"),
       )!;
+      // 2026-12-06, Kushagra: selection is the fill alone, the text stays ink (was --tone-current).
       expect(computed(current, "color"), `${appearance}: current ink`).toBe(
-        colorOn(current, "var(--tone-current)"),
+        colorOn(current, "var(--color-text)"),
       );
       expect(computed(resting, "color"), `${appearance}: resting ink`).toBe(
         colorOn(resting, "var(--color-text)"),
@@ -440,7 +442,7 @@ describe("NavTree announces as navigation, never as a tree (§33)", () => {
     const markedResting = [...marked.querySelectorAll<HTMLElement>("a[href]")].find(
       (a) => !a.hasAttribute("aria-current"),
     )!;
-    expect(computed(within(marked, "[aria-current='page']"), "color"), "current did not read the family").toBe(
+    expect(computed(within(marked, "[aria-current='page']"), "color"), "current still reads the family").not.toBe(
       colorOn(marked, MARKER),
     );
     expect(computed(markedResting, "color"), "a resting link reads the family").not.toBe(colorOn(marked, MARKER));
@@ -800,7 +802,9 @@ describe("a nav section that is also a page: the name is the link, the arrow ope
     expect(nav.querySelectorAll("[aria-current]")).toHaveLength(1);
     const row = link.parentElement!;
     const leaf = nav.querySelector<HTMLElement>('a[href="/about"]')!;
-    expect(getComputedStyle(link).color, "the current section reads as a resting row").not.toBe(getComputedStyle(leaf).color);
+    // 2026-12-06: the fill says current, the text stays ink (Kushagra: selection is the fill alone).
+    expect(getComputedStyle(link).color, "the current section's text left the ink").toBe(getComputedStyle(leaf).color);
+    expect(getComputedStyle(row).backgroundColor, "the current section rests unpainted").not.toBe(getComputedStyle(leaf.parentElement!).backgroundColor);
     expect(row.getAttribute("data-emphasis")).toBe("medium");
   });
 

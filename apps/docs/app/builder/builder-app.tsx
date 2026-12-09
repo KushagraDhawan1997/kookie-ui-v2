@@ -1624,6 +1624,9 @@ export function BuilderApp() {
             {/* `marginInlineStart: auto` holds the run at the end in preview too, where the
                 toggle stands down and the band would otherwise start with it. */}
             <Flex align="center" gap="3" style={{ minWidth: 0, marginInlineStart: "auto" }}>
+              {/* The palette's own button, which it renders as its trigger: ⌘K and ⌘P open
+                  the same palette, this is the way in for whoever doesn't know them. */}
+              <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} ctx={ctx} adding={paletteAdding} />
               <DocumentBar state={state} dispatch={dispatch} preview={preview} />
               {/* A TOGGLE (§34, 2026-09-03): a mode you turn on, whose emphasis IS its state. */}
               <Toggle pressed={preview} onPressedChange={setPreview}>
@@ -2335,7 +2338,6 @@ export function BuilderApp() {
         </Tabs>
 
       {/* ── The editor's own dialogs ── */}
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} ctx={ctx} adding={paletteAdding} />
       <ShortcutSheet open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       {/* SIZE 4, and the code is why (2026-08-21): the export block is a `<pre>` that must
           not wrap, and moving the editor to the baseline index made its longest line — the

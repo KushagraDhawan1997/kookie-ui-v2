@@ -6,6 +6,7 @@ import * as React from "react";
 import type { Size } from "../../system/axes.ts";
 import { composeRender, slot, type RenderElement } from "../../system/render.ts";
 import { glyphStroke } from "../../tokens/config.ts";
+import { CHEVRON_FORWARD_PATH } from "../../system/glyphs.ts";
 import { useSize } from "../../system/size.ts";
 
 /**
@@ -107,7 +108,7 @@ function DisclosureGlyph({ expandable, expanded }: { expandable: boolean; expand
       {...(expanded ? { "data-expanded": "" } : {})}
     >
       <path
-        d="M6 4l4 4-4 4"
+        d={CHEVRON_FORWARD_PATH}
         stroke="currentColor"
         strokeWidth={glyphStroke}
         strokeLinecap="round"
@@ -456,7 +457,7 @@ export type NavTreeProps = ComponentRefusals & Omit<React.ComponentPropsWithoutR
   onExpandedChange?: (ids: string[]) => void;
   /**
    * The id of the node for the current page.
-   * That row gets `aria-current="page"` and shows in the accent colour. A nav tree has no selection.
+   * That row gets `aria-current="page"` and a fill; its text keeps its colour. A nav tree has no selection.
    */
   currentId?: string | null;
   /**

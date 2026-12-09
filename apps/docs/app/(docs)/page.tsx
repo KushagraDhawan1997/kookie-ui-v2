@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Box, Flex, Grid, Heading, Link as KookieLink, Page, Stack, Text } from "@kushagradhawan/kookie-ui-react";
 
-import { Hero } from "./hero";
 import { PageFrame } from "./page-frame";
 import { SECTIONS, chaptersIn } from "./chapters";
 import { ENTRIES } from "./components/registry";
@@ -109,13 +108,12 @@ export default function Home() {
           slot is not filled, so the removal is one prop and no arithmetic — the intervals
           below are the title-to-deck `6` and the block's own `10`, both of which were
           already about the title rather than about the mark. */}
-      <Box style={{ maxInlineSize: "48rem", marginInline: "auto" }}>
+      <Box mb="10" style={{ maxInlineSize: "48rem", marginInline: "auto" }}>
         <Page
           title="Kookie User Interface"
-          description="Kookie is a design system for React. It gives you components, the rules for how to use them, and tools that check your screens against those rules. It gives you one way to say what something means. You get fewer choices than you may be used to. Because of this, screens that you build months apart still look like one product."
+          description="Kookie is a strict design system for the web. You give up the choices most systems leave to you: the spacing, the sizes, where the main action goes, what a dialog becomes on a phone. In return, every screen you build, and every screen your agent builds, looks and works like one product. Kookie grows by adding rules, not options."
         />
       </Box>
-      <Hero />
       <PageFrame width="48rem">
       <Stack gap="10">
 

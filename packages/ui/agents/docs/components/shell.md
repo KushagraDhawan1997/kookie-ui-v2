@@ -1165,6 +1165,7 @@ The work area, rendered as `<main>`, which fills the space the other panes leave
 | Prop | Type | What it does |
 | --- | --- | --- |
 | `flush?` | `boolean` | Sets whether this pane joins the app frame. |
+| `media?` | `React.ReactNode` | A picture or video that fills the pane edge to edge behind everything in it, such as a weather app's sky. |
 | `size?` | `"1" \| "2" \| "3" \| "4"` | Sets the size step of the pane: its padding and the controls in it. |
 
 It also takes every prop of a `<main>`.
@@ -1289,7 +1290,7 @@ The band at the top of a pane. Its first row is a `Toolbar`, one control row tal
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `float?` | `boolean` | Makes the row float over the pane's scrolling content, so the content passes behind it. |
+| `float?` | `boolean` | The row floats over the pane's scrolling content, so the content passes behind it. |
 
 It also takes every prop of a `<div>`.
 
@@ -1299,7 +1300,7 @@ The same kind of band at the bottom of a pane, its rows stacked the same way. Wi
 
 | Prop | Type | What it does |
 | --- | --- | --- |
-| `float?` | `boolean` | Makes the row float over the pane's scrolling content, so the content passes behind it. |
+| `float?` | `boolean` | The row floats over the pane's scrolling content, so the content passes behind it. |
 
 It also takes every prop of a `<div>`.
 

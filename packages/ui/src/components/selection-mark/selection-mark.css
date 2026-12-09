@@ -1,0 +1,61 @@
+/* ── SelectionMark ─────────────────────────────────────────────────────────────────────────
+   A canvas's selection: the box on the selected thing's bounds, a handle on each corner and a
+   label hanging under it. Every value is a token: the selected-edge colour at the hairline, the
+   handles one step of space square in the accent's contrast fill, the label in the accent's
+   solid fill. It takes no pointer, so a press reaches the layer under it. */
+
+/* Wrapping: the wrapper is the thing's own box, so the mark can cover it exactly. */
+.kui-selection-mark {
+  position: relative;
+  display: inline-grid;
+}
+/* Placed: the mark is positioned in the canvas's own positioned box, and the wrapper takes no room. */
+.kui-selection-mark[data-placed] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.kui-selection-box {
+  position: absolute;
+  inset: 0;
+  outline: var(--border-width, 0px) solid var(--selected-edge, currentColor);
+  pointer-events: none;
+}
+.kui-selection-mark[data-placed] > .kui-selection-box {
+  inset: auto;
+}
+
+.kui-selection-handle {
+  position: absolute;
+  inline-size: var(--space-3, 0px);
+  block-size: var(--space-3, 0px);
+  background: var(--tone-contrast, Canvas);
+  outline: var(--border-width, 0px) solid var(--selected-edge, currentColor);
+  translate: -50% -50%;
+}
+.kui-selection-handle[data-corner^="start"] { inset-inline-start: 0; }
+.kui-selection-handle[data-corner^="end"] { inset-inline-start: 100%; }
+.kui-selection-handle[data-corner$="start"] { inset-block-start: 0; }
+.kui-selection-handle[data-corner$="end"] { inset-block-start: 100%; }
+[dir="rtl"] .kui-selection-handle {
+  translate: 50% -50%;
+}
+
+/* The label hangs centred under the box, one step of layout space below, and never wraps. Its
+   ink is the accent's contrast, so the selector is one class stronger than Text's own ink. */
+.kui-selection-box > .kui-selection-label {
+  position: absolute;
+  inset-block-start: calc(100% + var(--layout-space-3, 0px));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding-inline: var(--layout-space-2, 0px);
+  border-radius: var(--radius-control-1, 0px);
+  background: var(--tone-solid, currentColor);
+  color: var(--tone-contrast, Canvas);
+  white-space: nowrap;
+}
+[dir="rtl"] .kui-selection-label {
+  translate: 50% 0;
+}

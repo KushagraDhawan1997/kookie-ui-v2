@@ -145,8 +145,9 @@ describe("a panel places its last toolbar as it places its first (2026-11-25)", 
     const words = document.querySelector(`${selector} [data-words]`)!.getBoundingClientRect();
     expect(panel.right - action.right).toBeCloseTo(panel.right - top.right, 0);
     expect(panel.bottom - action.bottom).toBeCloseTo(top.top - panel.top, 0);
-    // One step closer to the edge than the content, which is what makes it a band.
-    expect(panel.right - action.right).toBeLessThan(panel.right - words.right);
+    // On the content's own line since 2026-12-05 (Kushagra: "make it stick to inner safe area");
+    // until then a band stood one step closer to the edge than the content.
+    expect(panel.right - action.right).toBeCloseTo(panel.right - words.right, 0);
     // And a section under the content.
     const probe = document.createElement("div");
     probe.style.inlineSize = "var(--layout-space-6)";

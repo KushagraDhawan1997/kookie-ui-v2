@@ -1,0 +1,24 @@
+/* Section (2026-12-06): a title line, then the content one label step (space 3) under it. The
+   actions sit at the end of the title line, centred on it, on the column's edge. They take no
+   height of their own, so the title line is the title's height either way, and a section with
+   an add button keeps the same title-to-content gap as one without. */
+.kui-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-3);
+  min-inline-size: 0;
+}
+
+.kui-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--layout-space-3);
+}
+
+.kui-section-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  block-size: 0;
+}

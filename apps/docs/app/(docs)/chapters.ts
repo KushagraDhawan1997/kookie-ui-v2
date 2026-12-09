@@ -21,12 +21,14 @@ import Installation from "../../content/build/installation.mdx";
 import Theming from "../../content/foundations/appearance.mdx";
 import Quickstart from "../../content/build/quickstart.mdx";
 import Agents from "../../content/build/agents.mdx";
+import LinterChapter from "../../content/build/linter.mdx";
 import Principles from "../../content/start/principles.mdx";
 import Composition from "../../content/start/composition.mdx";
 import Forms from "../../content/patterns/forms.mdx";
 import Modality from "../../content/patterns/modality.mdx";
 import Navigation from "../../content/patterns/navigation.mdx";
 import Feedback from "../../content/patterns/feedback.mdx";
+import SearchChapter from "../../content/patterns/search.mdx";
 import Color from "../../content/foundations/color.mdx";
 import Typography from "../../content/foundations/typography.mdx";
 import Icons from "../../content/foundations/icons.mdx";
@@ -165,7 +167,7 @@ export const CHAPTERS: readonly Chapter[] = [
     title: "Composition",
     section: "start",
     blurb:
-      "Correct components do not add up to a good screen on their own. These are the rules for putting them together, and the builder checks most of them for you.",
+      "Follow these steps in order to put components together into a screen. Each step says what to do, how to tell that it is done, and what usually goes wrong.",
     task: "Any screen with more than one component",
     spec: ["§15", "§11"],
     source: "start/composition.mdx",
@@ -187,10 +189,10 @@ export const CHAPTERS: readonly Chapter[] = [
     title: "Quickstart",
     section: "build",
     blurb:
-      "Build an invite dialog by answering one question at a time. Each answer picks the component.",
+      "Build a share dialog by answering one question at a time. Each answer picks the component.",
     spec: ["§3", "§15"],
     source: "build/quickstart.mdx",
-    examples: ["quickstart.dialog", "quickstart.email", "quickstart.role", "quickstart"],
+    examples: ["quickstart", "quickstart.mode", "quickstart.access", "quickstart.send"],
     Content: Quickstart,
   },
   {
@@ -202,6 +204,16 @@ export const CHAPTERS: readonly Chapter[] = [
     spec: ["§47", "§48"],
     source: "build/agents.mdx",
     Content: Agents,
+  },
+  {
+    slug: "build/linter",
+    title: "Linter",
+    section: "build",
+    blurb:
+      "The linter reads your code and reports where it breaks a Kookie rule, in your editor and for your AI agent. Each report says what to use instead.",
+    spec: ["§58"],
+    source: "build/linter.mdx",
+    Content: LinterChapter,
   },
 
   {
@@ -370,6 +382,18 @@ export const CHAPTERS: readonly Chapter[] = [
     source: "patterns/feedback.mdx",
     examples: ["feedback.loading", "feedback.import", "button.done", "feedback.tone", "feedback.notice"],
     Content: Feedback,
+  },
+  {
+    slug: "patterns/search",
+    title: "Search",
+    section: "patterns",
+    blurb:
+      "Your agent answers one question for every search: how should it work? Kookie decides the rest from the size of the window.",
+    task: "A search field, a command palette or a Search page",
+    spec: ["§44", "§18", "§27"],
+    source: "patterns/search.mdx",
+    examples: ["search.page", "search.dropdown", "command.docs-search"],
+    Content: SearchChapter,
   },
   {
     slug: "patterns/responsiveness",

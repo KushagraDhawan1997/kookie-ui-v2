@@ -1,7 +1,6 @@
 import "@kushagradhawan/kookie-ui-react/styles.css";
-import "@fontsource-variable/inter/wght.css";
-import "@fontsource-variable/inter/wght-italic.css";
-import "@fontsource-variable/inter-tight/wght.css";
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/inter/opsz-italic.css";
 import "@fontsource-variable/jetbrains-mono/wght.css";
 import "./fonts.css";
 import "./globals.css";

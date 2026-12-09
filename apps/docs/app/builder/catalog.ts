@@ -963,6 +963,91 @@ export const CATALOG: Record<string, CatalogEntry> = {
     children: "none",
     make: () => node("Progress", { value: 40, "aria-label": "Progress" }),
   },
+  Rating: {
+    family: "Indicator",
+    blurb: "A score as a row of stars, a part of one filled for a fraction. The stars take the size of the text around them.",
+    props: { value: { kind: "number", min: 0, max: 10 }, max: { kind: "number", min: 1, max: 10 }, tone },
+    children: "none",
+    make: () => node("Rating", { value: 4.6 }),
+  },
+  Artwork: {
+    family: "Type",
+    blurb: "A picture in a fixed shape, such as an album or app cover. The ratio is the shape; the width is the container's.",
+    props: { src: text, alt: text, ratio: { kind: "options", values: ["1", "4/3", "3/2", "16/9", "3/4", "2/3"], optional: true } },
+    children: "none",
+    make: () => node("Artwork", { alt: "Album cover", ratio: "1" }),
+  },
+  Facts: {
+    family: "Type",
+    blurb: "Labels with their values. Down puts each label beside its value; across puts the label above it.",
+    props: { direction: { kind: "options", values: ["down", "across"], optional: true } },
+    children: { only: ["Fact"] },
+    make: () =>
+      node("Facts", {}, {
+        children: [
+          node("Fact", { label: "Kind" }, { text: "PDF document" }),
+          node("Fact", { label: "Size" }, { text: "2.4 MB" }),
+        ],
+      }),
+  },
+  Fact: {
+    family: "Type",
+    blurb: "One label and its value.",
+    props: { label: text },
+    children: "text",
+    requiresAncestor: "Facts",
+    partOf: "Facts",
+    make: () => node("Fact", { label: "Size" }, { text: "2.4 MB" }),
+  },
+  Section: {
+    family: "Layout",
+    blurb: "A titled part of a panel, the content one label step under its title.",
+    props: { title: text },
+    children: "any",
+    make: () => node("Section", { title: "Fill" }, { children: [node("TextField", { "aria-label": "Fill" })] }),
+  },
+  ColorField: {
+    family: "Control",
+    blurb: "A colour as a hex value, with a swatch that opens the system picker.",
+    props: { size: size(), defaultValue: text, "aria-label": text, disabled: bool, backdrop: bool },
+    children: "none",
+    make: () => node("ColorField", { defaultValue: "#d9d9d9", "aria-label": "Fill colour" }),
+  },
+  DatePicker: {
+    family: "Control",
+    blurb: "A date in a field-shaped trigger that opens a month to pick from.",
+    props: { size: size(), defaultValue: text, "aria-label": text, min: text, max: text, disabled: bool },
+    children: "none",
+    make: () => node("DatePicker", { "aria-label": "Date" }),
+  },
+  MapView: {
+    family: "Surface",
+    blurb: "Pins and a callout over a map picture the app supplies. It fills its container.",
+    props: { src: text, alt: text },
+    children: { only: ["MapPin", "MapCallout"] },
+    make: () =>
+      node("MapView", { src: "/map-sample.svg", alt: "Map" }, {
+        children: [node("MapPin", { x: 0.5, y: 0.5, selected: true }, { text: "€95" })],
+      }),
+  },
+  MapPin: {
+    family: "Control",
+    blurb: "A place on the map: a glass button with a price or name, or a dot.",
+    props: { x: { kind: "number", min: 0, max: 1 }, y: { kind: "number", min: 0, max: 1 }, selected: bool },
+    children: "text",
+    requiresAncestor: "MapView",
+    partOf: "MapView",
+    make: () => node("MapPin", { x: 0.5, y: 0.5 }, { text: "€95" }),
+  },
+  MapCallout: {
+    family: "Surface",
+    blurb: "A glass card standing above a point on the map, for the picked place.",
+    props: { x: { kind: "number", min: 0, max: 1 }, y: { kind: "number", min: 0, max: 1 } },
+    children: "any",
+    requiresAncestor: "MapView",
+    partOf: "MapView",
+    make: () => node("MapCallout", { x: 0.5, y: 0.5 }, { text: "Alfama loft" }),
+  },
   Spinner: {
     family: "Indicator",
     blurb: "A busy indicator in currentColor. It takes the icon box of whatever hosts it.",
@@ -1524,6 +1609,37 @@ export const CATALOG: Record<string, CatalogEntry> = {
  * and holds the reason to a sentence).
  */
 export const EXCLUDED: { name: string; why: string }[] = [
+  {
+    name: "SearchField",
+    why: "Combobox's exclusion, for the same reason: its suggestions are DATA (`items`) shown through a render function, two value classes this canvas has no way to edit. A placeable one would be a text field that suggests nothing. Its parts are excluded with it.",
+  },
+  { name: "SearchFieldInput", why: "SearchField's exclusion, inherited: the field reads the search's own state, so outside one it is a bare input." },
+  { name: "SearchFieldContent", why: "SearchField's exclusion, inherited: the panel exists only for the field that opens it." },
+  { name: "SearchFieldList", why: "SearchField's exclusion, inherited: the list takes a render function over the suggestions array." },
+  { name: "SearchFieldItem", why: "SearchField's exclusion, inherited: a suggestion is driven by the filter inside the panel." },
+  { name: "SearchFieldEmpty", why: "SearchField's exclusion, inherited: it shows when the filter matches nothing, and there is no filter outside a search field." },
+  {
+    name: "Search",
+    why: "SearchField's exclusion, for the same reason: its results are DATA (`items`) shown through a render function, and it reads the window's size to choose between a panel and a full page, two things this canvas has no way to edit. A placeable one would be a field that finds nothing. Its parts are excluded with it.",
+  },
+  { name: "SearchItem", why: "Search's exclusion, inherited: a result is rendered by the search's own function over its `items`, so outside one it is a row with nothing to open." },
+  { name: "SearchEmpty", why: "Search's exclusion, inherited: it shows when the search matches nothing, and there is no search outside one." },
+  {
+    name: "Chart",
+    why: "A chart is its `values`, an array of numbers, and `labels`, an array of strings: DATA, the value class this canvas has no editor for. A placeable one would be an empty plot.",
+  },
+  {
+    name: "SelectionMark",
+    why: "It marks the selection on an app's own canvas, at the selected layer's position and size, which are the app's runtime geometry and not props a builder document can hold.",
+  },
+  {
+    name: "VisuallyHidden",
+    why: "It draws nothing by design, so a placed one is a node the canvas can neither show nor select. Its words belong in the label of whatever it names.",
+  },
+  {
+    name: "TableRowButton",
+    why: "A pressable row is a row whose point is its `onClick`, and a builder document holds no behaviour, which is Confirmation's exclusion. Placed, it is a TableRow, which the builder does offer.",
+  },
   {
     name: "Navigator",
     why: "A navigator is a stack of screens that opens new ones from a function of its path. A builder document is one static tree and holds no behaviour, so a placed one could only ever show its root screen. Its parts are excluded with it.",

@@ -1298,8 +1298,10 @@ describe("size prices what four documents say it prices (audit 2026-09-02)", () 
       const popup = [...document.querySelectorAll<HTMLElement>(".kui-command")].pop()!;
       const caption = popup.querySelector<HTMLElement>(".kui-command-group-label .kui-type")!;
       const row = popup.querySelector<HTMLElement>(".kui-command-item")!;
-      // The row pads itself, so the row's TEXT starts one row-inset inside its own box.
-      const rowText = row.getBoundingClientRect().left + parseFloat(computed(row, "padding-left"));
+      // The row pads itself, so the row's TEXT starts one row-inset inside its own box, after
+      // its border (2026-12-09: the border was left out here, and the caption sat that far left).
+      const rowText =
+        row.getBoundingClientRect().left + row.clientLeft + parseFloat(computed(row, "padding-left"));
       expect(
         caption.getBoundingClientRect().left,
         `size ${size}: the caption must line up with the rows it names`,
@@ -1424,12 +1426,10 @@ describe("on a narrow window the palette is NOT a sheet (§18, §24, §44 — 20
     await page.viewport(PHONE.width, PHONE.height);
     const { popup, input, field, rows } = open({ size: "2" });
 
-    // Anchored to the top: the free space is all below, which is what a sheet inverts.
-    const viewport = popup.parentElement!.getBoundingClientRect();
-    const col = popup.getBoundingClientRect();
-    const above = col.top - viewport.top;
-    const below = viewport.bottom - col.bottom;
-    expect(below, "the palette is pinned to the bottom — that is the sheet arm").toBeGreaterThan(above);
+    // The field is at the top of the window: one page inset under its top edge, never pushed
+    // down by the free space a sheet would put above it (2026-12-07, item 12).
+    const pad = parseFloat(computed(popup, "padding-top"));
+    expect(field.getBoundingClientRect().top, "the field is not at the top of the window").toBeCloseTo(pad, 0);
 
     // And the same stability claim as at every other width, measured on the phone.
     expect(rows().length).toBeGreaterThan(1);
@@ -1440,13 +1440,14 @@ describe("on a narrow window the palette is NOT a sheet (§18, §24, §44 — 20
     expect(field.getBoundingClientRect().top, "the field moved when the list narrowed").toBeCloseTo(before, 0);
   });
 
-  it("and it is still an OBJECT in the window, not the window's own width", async () => {
+  it("and it covers the window, as its own page", async () => {
     await page.viewport(PHONE.width, PHONE.height);
     const { popup } = open({ size: "2" });
     const col = popup.getBoundingClientRect();
-    // A sheet is the window's width with the viewport's gutter zeroed; this keeps both.
-    expect(col.width, "the palette spans the whole phone — the sheet arm reached it").toBeLessThan(PHONE.width);
-    expect(col.left, "and it sits on the window's edge").toBeGreaterThan(0);
+    expect(col.left, "the page starts at the window's left edge").toBeCloseTo(0, 0);
+    expect(col.top, "the page starts at the window's top edge").toBeCloseTo(0, 0);
+    expect(col.width, "the page is the window's width").toBeCloseTo(PHONE.width, 0);
+    expect(col.height, "the page is the window's height").toBeCloseTo(PHONE.height, 0);
   });
 
   it("the results pane bleeds and re-pads, so the rows stand one inset off its wall", async () => {
@@ -1936,5 +1937,37 @@ describe("a closed palette has an empty query, and it says so (§44, 2026-09-05)
     await until(() => log.at(-1) === "Ap");
     await userEvent.keyboard("{Escape}");
     expect(await until(() => log.at(-1) === ""), "the second close reported nothing").toBe(true);
+  });
+});
+
+/* ── The narrow boundary itself (2026-12-08 check, finding 4) ─────────────────────────────────
+   PLAN proof 1 asks for 768 and 820 as well as the phone. Narrow is `windowClass.narrowMax`, 48rem
+   (768px), inclusive (system/window.ts): at 768 the palette is the covering page, at 820 it is
+   the floating palette with no Close. */
+describe("on each side of the narrow boundary: 768 covers, 820 floats", () => {
+  afterEach(async () => {
+    await page.viewport(VIEWPORT.width, VIEWPORT.height);
+  });
+
+  it("at 768 the palette covers the window and shows Close", async () => {
+    await page.viewport(768, 1024);
+    const { popup } = open({ size: "2" });
+    expect(popup.hasAttribute("data-search-cover"), "768 is narrow").toBe(true);
+    const box = popup.getBoundingClientRect();
+    expect(box.left).toBeCloseTo(0, 0);
+    expect(box.top).toBeCloseTo(0, 0);
+    expect(box.width).toBeCloseTo(768, 0);
+    expect(box.height).toBeCloseTo(1024, 0);
+    expect(popup.querySelector('.kui-command-top [aria-label="Close"]'), "Close in the top row").not.toBeNull();
+  });
+
+  it("at 820 the palette floats, smaller than the window, with no Close", async () => {
+    await page.viewport(820, 1180);
+    const { popup } = open({ size: "2" });
+    expect(popup.hasAttribute("data-search-cover"), "820 is regular").toBe(false);
+    const box = popup.getBoundingClientRect();
+    expect(box.width, "it does not cover the window's width").toBeLessThan(820);
+    expect(box.left, "it stands off the window's edge").toBeGreaterThan(0);
+    expect(popup.querySelector('[aria-label="Close"]'), "no Close on a floating palette").toBeNull();
   });
 });

@@ -14,6 +14,9 @@ import { TextField } from "../text-field/text-field.tsx";
 import { Radio, RadioGroup } from "../radio/radio.tsx";
 import { Grid } from "../grid/grid.tsx";
 import { Stack } from "../stack/stack.tsx";
+import { Flex } from "../flex/flex.tsx";
+import { Button } from "../button/button.tsx";
+import { SegmentedControl, SegmentedItem } from "../segmented-control/segmented-control.tsx";
 import {
   Field,
   FieldDescription,
@@ -356,54 +359,29 @@ describe("the parts read as type, and the roles are the ones §15 already design
 });
 
 describe("the column is the whole stylesheet (§28)", () => {
-  it("the control overflows the field by its own text inset and the label does not stretch", () => {
-    /* ONE LEFT EDGE FOR THE WORDS (2026-11-26, Kushagra: "Because the field is circular, the
-       label and the FieldDescription etc align weirdly with the item inside text field"). The
-       control spanned the field exactly, so its value started its own padding further in than
-       the label above it. It now reaches outside the field by that padding on both sides. */
+  it("the control stands on the field's edge with its label, and the label does not stretch", () => {
+    /* ONE LINE (2026-12-05, Kushagra: "align all to the outer safe area ... We need to start
+       simplifying the rules", then "Actually make it stick to inner safe area"). REVERSES the
+       2026-11-26 overflow, where the box reached outside the field by its own text inset so its
+       value started on the label's line. Now the box, the label and the description share the
+       field's edge, and the value keeps the box's own padding inside it. */
     const root = mounted(unit, { theme: {} });
     const group = root.getBoundingClientRect();
     const control = within(root, ".kui-field").getBoundingClientRect();
-    const input = within(root, "input");
-    const value = input.getBoundingClientRect().left + parseFloat(getComputedStyle(input).paddingLeft);
-    const inset = value - control.left;
-    expect(inset).toBeGreaterThan(0);
-    expect(control.left).toBeCloseTo(group.left - inset, 1);
-    expect(control.right).toBeCloseTo(group.right + inset, 1);
-    // What the overflow is FOR: the value, the label and the description start on one line.
+    expect(control.left, "the box sticks out on the left").toBeCloseTo(group.left, 1);
+    expect(control.right, "the box sticks out on the right").toBeCloseTo(group.right, 1);
     const start = (el: Element) => {
       const range = document.createRange();
       range.selectNodeContents(el);
       return range.getBoundingClientRect().left;
     };
-    expect(start(within(root, "label"))).toBeCloseTo(value, 1);
-    expect(start(within(root, "p"))).toBeCloseTo(value, 1);
+    expect(start(within(root, "label"))).toBeCloseTo(group.left, 1);
+    expect(start(within(root, "p"))).toBeCloseTo(group.left, 1);
     // A stretched label would make a hit target of the empty room beside the words.
     expect(within(root, "label").getBoundingClientRect().width).toBeLessThan(group.width);
   });
 
-  it("a control that states its own size overflows by ITS padding, so the value still meets the label", () => {
-    /* Review 2026-11-26: the first cut used the field's size, and a size 1 control in a size 4
-       field sat 8px left of its label. */
-    const root = mounted(
-      <Field size="4">
-        <FieldLabel>Workspace name</FieldLabel>
-        <TextField size="1" defaultValue="Kookie" />
-      </Field>,
-      { theme: {} },
-    );
-    const input = within(root, "input");
-    const range = document.createRange();
-    range.selectNodeContents(within(root, "label"));
-    expect(within(root, ".kui-field").getAttribute("data-size")).toBe("1");
-    expect(input.getBoundingClientRect().left + parseFloat(getComputedStyle(input).paddingLeft)).toBeCloseTo(
-      range.getBoundingClientRect().left,
-      1,
-    );
-  });
-
   it("a number field is a box in the column: it is as wide as the text field above it", async () => {
-    /* 2026-11-26, Kushagra: "Number field must also stick out". */
     const { NumberField } = await import("../number-field/number-field.tsx");
     const root = mounted(
       <Box style={{ inlineSize: "20rem" }}>
@@ -422,8 +400,7 @@ describe("the column is the whole stylesheet (§28)", () => {
     expect(number!.classList.contains("kui-number-field")).toBe(true);
     expect(number!.getBoundingClientRect().left).toBeCloseTo(text!.getBoundingClientRect().left, 1);
     expect(number!.getBoundingClientRect().right).toBeCloseTo(text!.getBoundingClientRect().right, 1);
-    // And both reach outside the field, or the equality would hold with neither overflowing.
-    expect(text!.getBoundingClientRect().left).toBeLessThan(root.querySelector(".kui-field-group")!.getBoundingClientRect().left);
+    expect(text!.getBoundingClientRect().left).toBeCloseTo(root.querySelector(".kui-field-group")!.getBoundingClientRect().left, 1);
   });
 
   it("a group of marks does not overflow: a mark has no padding to line up", () => {
@@ -676,7 +653,7 @@ describe("FieldRow lays fields side by side and owns the space between them (202
     root.append(probe);
     const between = probe.getBoundingClientRect().width;
     probe.remove();
-    // The space SEEN between the two boxes is the step, with both overflows already paid for.
+    // The space SEEN between the two boxes is the step (no overflow to pay for since 2026-12-05).
     expect(between).toBeGreaterThan(0);
     expect(box(second!).left - box(first!).right).toBeCloseTo(between, 1);
     // Equal columns, tops level, and the row's size reached both fields.
@@ -684,14 +661,10 @@ describe("FieldRow lays fields side by side and owns the space between them (202
     expect(first!.getBoundingClientRect().top).toBeCloseTo(second!.getBoundingClientRect().top, 1);
     for (const field of [first!, second!]) {
       expect(field.querySelector(".kui-field")!.getAttribute("data-size")).toBe(size);
-      // Each value still starts under its own label.
-      const input = field.querySelector("input")!;
+      // Each box stands on its own label's edge (one line, 2026-12-05).
       const range = document.createRange();
       range.selectNodeContents(field.querySelector("label")!);
-      expect(input.getBoundingClientRect().left + parseFloat(getComputedStyle(input).paddingLeft)).toBeCloseTo(
-        range.getBoundingClientRect().left,
-        1,
-      );
+      expect(field.querySelector(".kui-field")!.getBoundingClientRect().left).toBeCloseTo(range.getBoundingClientRect().left, 1);
     }
   });
 });
@@ -789,4 +762,66 @@ describe("two fields side by side outside a FieldRow are told about it (§28, 20
     await settled();
     expect(said(warn)).toBe(0);
   });
+});
+
+describe("a FieldRow's own columns never overflow (2026-12-05, from the screen loop)", () => {
+  it("plain 1fr columns hold a long value inside the row", () => {
+    // The boxes overhang the row by their own inset by design, so the measure is against the
+    // same row holding short values: a long one must not reach any further.
+    const reach = (value: string) => {
+      const host = mounted(
+        <div style={{ inlineSize: 320 }}>
+          <FieldRow columns="1fr 1fr">
+            <Field>
+              <FieldLabel>Name</FieldLabel>
+              <TextField defaultValue={value} />
+            </Field>
+            <Field>
+              <FieldLabel>Role</FieldLabel>
+              <TextField defaultValue="Editor" />
+            </Field>
+          </FieldRow>
+        </div>,
+        {},
+      );
+      return host.querySelector<HTMLElement>(".kui-field-row")!.scrollWidth;
+    };
+    expect(reach("A very long value that does not fit ".repeat(4)), "a column pushed past the row").toBe(reach("Ada"));
+  });
+});
+
+describe("a form stands on one line: labels, boxes and its action (2026-12-05, Kushagra: \"make it stick to inner safe area\")", () => {
+  for (const inCard of [false, true]) {
+    it(inCard ? "in a card" : "on a page", () => {
+      const form = (
+        <Stack gap="5">
+          <Field>
+            <FieldLabel>Name</FieldLabel>
+            <TextField defaultValue="Ines" data-t="text" />
+          </Field>
+          <Field>
+            <FieldLabel>Visibility</FieldLabel>
+            <SegmentedControl defaultValue="a" data-t="seg">
+              <SegmentedItem value="a">Public</SegmentedItem>
+              <SegmentedItem value="b">Private</SegmentedItem>
+            </SegmentedControl>
+          </Field>
+          <Flex align="center" gap="4">
+            <Button emphasis="loud" data-t="action">Update profile</Button>
+          </Flex>
+        </Stack>
+      );
+      const host = mounted(inCard ? <Card>{form}</Card> : form, {});
+      const box = (t: string) => {
+        const el = host.querySelector<HTMLElement>(`[data-t="${t}"]`)!;
+        return (el.closest<HTMLElement>(".kui-field, .kui-segmented, .kui-button") ?? el).getBoundingClientRect();
+      };
+      const text = box("text");
+      const label = host.querySelector<HTMLElement>(".kui-field-label, label")!.getBoundingClientRect();
+      expect(Math.abs(text.left - label.left), "a box sticks out past its label").toBeLessThan(0.5);
+      expect(Math.abs(box("seg").left - text.left), "the segmented control's left edge").toBeLessThan(0.5);
+      expect(Math.abs(box("seg").right - text.right), "the segmented control's right edge").toBeLessThan(0.5);
+      expect(Math.abs(box("action").left - text.left), "the action button's left edge").toBeLessThan(0.5);
+    });
+  }
 });

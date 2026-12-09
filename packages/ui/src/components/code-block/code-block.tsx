@@ -46,9 +46,41 @@ export type CodeBlockProps = ComponentRefusals & {
    * background, the corner and the padding.
    */
   hosted?: boolean;
+  /**
+   * Numbers each line in a column before it, such as the lines of a build log. Pass a number to
+   * start from it instead of 1. Works when the code is plain text; the numbers are not copied
+   * and a screen reader does not read them.
+   */
+  lineNumbers?: boolean | number;
+  /**
+   * Marks every place this text appears, ignoring case, such as the words someone searched a
+   * log for. Works when the code is plain text.
+   */
+  mark?: string;
   style?: React.CSSProperties;
   ref?: React.Ref<HTMLDivElement>;
 };
+
+/* The search mark: each case-blind occurrence of `q` in one line, wrapped in `<mark>`. */
+function marked(line: string, q: string | undefined): React.ReactNode {
+  if (!q) return line;
+  const lower = line.toLowerCase();
+  const needle = q.toLowerCase();
+  const out: React.ReactNode[] = [];
+  let from = 0;
+  for (let at = lower.indexOf(needle); at !== -1; at = lower.indexOf(needle, from)) {
+    if (at > from) out.push(line.slice(from, at));
+    out.push(
+      <mark key={at} className="kui-code-mark" data-tone="accent">
+        {line.slice(at, at + needle.length)}
+      </mark>,
+    );
+    from = at + needle.length;
+  }
+  if (out.length === 0) return line;
+  if (from < line.length) out.push(line.slice(from));
+  return out;
+}
 
 /**
  * A block of code in a well (§11's inert atoms one scale up, §15's third type family).
@@ -76,6 +108,8 @@ export function CodeBlock({
   footer,
   band,
   hosted,
+  lineNumbers,
+  mark,
   style,
   ref,
 }: CodeBlockProps) {
@@ -101,6 +135,24 @@ export function CodeBlock({
      a negative padding is not a thing — there the scroller's re-pad already clears the row
      and nothing more is owed. */
   const clearance = `max(0px, calc(2 * var(--kui-cb-chrome-p) + var(--control-height-${size}) - var(--kui-sf-p, 0px)))`;
+
+  /* A LOG'S LINES. Each line is its own block box so the counter has something to number, and
+     the number is generated content: it is not in the text, so copying the block copies the
+     code alone. Only plain text can be split; spans from a highlighter pass through as given. */
+  const text = typeof children === "string" ? children : null;
+  const start = typeof lineNumbers === "number" ? lineNumbers : 1;
+  const code =
+    text === null
+      ? children
+      : lineNumbers !== undefined && lineNumbers !== false
+        ? text.split("\n").map((line, i) => (
+            <span key={i} className="kui-code-line">
+              {marked(line, mark)}
+            </span>
+          ))
+        : marked(text, mark);
+  const numbered = text !== null && lineNumbers !== undefined && lineNumbers !== false;
+  const digits = numbered ? String(start + text.split("\n").length - 1).length : 0;
 
   const body = (
     <>
@@ -133,16 +185,24 @@ export function CodeBlock({
           size={size}
           render={<pre />}
           className={className ? `kui-code-block-code ${className}` : "kui-code-block-code"}
-          {...(band
+          {...(numbered ? { "data-numbered": "" } : {})}
+          {...(band || numbered
             ? {
-                // On the PRE, not the pane: a highlighter's line washes bleed to the pane's
-                // inset and put it back, so growing the pane's own padding would move every
-                // wash with it.
-                style: { paddingBlockStart: clearance },
+                style: {
+                  // On the PRE, not the pane: a highlighter's line washes bleed to the pane's
+                  // inset and put it back, so growing the pane's own padding would move every
+                  // wash with it.
+                  ...(band ? { paddingBlockStart: clearance } : {}),
+                  // The counter starts one before the first number, and the gutter is as wide
+                  // as the longest number, so every line's code starts on one vertical.
+                  ...(numbered
+                    ? { counterReset: `kui-line ${start - 1}`, "--kui-code-digits": digits }
+                    : {}),
+                } as React.CSSProperties,
               }
             : {})}
         >
-          <code>{children}</code>
+          <code>{code}</code>
         </Text>
       </ScrollArea>
       {/* AFTER the scroller, and that order is load-bearing rather than tidy. Both boxes are
@@ -189,7 +249,7 @@ export function CodeBlock({
           className="kui-code-block"
           data-hosted=""
           data-size={size}
-          style={{ "--kui-sf-p": "0px", "--kui-sf-in": "initial", ...style } as React.CSSProperties}
+          style={{ "--kui-sf-p": "0px", "--kui-sf-in": "initial", "--kui-sf-inner-safe": "initial", ...style } as React.CSSProperties}
         >
           {body}
         </div>

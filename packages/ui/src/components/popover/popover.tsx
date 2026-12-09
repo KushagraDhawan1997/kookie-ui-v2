@@ -269,12 +269,19 @@ function PopoverPopup({
   // makes the omission expensive here rather than theoretical (added 2026-08-26, audit).
   const nameRef = useNameWarning("Popover");
   const closeRef = useCloseWarning("Popover");
-  const setPopup = useMergedRefs(lensRef, nameRef, closeRef);
+  // WHO OPENED IT DECIDES WHERE FOCUS LANDS (2026-12-06, the loop's `popover-no-initialfocus`:
+  // Airbnb's guests popover opened with a ring on its first stepper). A keyboard open moves
+  // focus to the first control, where the ring is the keyboard's place. A pointer open focuses
+  // the panel itself: the person is about to press something, and a text field focused for
+  // them would draw a ring nobody asked for. Tab still starts at the first control.
+  const popupEl = React.useRef<HTMLDivElement | null>(null);
+  const setPopup = useMergedRefs(lensRef, nameRef, closeRef, popupEl);
   return (
     <BasePopover.Popup
       {...popupProps(React.use(PopoverSizeContext), material, className)}
       style={style}
       ref={setPopup}
+      initialFocus={(type) => (type === "keyboard" ? true : popupEl.current)}
       {...props}
     >
       {/* THE CONTENT SCROLLS, THE PANEL NEVER DOES — Menu's 2026-08-17 adoption, one family

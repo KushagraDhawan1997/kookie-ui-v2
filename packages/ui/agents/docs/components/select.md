@@ -1,6 +1,6 @@
 # Select
 
-Select is a form control that lets someone choose one option from a list.
+Select is a form control that lets someone choose one option, or several, from a list.
 
 Job: Choose. Pick from options you can see or list. A leaf: it does one thing.
 
@@ -24,7 +24,7 @@ The trigger is a button drawn like a field, with the same fill, border and heigh
 
 Pass `items`, an object that maps each value to its label. The closed trigger uses it to show the chosen option's label, because the options themselves aren't rendered while the panel is closed. Without `items`, the trigger shows the raw value.
 
-Select renders a hidden input, so `name` and `required` work in a form just as they do on a native select. Inside a `Field`, the `FieldLabel` names the trigger. Screen readers announce the trigger as a combobox and the panel as a listbox. The arrow keys move through the options, and typing a letter jumps to an option that starts with it.
+Select renders a hidden input, so `name` and `required` work in a form just as they do on a native select. With `multiple`, the form sends each chosen value under the same `name`, as a native multiple select does. Inside a `Field`, the `FieldLabel` names the trigger. Screen readers announce the trigger as a combobox and the panel as a listbox. The arrow keys move through the options, and typing a letter jumps to an option that starts with it.
 
 The part names follow shadcn/ui's select (MIT).
 
@@ -42,7 +42,6 @@ The part names follow shadcn/ui's select (MIT).
 - A `SelectValue` part — The trigger shows the chosen value itself and accepts a `placeholder` for when nothing is chosen, so a separate part would have nothing to do.
 - `render` and `children` on the trigger — The trigger's content is always the chosen value, and it must stay a real button so screen readers announce it as a combobox. Style the options and use `items` to control what the trigger shows.
 - Scroll arrows — The panel already scrolls with a wheel, a trackpad or the keyboard. Arrow buttons at the ends would only help a mouse user, so they aren't included.
-- `multiple` — Choosing several values changes how the trigger shows the value, how each option shows its state and what the form sends, so it is a different control. Use checkboxes in a `Field` for a short list.
 
 ## Examples
 
@@ -234,6 +233,36 @@ export default function Example() {
 }
 ```
 
+### Several values
+
+Set `multiple` to let people pick more than one option, such as the days an alarm repeats on. Each option toggles and the panel stays open. The trigger lists the picks, and `value` and `onValueChange` use an array.
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+} from "@kushagradhawan/kookie-ui-react";
+
+const DAYS = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
+
+// With `multiple`, each option toggles and the panel stays open, so you can pick several days
+// in one go. The trigger lists the picks.
+export default function Example() {
+  return (
+    <Select multiple defaultValue={["mon", "wed", "fri"]} items={DAYS}>
+      <SelectTrigger aria-label="Repeat" placeholder="Never" />
+      <SelectContent>
+        {Object.entries(DAYS).map(([value, label]) => (
+          <SelectItem key={value} value={value}>{label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+```
+
 ### No choice yet
 
 With no `defaultValue`, the trigger shows the `placeholder` in a muted colour until someone picks an option. Use it when no option is a safe default.
@@ -388,7 +417,7 @@ Every symbol this component exports, grouped by the job it does. Each one carrie
 
 #### Select
 
-Select is a form control that lets someone choose one option from a list.
+Select is a form control that lets someone choose one option, or several, from a list.
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -397,6 +426,7 @@ Select is a form control that lets someone choose one option from a list.
 | `defaultValue?` | `string` | The value at the start, when the select controls its own value. |
 | `disabled?` | `boolean` | Turns off the whole control. |
 | `items?` | `Record<string, React.ReactNode>` | Maps each value to the label that the closed trigger shows. |
+| `multiple?` | `false` | Lets the person pick several values, such as the days an alarm repeats on. |
 | `name?` | `string` | The name of the field when a form is submitted. |
 | `onOpenChange?` | `(open: boolean, details: SelectOpenChangeDetails) => void` | Called when the panel opens or closes. |
 | `onValueChange?` | `(value: string \| null) => void` | Called when the chosen value changes. |

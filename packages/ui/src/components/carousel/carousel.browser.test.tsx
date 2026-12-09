@@ -191,3 +191,26 @@ describe("the pattern (§55)", () => {
     expect(await until(() => Math.abs(viewport.scrollLeft + ITEM) < 2), `moved to ${viewport.scrollLeft}`).toBe(true);
   });
 });
+
+describe("a strip never widens what holds it (2026-12-06, the screen loop at phone width)", () => {
+  it("a card holding a wide carousel stays its column's width", async () => {
+    const { Card } = await import("../card/card.tsx");
+    const host = mounted(
+      <div style={{ inlineSize: 300 }}>
+        <Card data-t="card">
+          <Carousel aria-label="Hourly">
+            <CarouselRail>
+              <div style={{ display: "flex", gap: 16 }}>
+                {Array.from({ length: 12 }, (_, i) => (
+                  <CarouselItem key={i} style={{ flex: "none", inlineSize: 60 }}>{i}</CarouselItem>
+                ))}
+              </div>
+            </CarouselRail>
+          </Carousel>
+        </Card>
+      </div>,
+      {},
+    );
+    expect(host.querySelector<HTMLElement>('[data-t="card"]')!.getBoundingClientRect().width, "the strip widened its card").toBeLessThanOrEqual(300.5);
+  });
+});

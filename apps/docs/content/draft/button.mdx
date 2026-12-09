@@ -1,0 +1,51 @@
+## You
+
+
+Ask for the job, not the look. "A button that saves the form" gets you the right button. "A blue button" makes your agent guess what it's for.
+
+A few words steer it. "Make it the main action" turns it into the one filled button in its panel. "Make it quieter" takes the fill away. "This one deletes" gives it the destructive colour. "Show a spinner while it saves" keeps it in place while the work runs.
+
+It's right when each panel has at most one filled button, Cancel and other ways back have no fill, the main button says what it does ("Create project", never "Submit"), and buttons in one row are the same height. When it isn't, say so plainly:
+
+- "There are two main actions here. Pick one."
+- "That button takes me to another page. Make it a link."
+- "That's hand-built. Use Kookie's Button."
+
+
+## Your agent
+
+
+Button starts an action. Check that it's the right part first. If pressing it goes somewhere, use `Link`. If it stays on or off, use `Toggle`. If it's one main action with related ones in a menu, use `SplitButton`.
+
+**Start bare.** A plain `<Button>` is medium and neutral, and takes its size from the Field, Toolbar or Theme around it.
+
+```tsx
+<Button>Save draft</Button>
+```
+
+Why: the defaults are the common case, so nothing is loud or coloured by accident. Caught by: nothing yet. A `size` set inside a Toolbar shows up as a button taller than its row.
+
+**One loud per pane.** The main action of a pane, dialog or sheet is the only `emphasis="loud"` control in it. The way back is quieter than the way forward.
+
+```tsx
+<Flex gap="3" justify="flex-end">
+  <Button emphasis="quiet">Cancel</Button>
+  <Button tone="accent" emphasis="loud">Create project</Button>
+</Flex>
+```
+
+Why: one filled control is where the eye lands first. Two split it. Caught by: the screen check (`one-figure`).
+
+**Meaning goes in `tone`.** Use `destructive` for deleting or removing and `accent` for the main action. Never pick a tone for its colour.
+
+Why: a tone that means nothing teaches people to ignore the one that does. Caught by: the screen check (`tone-budget`).
+
+**Icon only needs a name.** Set `iconOnly` and an `aria-label`.
+
+Why: a screen reader reads the name, and an icon has none. Caught by: the type checker.
+
+**Busy, then done.** Set `loading` while the action runs, then `done`. Change the label as well, from "Copy" to "Copied", because a screen reader doesn't read the tick.
+
+`variant`, `color`, `margin` and shadow props don't exist. The type error names what to write instead.
+
+Before you say done, run `check_usage` on the file.

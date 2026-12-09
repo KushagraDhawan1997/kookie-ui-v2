@@ -66,8 +66,11 @@
   color: var(--color-text-muted);
 }
 
-/* The reserved gutter (§21): the indicator stays mounted so chosen and unchosen rows align. */
-.kui-combobox-item > [data-slot="leading"]:not([data-selected]) {
+/* The reserved gutter (§21): the indicator stays mounted so chosen and unchosen rows align.
+   Keyed on the INDICATOR, not on any leading slot (2026-12-08): a search row has no tick, and
+   its own `leading` (an icon, a logo) is content, which this rule hid in the anchored panel
+   while the narrow full page showed it. */
+.kui-combobox-item > .kui-combobox-indicator:not([data-selected]) {
   visibility: hidden;
 }
 

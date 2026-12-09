@@ -6,7 +6,28 @@ Job: Read. Take in content. A leaf: it does one thing.
 
 ```tsx
 <Card size="2">
-  …
+  <Stack gap="5">
+    <Toolbar>
+      <ToolbarTitle>Workspace</ToolbarTitle>
+    </Toolbar>
+    <Field>
+      <FieldLabel>Name</FieldLabel>
+      <TextField defaultValue="Kookie Studio" />
+      <FieldDescription>Shown on invitations and invoices.</FieldDescription>
+    </Field>
+    <Field>
+      <FieldLabel>Visibility</FieldLabel>
+      <SegmentedControl defaultValue="team">
+        <SegmentedItem value="private">Private</SegmentedItem>
+        <SegmentedItem value="team">Team</SegmentedItem>
+      </SegmentedControl>
+    </Field>
+    <Toolbar aria-label="Actions">
+      <Flex flexGrow="1" justify="flex-end">
+        <ToolbarButton emphasis="loud">Save</ToolbarButton>
+      </Flex>
+    </Toolbar>
+  </Stack>
 </Card>
 ```
 
@@ -35,30 +56,60 @@ Set `backdrop` when an image, a map or a scrolling feed shows behind the card, s
 - A material prop — The Theme sets one material for the whole app. Set `backdrop` on a card that has content behind it, or wrap part of the page in a nested Theme to change the material there.
 - Tone, emphasis and bordered — A card is a container, not an action, so it has no rank among its neighbours. Its fill and border are the same on every card in your app.
 - A media or cover slot — A card already clips its children to its corner, so a picture can reach the edge without a slot. Wrap it in `<Box mt="bleed" mx="bleed">`.
-- Header and footer slots — A title or a footer is just a layout, so you arrange it yourself with Stack and Flex. That leaves you free to build whatever layout the card needs.
+- Header and footer slots — A card has no slots of its own. Its actions go in a `Toolbar` written last, which the card puts on the same line as its content, and you arrange the rest with a `Stack`.
 
 ## Examples
 
 ```tsx
-import { Card, Stack, Text, type Size } from "@kushagradhawan/kookie-ui-react";
+import {
+  Card,
+  Field,
+  FieldDescription,
+  FieldLabel,
+  Flex,
+  SegmentedControl,
+  SegmentedItem,
+  Stack,
+  TextField,
+  Toolbar,
+  ToolbarButton,
+  ToolbarTitle,
+  type Size,
+} from "@kushagradhawan/kookie-ui-react";
 
+// The parts in the order the anatomy drawing shows them: a toolbar with the title, the
+// fields, and a toolbar with the action. A card's title and actions go in toolbars written
+// first and last, so they sit on the card's outer line.
 export default function Example({
-  size = "3",
+  size = "2",
   backdrop = false,
 }: {
   size?: Size;
   backdrop?: boolean;
 }) {
   return (
-    <Card size={size} backdrop={backdrop} style={{ maxWidth: "24rem" }}>
-      <Stack gap="2">
-        <Text size="3" weight="medium">
-          Paper above the page
-        </Text>
-        <Text size="2" emphasis="medium">
-          One fixed treatment: a sealed fill, a hairline and a corner. No tone, no emphasis, no
-          anatomy — what a card holds is the caller&apos;s.
-        </Text>
+    <Card size={size} backdrop={backdrop} style={{ width: "100%", maxWidth: "36rem" }}>
+      <Stack gap="5">
+        <Toolbar>
+          <ToolbarTitle>Workspace</ToolbarTitle>
+        </Toolbar>
+        <Field>
+          <FieldLabel>Name</FieldLabel>
+          <TextField defaultValue="Kookie Studio" />
+          <FieldDescription>Shown on invitations and invoices.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel>Visibility</FieldLabel>
+          <SegmentedControl defaultValue="team" aria-label="Visibility">
+            <SegmentedItem value="private">Private</SegmentedItem>
+            <SegmentedItem value="team">Team</SegmentedItem>
+          </SegmentedControl>
+        </Field>
+        <Toolbar aria-label="Actions">
+          <Flex flexGrow="1" justify="flex-end">
+            <ToolbarButton emphasis="loud">Save</ToolbarButton>
+          </Flex>
+        </Toolbar>
       </Stack>
     </Card>
   );
@@ -264,46 +315,38 @@ export default function Example() {
 }
 ```
 
-### A settings form in a card
+### An action beside the title
 
-A card that holds a whole task: a heading, a field and its actions, with one loud button for the card's main action.
+A card that mostly shows something, with its one action in the same toolbar as the title. The button sits on the card's line, as a bottom action row would.
 
 ```tsx
 import {
   Card,
-  Field,
-  FieldDescription,
-  FieldLabel,
-  Flex,
   Stack,
   Text,
-  TextField,
   Toolbar,
   ToolbarButton,
   ToolbarTitle,
 } from "@kushagradhawan/kookie-ui-react";
 
+// A card that mostly shows something, with its one action beside the title: the action goes in
+// the same toolbar as the title, so it sits on the card's outer line.
 export default function Example() {
   return (
-    <Card size="3" style={{ maxWidth: "28rem" }}>
+    <Card size="2" style={{ width: "100%", maxWidth: "36rem" }}>
       <Stack gap="5">
         <Toolbar>
-          <ToolbarTitle>Workspace name</ToolbarTitle>
+          <ToolbarTitle>Billing</ToolbarTitle>
+          <ToolbarButton emphasis="medium">Manage</ToolbarButton>
         </Toolbar>
-        <Text size="2" emphasis="medium">
-          Members see this name in invitations and on invoices.
-        </Text>
-        <Field>
-          <FieldLabel>Name</FieldLabel>
-          <TextField defaultValue="Kookie Studio" />
-          <FieldDescription>Use 32 characters or fewer.</FieldDescription>
-        </Field>
-        <Toolbar aria-label="Actions">
-          <Flex flexGrow="1" justify="flex-end" gap="2">
-            <ToolbarButton emphasis="quiet">Cancel</ToolbarButton>
-            <ToolbarButton emphasis="loud">Save changes</ToolbarButton>
-          </Flex>
-        </Toolbar>
+        <Stack gap="1">
+          <Text size="3" weight="medium">
+            Pro plan
+          </Text>
+          <Text size="3" emphasis="medium">
+            $20 a month, renews on 1 January.
+          </Text>
+        </Stack>
       </Stack>
     </Card>
   );

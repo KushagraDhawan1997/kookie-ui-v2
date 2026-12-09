@@ -273,7 +273,7 @@ export default function Example() {
 
 ### Right to left
 
-The alert follows the text direction around it. In a right-to-left region, Cancel sits on the right and the text starts at the right edge, with no extra prop.
+The alert follows the text direction around it. In a right-to-left region, the keep button sits on the right and the text starts at the right edge, with no extra prop. Switch between Arabic, Hebrew, Persian and Urdu.
 
 ```tsx
 import {
@@ -288,20 +288,20 @@ import {
   Button,
 } from "@kushagradhawan/kookie-ui-react";
 
-// The alert follows the direction around its trigger. In a right-to-left region, Cancel sits
-// on the right and the text aligns to the right edge. No prop is needed.
+// The alert follows the direction around its trigger. In a right-to-left region, the keep
+// button sits on the right and the text aligns to the right edge. No prop is needed.
 export default function Example() {
   return (
-    <Box dir="rtl">
+    <Box dir="rtl" lang="ar">
       <AlertDialog>
-        <AlertDialogTrigger render={<Button emphasis="medium">Remove member…</Button>} />
+        <AlertDialogTrigger render={<Button emphasis="medium">إزالة عضو…</Button>} />
         <AlertDialogContent>
-          <AlertDialogTitle>Remove Shruti Bhatia?</AlertDialogTitle>
+          <AlertDialogTitle>هل تريد إزالة شروتي باتيا؟</AlertDialogTitle>
           <AlertDialogDescription>
-            She loses access to every project in this workspace.
+            ستفقد الوصول إلى جميع المشاريع في مساحة العمل هذه.
           </AlertDialogDescription>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction tone="destructive">Remove</AlertDialogAction>
+          <AlertDialogCancel>إبقاء</AlertDialogCancel>
+          <AlertDialogAction tone="destructive">إزالة</AlertDialogAction>
         </AlertDialogContent>
       </AlertDialog>
     </Box>

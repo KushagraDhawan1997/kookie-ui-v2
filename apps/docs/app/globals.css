@@ -35,7 +35,7 @@
    app's, and all three are now filled. */
 :root {
   --font-body: var(--kd-font-body), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-heading: "Inter Tight Variable", var(--font-body);
+  --font-heading: var(--font-body);
   --font-mono: var(--kd-font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -131,9 +131,13 @@ body {
   background-color: var(--neutral-6);
   background-image:
     linear-gradient(to bottom, var(--color-surface), transparent),
-    radial-gradient(circle, var(--neutral-a6) var(--border-width), transparent calc(var(--border-width) * 1.5));
-  background-size: auto, var(--layout-space-4) var(--layout-space-4);
-  background-position: 0 0, calc(var(--layout-space-4) / 2) calc(var(--layout-space-4) / 2);
+    radial-gradient(circle, var(--neutral-a6) var(--kd-dot), transparent calc(var(--kd-dot) * 1.5));
+  background-size: auto, var(--kd-dot-pitch) var(--kd-dot-pitch);
+  background-position: 0 0, calc(var(--kd-dot-pitch) / 2) calc(var(--kd-dot-pitch) / 2);
+  /* A figure shot wider than the page shows it scales its ground up by `--kd-shot-scale` (the
+     shooting page sets it), so the picture's dots read the same as every other band's. */
+  --kd-dot: calc(var(--border-width) * var(--kd-shot-scale, 1));
+  --kd-dot-pitch: calc(var(--layout-space-4) * var(--kd-shot-scale, 1));
 }
 
 .kd-hero::before,
@@ -362,6 +366,17 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* The calendar board centres in its band both ways, so with its 86% share of a 5 / 4 band the
+   gaps come out even on all four sides; it scales from its middle, so the scale keeps it there. */
+.kd-band-stage:has(> .kd-band-devices > .kd-cal) {
+  inset-block: 0;
+  align-items: center;
+}
+
+.kd-band-devices:has(> .kd-cal) {
+  transform-origin: 50% 50%;
+}
+
 /* A desktop window beside a phone is wider than it is tall, as FIGURES.md asks: 800 by 704. */
 .kd-band-desktop {
   flex: none;
@@ -521,29 +536,29 @@ body {
 .kd-band-viewport {
   position: absolute;
   inset: 0;
-  container-type: inline-size;
   background-color: var(--neutral-3);
-  --kd-ih: max(calc(19 * var(--layout-space-7)), 125cqw);
-  --kd-iw: calc(0.8 * var(--kd-ih));
   overflow: clip;
 }
 
+/* The render fills the viewport and keeps its foot, where the sofa is. */
 .kd-band-viewport > img {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+  inset: 0;
   display: block;
-  inline-size: var(--kd-iw);
-  block-size: var(--kd-ih);
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
 }
 
+/* The selected sofa's outline, placed on the render at the 14-inch window's viewport (990 by 934,
+   the 1200 by 1500 render covering it from its foot). */
 .kd-band-viewport-selection {
   position: absolute;
-  inset-inline-end: calc(0.01 * var(--kd-iw));
-  inset-block-start: calc(0.545 * var(--kd-ih));
-  inline-size: calc(0.4 * var(--kd-iw));
-  block-size: calc(0.225 * var(--kd-ih));
-  outline: var(--border-width) solid var(--accent-solid);
+  inset-inline: 56% 1%;
+  inset-block: 43% 30%;
+  outline: calc(2 * var(--border-width)) solid var(--accent-solid);
+  border-radius: var(--layout-space-1);
 }
 
 /* A material's colour, inset in its row like a field's icon. */
@@ -557,18 +572,6 @@ body {
   box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
 }
 
-/* When the window is narrow, the editor drops its scene list, as an editor does, so the viewport
-   keeps room for the render. */
-@container (max-width: 52rem) {
-  .kd-band-editor {
-    --shell-sidebar-w: 0px !important;
-  }
-
-  .kd-band-editor > .kui-shell-sidebar {
-    display: none !important;
-  }
-
-}
 
 
 /* A dialog composed on a builder canvas: one clear step below the floating toolbar, and as
@@ -713,19 +716,6 @@ body {
   .kd-figure > .kd-band > .kd-band-stage:has(> .kd-device) {
     justify-items: start;
     padding-inline-start: var(--layout-space-6);
-  }
-}
-
-/* The 3D editor (Composition) stays a whole tablet down to a 32rem band, rather than running off
-   at 600px, so its inspector never runs off the end. Narrower than that, the 600px rule holds. */
-@container (min-width: 32rem) and (max-width: calc(600px + 2 * 16px + 2 * 32px)) {
-  .kd-figure .kd-band-stage > .kd-device > .kd-band-window:has(> .kd-band-editor) {
-    inline-size: calc(100cqi - 2 * (var(--layout-space-5) + var(--border-width)) - 2 * var(--layout-space-6));
-  }
-
-  .kd-figure > .kd-band > .kd-band-stage:has(.kd-band-editor) {
-    justify-items: center;
-    padding-inline-start: 0;
   }
 }
 
@@ -936,85 +926,124 @@ body {
 }
 
 /* Closer than the band's usual row, with the laptop running off the start so the phone shows
-   whole; the phone rises so the band holds its foot, where Check Out is. */
-
-
-.kd-fit-person > .kd-band-phone {
-  translate: 0 calc(-8 * var(--layout-space-7));
-}
+   whole. Both show the bag's top: the total, Check Out and the first item. */
 
 .kd-bag {
   inline-size: 100%;
   max-inline-size: 60rem;
   margin-inline: auto;
-  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out) + var(--space-5)) var(--space-8);
+  padding-block: var(--space-7) var(--space-8);
 }
 
-.kd-bag-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(9 * var(--space-7));
-  align-items: start;
-  column-gap: var(--space-8);
-  row-gap: var(--space-6);
-  inline-size: 100%;
+/* Apple's bag: on a wide window the total and Check Out sit centred above the items. */
+.kd-bag-head {
+  align-items: center;
+  text-align: center;
 }
 
+.kd-bag-checkout {
+  inline-size: calc(8 * var(--space-7));
+}
+
+/* An item: its picture in a column of its own, everything else beside it. */
 .kd-bag-item {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: calc(5 * var(--space-7)) minmax(0, 1fr);
   grid-template-areas:
-    "image name name"
-    "image count price";
-  align-items: center;
-  column-gap: var(--space-6);
-  row-gap: var(--space-4);
-  padding-block: var(--space-6);
-}
-
-.kd-bag-items > :first-child > .kd-bag-item {
-  padding-block-start: 0;
+    "image line"
+    "image extras";
+  align-items: start;
+  column-gap: var(--space-7);
+  row-gap: var(--space-6);
+  padding-block: var(--space-7);
 }
 
 .kd-bag-image {
   grid-area: image;
-  align-self: start;
-  inline-size: calc(3 * var(--space-7));
+}
+
+.kd-bag-line {
+  grid-area: line;
+}
+
+.kd-bag-extras {
+  grid-area: extras;
+}
+
+/* Every photo gets the same edge, so a white studio shot and a grey one sit alike. */
+.kd-bag-image {
+  inline-size: 100%;
   aspect-ratio: 1;
   object-fit: cover;
+  border: var(--border-width) solid var(--color-border);
   border-radius: var(--space-3);
   background-color: var(--neutral-3);
 }
 
-.kd-bag-name {
-  grid-area: name;
+/* The item's first line: name, quantity menu, then price with Remove under it. */
+.kd-bag-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  column-gap: var(--space-6);
+  inline-size: 100%;
+}
+
+/* The measured detail line hugs its words, so its measure and label sit right after the text. */
+.kd-bag-name > [data-measure] {
+  inline-size: fit-content;
 }
 
 .kd-bag-count {
   display: flex;
-  grid-area: count;
-  justify-self: start;
-  inline-size: calc(4 * var(--space-7));
+  inline-size: calc(3 * var(--space-7));
 }
 
 [data-pointer="coarse"] .kd-bag-count {
-  inline-size: calc(5 * var(--space-7));
+  inline-size: calc(4 * var(--space-7));
 }
 
 .kd-bag-price {
-  grid-area: price;
+  min-inline-size: calc(3 * var(--space-7));
 }
 
+/* The totals line up with the items' text, past the picture column. */
+.kd-bag-summary {
+  inline-size: auto;
+  margin-inline-start: calc(5 * var(--space-7) + var(--space-7));
+}
+
+/* A phone: the title still centred, Check Out the full width, the picture smaller and the item's
+   line wrapping under the name. */
 @container (max-width: 40rem) {
-  .kd-bag-body {
-    grid-template-columns: minmax(0, 1fr);
+  .kd-bag-head {
+    align-items: stretch;
   }
 
-  .kd-bag-items {
-    border-block-end: var(--border-width) solid var(--color-border);
+  .kd-bag-checkout {
+    inline-size: 100%;
   }
 
   .kd-bag-item {
+    grid-template-columns: calc(3 * var(--space-7)) minmax(0, 1fr);
+    grid-template-areas:
+      "image line"
+      "extras extras";
     column-gap: var(--space-5);
+  }
+
+  .kd-bag-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--space-6);
+  }
+
+  .kd-bag-name {
+    grid-column: 1 / -1;
+  }
+
+  .kd-bag-summary {
+    margin-inline-start: 0;
   }
 }
 
@@ -1120,6 +1149,46 @@ body {
   block-size: calc(100% + 2 * var(--kui-sf-out));
 }
 
+/* The agent's edit, drawn on the photo it changed: warmer light and softer highlights (Let people
+   stay in control). */
+.kd-control-after {
+  filter: sepia(0.3) saturate(1.35) brightness(0.96) contrast(1.02);
+}
+
+/* The conversation sits on the composer, the way a chat reads once it has history above it, so the
+   figure's crop at the bottom of the window holds it. */
+.kd-control-assistant .kb-transcript > :first-child {
+  margin-block-start: auto;
+}
+
+/* The assistant gets more of the window than the export panel did: it is what the figure is about. */
+.kd-export-window:has(.kd-control-assistant) {
+  --shell-inspector-w: 440px;
+}
+
+/* The turn sits right on the question: the transcript keeps no room for its jump button, which a
+   transcript this short never shows. */
+.kd-control-assistant .kb-transcript {
+  padding-block-end: var(--kui-pane-inset-block-end, 0px);
+}
+
+/* The undo's fill hangs outside the reply's edge (RULES.md 15), so its icon starts where the text
+   does. The pill padding is the button's own. */
+.kd-control-undo {
+  margin-inline-start: calc(-1 * var(--kui-ct-px-pill));
+}
+
+/* An answer is two lines, the answer and what it does, so its row grows to hold both, and its
+   number sits on the first line, as a list's numbers do. */
+.kd-control-answer {
+  block-size: auto;
+  padding-block: var(--layout-space-2);
+}
+
+.kd-control-answer > [data-slot="leading"] {
+  align-self: flex-start;
+}
+
 .kd-export-cover {
   position: absolute;
   inset: 0;
@@ -1155,6 +1224,18 @@ body {
   inline-size: 704px;
 }
 
+/* A wider shot's band edges at the same scale as its dots, so the box shown at 704 matches. */
+.kd-shoot-figure > .kd-band {
+  border-width: calc(var(--border-width) * var(--kd-shot-scale, 1));
+  border-radius: calc(var(--radius-surface-2) * var(--kd-shot-scale, 1));
+}
+
+@supports (corner-shape: squircle) {
+  .kd-shoot-figure > .kd-band {
+    border-radius: calc(var(--radius-surface-2) * 1.613 * var(--kd-shot-scale, 1));
+  }
+}
+
 /* A FIGURE THAT IS A PHOTOGRAPH (FigureShot): the box keeps its live border, corners and size,
    and the picture fills its inside. One picture per appearance; the other is never loaded. */
 .kd-shot {
@@ -1177,4 +1258,713 @@ body {
 :root[data-appearance="dark"] .kd-shot[data-scheme="light"],
 :root:not([data-appearance="dark"]) .kd-shot[data-scheme="dark"] {
   display: none;
+}
+
+/* LET PEOPLE STAY IN CONTROL (principle-figures.tsx, AgentApp): a coding agent's desktop app on a
+   14-inch screen, the sessions on the left and two sessions side by side. */
+.kd-band-window.kd-agent-window {
+  display: flex;
+  flex-direction: column;
+  inline-size: 1512px;
+  block-size: 982px;
+  --shell-sidebar-w: 280px;
+}
+
+.kd-agent-shell {
+  flex: 1;
+  block-size: auto;
+  min-block-size: 0;
+}
+
+/* The split fills the content pane edge to edge; each side keeps the pane's own padding and a
+   hairline divides them, as a split view draws it. */
+.kd-agent-split {
+  margin: calc(-1 * var(--kui-sf-out)) calc(-1 * var(--kui-sf-p));
+  block-size: calc(100% + 2 * var(--kui-sf-out));
+}
+
+.kd-agent-session {
+  min-inline-size: 0;
+  min-block-size: 0;
+  gap: var(--layout-space-3);
+  padding: var(--kui-sf-out) var(--kui-sf-p);
+}
+
+/* Each conversation sits on its composer, as a chat with history above it does. */
+.kd-agent-session .kb-transcript > :first-child {
+  margin-block-start: auto;
+}
+
+/* The session's title band stays its own height; the transcript takes the rest. */
+.kd-agent-band {
+  flex: none;
+}
+
+.kd-agent-session + .kd-agent-session {
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+/* A crop that keeps the window's start instead of its end: the agent figure shows its sessions
+   sidebar and lets the second session run off the end. */
+.kd-band-stage > .kd-render.kd-render-start {
+  justify-self: start;
+  margin-inline-start: var(--layout-space-9);
+  margin-inline-end: 0;
+  transform-origin: 0 100%;
+}
+
+/* A laptop figure's window: a 14-inch screen at its real size, 1512 by 982 with the browser bar,
+   its Shell filling what the bar leaves. */
+.kd-band-window.kd-laptop-window {
+  display: flex;
+  flex-direction: column;
+  inline-size: 1512px;
+  block-size: 982px;
+}
+
+.kd-laptop-shell {
+  flex: 1;
+  block-size: auto;
+  min-block-size: 0;
+}
+
+/* COMPOSITION (principle-figures.tsx, CompositionApp): a notes app, Notion's structure in Kookie. */
+.kd-notes-shell {
+  --shell-sidebar-w: 240px;
+  --shell-inspector-w: 300px;
+}
+
+/* The page reads at a book's measure, centred in the pane, clear of the floating header. */
+.kd-notes-page {
+  inline-size: 100%;
+  max-inline-size: 680px;
+  margin-inline: auto;
+  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out) + var(--space-6)) var(--space-8);
+}
+
+/* The page's properties: labels in one column, values in the next, a row each. */
+.kd-notes-props {
+  display: grid;
+  grid-template-columns: calc(5 * var(--space-7)) minmax(0, 1fr);
+  align-items: center;
+  row-gap: var(--space-4);
+  inline-size: 100%;
+}
+
+.kd-notes-prop-icon {
+  display: inline-flex;
+}
+
+/* The photo is part of the page, at the page's width and a surface's corner. */
+.kd-notes-photo {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 7 / 2;
+  object-fit: cover;
+  border-radius: var(--radius-surface-2);
+}
+
+/* The notes app needs the 14-inch screen for its three panes, 1512 by 982 with the browser bar. */
+.kd-band-window.kd-laptop-window.kd-notes-window {
+  inline-size: 1512px;
+  block-size: 982px;
+}
+
+/* A crop that keeps the window's top start: the device row starts a step in from the band's start
+   and runs off the end and the foot. */
+.kd-band-stage:has(> .kd-crop-top-start) {
+  justify-items: start;
+}
+
+.kd-band-stage > .kd-band-devices.kd-crop-top-start {
+  justify-self: start;
+  margin-inline-start: var(--layout-space-9);
+  transform-origin: 0 0;
+}
+
+/* A figure's annotation (annotations.tsx): the measure's outline, dashed and rounded. */
+.kd-note {
+  border-style: dashed;
+  border-radius: 6px;
+}
+
+/* Serve the job (principle-figures.tsx, 2026-11-11): the photo app on a laptop and a phone. The
+   panes take the widths a laptop window this size leaves the photo room for. */
+.kd-serve-window {
+  --shell-sidebar-w: 184px;
+  --shell-inspector-w: 300px;
+}
+
+/* The photo fills the content area under the toolbar, edge to edge, so it is what the screen is for. */
+.kd-serve-stage {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  block-size: 100%;
+  margin-inline: calc(-1 * var(--kui-sf-p, 0px));
+  margin-block-end: calc(-1 * var(--kui-sf-out, 0px));
+}
+
+/* Portfolio (principle-figures.tsx, 2026-11-11): a photographer's series. Each device is a size
+   container, so the page lays itself out for the window it is drawn in. One six-column grid holds
+   the title, its one action and every photograph; a phone's has two columns. */
+.kd-folio-frame {
+  container-type: inline-size;
+}
+
+.kd-folio {
+  inline-size: 100%;
+  padding-block-end: var(--space-9);
+}
+
+/* The cover runs to the top and both sides of the pane, behind the floating header. */
+.kd-folio-cover {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 7 / 2;
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+
+.kd-folio-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--layout-space-5);
+  align-items: start;
+  inline-size: 100%;
+}
+
+/* The count and the action end where the title does, so the row is as tall as the title. */
+.kd-folio-head {
+  align-items: end;
+}
+
+/* Rows of photographs sit as close as the columns do: one gap, both ways. */
+.kd-folio-photos {
+  row-gap: var(--layout-space-5);
+}
+
+.kd-folio-title {
+  grid-column: 1 / span 4;
+}
+
+.kd-folio-aside {
+  grid-column: 5 / span 2;
+}
+
+.kd-folio-photos > * {
+  grid-column: var(--kd-col);
+}
+
+.kd-folio-photo {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--space-3);
+}
+
+/* A tall photograph runs two rows, as high as the two small ones beside it and the gap between. */
+.kd-folio-photo[data-tall] {
+  grid-row: span 2;
+  aspect-ratio: auto;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+@container (max-width: 40rem) {
+  .kd-folio-cover {
+    aspect-ratio: 4 / 3;
+  }
+
+  .kd-folio-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* The count belongs to the title, so it sits close under it. */
+  .kd-folio-head {
+    row-gap: var(--layout-space-2);
+  }
+
+  .kd-folio-title,
+  .kd-folio-aside {
+    grid-column: 1 / -1;
+  }
+
+  /* Small photographs pair up, so no row holds one alone. */
+  .kd-folio-photos {
+    grid-auto-flow: dense;
+  }
+
+  .kd-folio-photos > * {
+    grid-column: auto;
+  }
+
+  .kd-folio-photo[data-tall] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 3 / 2;
+    block-size: auto;
+  }
+}
+
+/* Component board in gray boxes (principle-figures.tsx, 2026-11-11): layout only. The board is
+   drawn at the reference's size and scaled to the band. Shades are steps of the neutral scale,
+   so the board turns over with the theme. */
+.kd-gb-board {
+  position: relative;
+  flex: none;
+  inline-size: 1450px;
+  block-size: 1137px;
+  overflow: clip;
+}
+
+.kd-gb {
+  position: absolute;
+  border-radius: var(--space-3);
+  background-color: var(--neutral-7);
+}
+
+.kd-gb[data-k="card"] {
+  background-color: var(--neutral-3);
+}
+
+.kd-gb[data-k="lead"] {
+  background-color: var(--neutral-5);
+}
+
+.kd-gb[data-k="dark"] {
+  background-color: var(--neutral-12);
+}
+
+.kd-gb[data-k="control"] {
+  background-color: var(--neutral-1);
+  box-shadow: inset 0 0 0 var(--border-width) var(--neutral-6);
+}
+
+.kd-gb[data-k="onDark"] {
+  background-color: var(--neutral-10);
+}
+
+.kd-gb[data-k="line"] {
+  background-color: var(--neutral-9);
+}
+
+/* Component board (principle-figures.tsx, 2026-11-11): the layout approved in gray boxes. Two
+   columns of thirteen steps each. The three large cards share one height; the fourth cell splits
+   into a narrow stack and two equal halves. */
+.kd-board {
+  display: grid;
+  grid-template-columns: repeat(2, calc(13 * var(--space-7)));
+  gap: var(--space-7);
+  flex: none;
+  inline-size: max-content;
+}
+
+.kd-board-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.kd-board-card,
+.kd-board-split {
+  box-sizing: border-box;
+  block-size: calc(10 * var(--space-7));
+  min-inline-size: 0;
+}
+
+.kd-board-split {
+  display: grid;
+  grid-template-columns: calc(11 * var(--space-5)) minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+.kd-board-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-7);
+  min-block-size: 0;
+}
+
+.kd-board-halves {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.kd-board-theme {
+  display: grid;
+  min-block-size: 0;
+}
+
+.kd-board-stack > .kui-card,
+.kd-board-tall {
+  box-sizing: border-box;
+  min-block-size: 0;
+}
+
+/* A card's content, spread from its top edge to its bottom edge. */
+.kd-board-fill {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+/* The photograph fills its card, and the card's controls sit over it in glass. */
+.kd-board-photo {
+  position: relative;
+  overflow: clip;
+}
+
+.kd-board-over {
+  position: relative;
+}
+
+/* The photograph fills the card and runs under the card's edge on every side. */
+.kd-board-cover {
+  position: absolute;
+  inset: -1px;
+  inline-size: calc(100% + 2px);
+  block-size: calc(100% + 2px);
+  object-fit: cover;
+}
+
+.kd-board-end {
+  justify-content: flex-end;
+}
+
+/* Calendar board (principle-figures.tsx, 2026-11-11): five cards of one calendar, laid out as
+   the approved wire. Two rows. Only layout lives here: every fill is the system's. */
+.kd-cal {
+  display: grid;
+  gap: var(--space-6);
+  flex: none;
+  inline-size: max-content;
+}
+
+.kd-cal-row {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.kd-cal-card {
+  box-sizing: border-box;
+  flex: none;
+  min-inline-size: 0;
+}
+
+.kd-cal-week {
+  inline-size: calc(113 * var(--space-3));
+  block-size: calc(75 * var(--space-3));
+  --kd-cal-hour: calc(18 * var(--space-2));
+}
+
+.kd-cal-day {
+  inline-size: calc(90 * var(--space-3));
+  block-size: calc(75 * var(--space-3));
+  --kd-cal-hour: calc(20 * var(--space-2));
+}
+
+.kd-cal-event-card,
+.kd-cal-new {
+  inline-size: calc(65 * var(--space-3));
+  block-size: calc(80 * var(--space-3));
+}
+
+.kd-cal-month {
+  inline-size: calc(70 * var(--space-3));
+  block-size: calc(80 * var(--space-3));
+}
+
+/* A card's content, in a column that fills the card. */
+.kd-cal-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 0;
+}
+
+.kd-cal-col.kd-cal-tight {
+  gap: var(--space-4);
+  block-size: auto;
+}
+
+.kd-cal-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+  block-size: 100%;
+}
+
+.kd-cal-two > .kd-cal-col {
+  justify-content: space-between;
+}
+
+.kd-cal-seven {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+}
+
+/* The hour labels' gutter: a label and the gap after it. */
+.kd-cal-inset,
+.kd-cal-lanes {
+  margin-inline-start: calc(var(--space-6) + var(--space-3));
+}
+
+/* A day's number. Today's is a round control of the same size, filled by the system, so a plain
+   day takes that control's box: its height, both ways. */
+.kd-cal-date-plain {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  inline-size: var(--control-height-2);
+  block-size: var(--control-height-2);
+}
+
+.kd-cal-date-plain[data-size="3"] {
+  inline-size: var(--control-height-3);
+  block-size: var(--control-height-3);
+}
+
+.kd-cal-allday {
+  grid-column: 5;
+  margin-inline: var(--space-1);
+}
+
+.kd-cal-hours {
+  position: relative;
+  block-size: calc(var(--hours) * var(--kd-cal-hour));
+  flex: none;
+}
+
+.kd-cal-hour {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--at) * var(--kd-cal-hour));
+  block-size: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.kd-cal-hour-label {
+  flex: none;
+  inline-size: var(--space-6);
+  text-align: end;
+}
+
+.kd-cal-hour > i {
+  flex: 1;
+  block-size: var(--border-width);
+  background-color: var(--color-border);
+}
+
+.kd-cal-lanes {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  align-items: stretch;
+}
+
+.kd-cal-lane {
+  position: relative;
+}
+
+.kd-cal-week .kd-cal-lane + .kd-cal-lane {
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.kd-cal-event {
+  box-sizing: border-box;
+  position: absolute;
+  inset-inline: var(--space-1);
+  inset-block-start: calc(var(--at) * var(--kd-cal-hour) + var(--space-1));
+  block-size: calc(var(--len) * var(--kd-cal-hour) - 2 * var(--space-1));
+}
+
+.kd-cal-now {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--at) * var(--kd-cal-hour));
+  block-size: var(--space-1);
+  translate: 0 -50%;
+  background-color: var(--color-text);
+}
+
+.kd-cal-now::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-2));
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: 50%;
+  background-color: inherit;
+}
+
+/* The month: five weeks share the height left under the heading. */
+.kd-cal-weeks {
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  flex: 1;
+  min-block-size: 0;
+}
+
+.kd-cal-weeks > .kd-cal-seven {
+  align-items: stretch;
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.kd-cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block-start: var(--space-2);
+}
+
+.kd-cal-bars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  inline-size: 100%;
+}
+
+.kd-cal-bars > i {
+  inline-size: 60%;
+  block-size: calc(3 * var(--space-1));
+  border-radius: var(--radius-full);
+}
+
+.kd-cal-bars > i[data-calendar="work"] {
+  background-color: var(--blue-9);
+}
+
+.kd-cal-bars > i[data-calendar="personal"] {
+  background-color: var(--green-9);
+}
+
+/* The event's picture runs to the card's edge on three sides, with the card's controls over it. */
+.kd-cal-photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  box-sizing: border-box;
+  flex: none;
+  block-size: calc(39 * var(--space-3));
+  margin: calc(-1 * var(--surface-p-3) - var(--border-width));
+  margin-block-end: 0;
+  padding: var(--surface-p-3);
+}
+
+.kd-cal-photo > .kd-board-over {
+  align-self: stretch;
+}
+
+.kd-cal-cover {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* ── Calendar app (2026-11-12): laptop and phone, from the calendar wires ── */
+.kd-band-window.kd-calapp-window {
+  inline-size: calc(36 * var(--layout-space-7));
+}
+
+.kd-calapp-mini {
+  justify-items: center;
+}
+
+.kd-calapp-swatch {
+  display: block;
+  inline-size: var(--space-3);
+  block-size: var(--space-3);
+  border-radius: var(--radius-full);
+}
+
+.kd-calapp-swatch[data-calendar="work"] {
+  background-color: var(--blue-9);
+}
+
+.kd-calapp-swatch[data-calendar="personal"] {
+  background-color: var(--green-9);
+}
+
+/* The week starts below the floating header and scrolls under it. */
+.kd-calapp-week {
+  --kd-cal-hour: calc(16.5 * var(--space-2));
+  box-sizing: border-box;
+  display: flex;
+  inline-size: 100%;
+  padding: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out) + var(--space-4)) var(--space-6) var(--space-6) var(--space-4);
+}
+
+.kd-calapp-week .kd-cal-lane + .kd-cal-lane {
+  border-inline-start: var(--border-width) solid var(--color-border);
+}
+
+.kd-calapp-phone {
+  --kd-cal-hour: calc(20 * var(--space-2));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding-block: calc(var(--kui-pane-inset-block-start) - var(--kui-sf-out)) calc(3 * var(--space-9));
+}
+
+/* The phone's assistant bar floats in the screen, outside the Shell, so the pane does not cut its
+   shadow. It sits space-4 above the address bar: the bar's padding, address and border, plus the
+   screen's own bottom padding. */
+.kd-calapp-dock {
+  position: absolute;
+  inset-inline: var(--space-4);
+  inset-block-end: calc(var(--space-6) - var(--space-2) + 8px + 44px + var(--border-width) + var(--space-4));
+}
+
+.kd-calapp-day {
+  flex: 1;
+  min-block-size: 0;
+  padding-block-start: var(--space-3);
+}
+
+/* Laptop and phone sit centred in the band, both ways, like the board. */
+.kd-band-stage:has(> .kd-band-devices.kd-calapp) {
+  inset-block: 0;
+  align-items: center;
+  /* The devices' unscaled box is taller than the band, so the row overflows: centre the row too. */
+  align-content: center;
+}
+
+.kd-band-devices.kd-calapp {
+  align-items: center;
+  transform-origin: 50% 50%;
+}
+
+/* In the calendar app an event runs from its start line to its end line, with no gap above or below
+   (2026-11-12, Kushagra: "I dont like that the cards dont fully touch the line"). */
+.kd-calapp .kd-cal-event {
+  inset-block-start: calc(var(--at) * var(--kd-cal-hour));
+  block-size: calc(var(--len) * var(--kd-cal-hour));
+  /* The text starts at the top, as in any calendar. The card's own padding is the same on every side,
+     so a one hour card has equal space above and below its two lines. */
+}
+
+/* The phone's two-line card is taller text, so its padding is a step less: equal above and below. */
+.kd-calapp-phone .kd-cal-event {
+  padding-block: calc(var(--space-4) + var(--border-width));
 }

@@ -1,0 +1,35 @@
+/* RangeBar (2026-12-05): Progress's well and fill, placed by two shares of a shared scale, and an
+   optional dot. One thickness, the progress track's; a width of its own, so it can sit in a row's
+   trailing slot beside a value and every row's bar is the same length. */
+.kui-range-bar {
+  position: relative;
+  flex: none;
+  inline-size: calc(3 * var(--control-height-2));
+  block-size: var(--progress-track);
+  border-radius: min(calc(var(--progress-track) / 2), var(--radius-control-2));
+  background-color: var(--color-track);
+}
+
+.kui-range-bar-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--kui-rb-from, 0%);
+  inset-inline-end: var(--kui-rb-to, 0%);
+  border-radius: inherit;
+  background-color: var(--tone-solid);
+}
+
+/* The dot: the surface's own colour with the fill's ink around it, so it reads on the fill and on
+   the well, in both modes. */
+.kui-range-bar-dot {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--kui-rb-at, 0%);
+  inline-size: calc(var(--progress-track) + 2 * var(--border-width));
+  block-size: calc(var(--progress-track) + 2 * var(--border-width));
+  translate: -50% -50%;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  box-sizing: border-box;
+  border: var(--border-width) solid var(--tone-solid);
+}

@@ -52,3 +52,23 @@
 .kui-carousel-rail .kui-scrollbar {
   display: none;
 }
+
+/* A STRIP NEVER WIDENS WHAT HOLDS IT (2026-12-06, the screen loop at phone width: a forecast
+   strip made its Card, its Page and its groups 548px wide on a 390px phone). The carousel is as
+   wide as its column gives it, and its items scroll inside that; its own content no longer counts
+   toward its parents' smallest width. */
+.kui-carousel {
+  contain: inline-size;
+}
+
+/* THE RAIL BLEEDS (2026-12-06, RULES 44; the screen loop: Weather's hourly strip in a Card stopped
+   40px short of the card's edges). The rail reaches out to the edges of the pane it sits in by
+   the pane's padding and pads that back inside, so items scroll edge to edge and the first one
+   still starts on the content line at rest. Outside a pane the padding is unset: nothing moves. */
+.kui-carousel-rail {
+  margin-inline: calc(-1 * var(--kui-sf-p, 0px));
+}
+.kui-carousel-rail .kui-scroll-viewport {
+  padding-inline: var(--kui-sf-p, 0px);
+  scroll-padding-inline: var(--kui-sf-p, 0px);
+}

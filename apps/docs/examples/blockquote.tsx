@@ -15,7 +15,7 @@ export default function Example({
       <Blockquote size={size} emphasis={emphasis} tone={tone}>
         Taste is the last layer. If the infrastructure is right, taste can be added later.
       </Blockquote>
-      <Text size="1" emphasis="medium">— the standing rule</Text>
+      <Text size="2" emphasis="medium">— the standing rule</Text>
     </Stack>
   );
 }

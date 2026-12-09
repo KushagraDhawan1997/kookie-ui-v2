@@ -71,6 +71,12 @@
      scrolling inside it. */
   flex: 1 1 auto;
   min-width: 0;
+  /* A FIELD NEVER SETS A SCROLLER'S WIDTH (2026-12-06, the screen loop: every sidebar holding a
+     search field scrolled 7px sideways, because a scroll area's content is at least its
+     min-content and an input's built-in 20-character width made the field's). A percentage width
+     makes the input a compressible box: its smallest width is nothing, while its preferred width
+     stays the built-in one, so a field on its own is as wide as before. */
+  inline-size: 100%;
   /* Height is the wrapper's (§4); the input contributes none of its own. */
   align-self: stretch;
   padding: 0;

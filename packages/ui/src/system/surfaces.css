@@ -146,7 +146,8 @@
      `--kui-sf-in: initial` (no inset) and keeps one line. Declared here, not inherited: a pane with no size
      index must not borrow its parent's inset. */
   --kui-sf-in: initial;
-  --kui-sf-out: calc(var(--kui-sf-p) - var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: initial;
+  --kui-sf-out: calc(var(--kui-sf-p) - var(--kui-sf-inner-safe, 0px));
   padding: calc(var(--kui-sf-out) + var(--kui-sf-band, 0px)) calc(var(--kui-sf-p) + var(--kui-sf-band, 0px));
   /* A pane's corner is its SHAPE, so what it holds obeys it (2026-08-20). Without this a
      surface drew a rounded — since 2026-08-17, a squircled — boundary that nothing was made
@@ -448,33 +449,40 @@
    are a pair: the gap a control puts between its own glyph and its label at this index, which
    is also a toolbar's gap between two buttons. `--kui-sf-gap` is the distance between two such
    groups, two steps above it, the proportion the rule asks for. Notice reads both. */
+/* ONE LINE FOR EVERYTHING, THE INNER ONE (2026-12-05, Kushagra: "align all to the outer safe
+   area, text, label, toolbar, etc. ... We need to start simplifying the rules", then "Actually
+   make it stick to inner safe area"). The pane still pads its sides to the inner line, now
+   carried by `--kui-sf-inner-safe`, and the top and bottom still sit on the outer one. But the
+   pane's inset that parts READ to reach out (`--kui-sf-in`) is no longer declared, so every
+   rule that pulled a box, a band, a title or a tab strip out to the outer line reads zero:
+   words, labels, boxes, bands and buttons all stand on the inner line. */
 .kui-surface[data-size="1"] {
-  --kui-sf-in: calc(var(--control-px-pill-1) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-1) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-1) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-1) + var(--kui-sf-inner-safe, 0px));
   --kui-sf-radius: var(--radius-surface-1);
   --kui-sf-icon: var(--icon-size-1);
   --kui-sf-inner: var(--control-gap-1);
   --kui-sf-gap: var(--layout-space-4);
 }
 .kui-surface[data-size="2"] {
-  --kui-sf-in: calc(var(--control-px-pill-2) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-2) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-2) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-2) + var(--kui-sf-inner-safe, 0px));
   --kui-sf-radius: var(--radius-surface-2);
   --kui-sf-icon: var(--icon-size-2);
   --kui-sf-inner: var(--control-gap-2);
   --kui-sf-gap: var(--layout-space-5);
 }
 .kui-surface[data-size="3"] {
-  --kui-sf-in: calc(var(--control-px-pill-3) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-3) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-3) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-3) + var(--kui-sf-inner-safe, 0px));
   --kui-sf-radius: var(--radius-surface-3);
   --kui-sf-icon: var(--icon-size-3);
   --kui-sf-inner: var(--control-gap-3);
   --kui-sf-gap: var(--layout-space-5);
 }
 .kui-surface[data-size="4"] {
-  --kui-sf-in: calc(var(--control-px-pill-4) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-4) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-4) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-4) + var(--kui-sf-inner-safe, 0px));
   --kui-sf-radius: var(--radius-surface-4);
   --kui-sf-icon: var(--icon-size-4);
   --kui-sf-inner: var(--control-gap-4);
@@ -552,6 +560,7 @@
   overflow: clip;
   --kui-sf-p: var(--kui-plate-p, var(--control-px-pill-2));
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   --kui-sf-radius: var(--kui-plate-p, var(--control-px-pill-2));
 }
 .kui-plate[data-size="1"] { --kui-plate-p: var(--control-px-pill-1); }
@@ -665,24 +674,28 @@
 .kui-surface.kui-floating-rows[data-size="1"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   --kui-sf-radius: calc(var(--radius-row-1) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-1);
 }
 .kui-surface.kui-floating-rows[data-size="2"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   --kui-sf-radius: calc(var(--radius-row-2) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-2);
 }
 .kui-surface.kui-floating-rows[data-size="3"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   --kui-sf-radius: calc(var(--radius-row-3) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-3);
 }
 .kui-surface.kui-floating-rows[data-size="4"] {
   --kui-sf-p: var(--kui-floating-p, var(--kui-panel-p));
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   --kui-sf-radius: calc(var(--radius-row-4) + var(--kui-sf-p));
   --kui-sf-row-px: var(--control-px-pill-4);
 }
@@ -1013,29 +1026,29 @@
   --kui-sf-radius: var(--radius-overlay-1);
   --kui-overlay-w: var(--overlay-w-1);
   --kui-title-space: var(--title-space-4);
-  --kui-sf-in: calc(var(--control-px-pill-1) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-1) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-1) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-1) + var(--kui-sf-inner-safe, 0px));
 }
 .kui-surface.kui-overlay[data-size="2"] {
   --kui-sf-radius: var(--radius-overlay-2);
   --kui-overlay-w: var(--overlay-w-2);
   --kui-title-space: var(--title-space-5);
-  --kui-sf-in: calc(var(--control-px-pill-2) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-2) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-2) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-2) + var(--kui-sf-inner-safe, 0px));
 }
 .kui-surface.kui-overlay[data-size="3"] {
   --kui-sf-radius: var(--radius-overlay-3);
   --kui-overlay-w: var(--overlay-w-3);
   --kui-title-space: var(--title-space-6);
-  --kui-sf-in: calc(var(--control-px-pill-3) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-3) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-3) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-3) + var(--kui-sf-inner-safe, 0px));
 }
 .kui-surface.kui-overlay[data-size="4"] {
   --kui-sf-radius: var(--radius-overlay-4);
   --kui-overlay-w: var(--overlay-w-4);
   --kui-title-space: var(--title-space-7);
-  --kui-sf-in: calc(var(--control-px-pill-4) + var(--border-width));
-  --kui-sf-p: calc(var(--surface-p-4) + var(--kui-sf-in, 0px));
+  --kui-sf-inner-safe: calc(var(--control-px-pill-4) + var(--border-width));
+  --kui-sf-p: calc(var(--surface-p-4) + var(--kui-sf-inner-safe, 0px));
 }
 
 /* The ALERT's width re-point (§25, 2026-08-16) — the switch join's shape one layer up: the
@@ -1258,6 +1271,7 @@
 .kui-surface.kui-attachment {
   --kui-sf-p: var(--kui-panel-p);
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
   --surface-edge: initial;
 }
 
@@ -1270,6 +1284,7 @@
 .kui-surface.kui-notice {
   --kui-sf-p: var(--kui-panel-p);
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
 }
 /* And its corner is CONCENTRIC with the controls it holds — the tile join's arithmetic, one pane
    up. The card band's corner (40 at size 3) around a 16px inset put every button and tile inside
@@ -2193,7 +2208,8 @@
   }
 }
 /* The keycap is a small filled box, so it takes the treatment too: relief IN the pane, not a
-   sticker on it — fill, edge and ink all alpha, and no cast. */
+   sticker on it — fill, edge and ink all alpha, and no cast. (Not inside a loud control:
+   recipes.css hands that cap its solid face back.) */
 .kui-surface:where([data-material^="g"]) .kui-kbd {
   background-color: var(--material-kbd-fill);
   border-color: var(--material-kbd-edge);
@@ -2476,6 +2492,13 @@
   --color-track: var(--material-glass-well);
 }
 
+/* A RANGE BAR'S WELL DIPS INSIDE GLASS (2026-12-06, the Weather example on its sky: the glass
+   line made the well near-white beside a near-white fill, so every day's bar read as one full
+   white bar). The well takes the dip, so the fill's span reads on any picture. */
+:is(.kui-surface[data-material^="g"], .kui-surface[data-material="on-glass"]) .kui-range-bar {
+  background-color: var(--material-glass-dip);
+}
+
 /* The floating paint (§22) — LAST in this file on purpose, and a re-point of the surface
    layer's ONE box-shadow site rather than a second one — the package-wide count law in
    recipes.test.ts is where a new consumer fails first, and the number lives THERE and is
@@ -2742,7 +2765,8 @@
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
   > .kui-scroll-area:has(+ .kui-toolbar:last-child) {
   --kui-band-reach-end: calc(var(--kui-sf-out) + var(--kui-band-row-end));
-  --kui-sa-fade-end: calc(var(--kui-band-reach-end) + var(--layout-space-2));
+  /* Ends at the band's edge: the fade is the band's background (2026-12-05). */
+  --kui-sa-fade-end: var(--kui-band-reach-end);
   --kui-sa-room: 0;
   margin-block-end: calc(-1 * var(--kui-sf-out));
 }
@@ -2835,7 +2859,8 @@
   + .kui-scroll-area {
   --kui-band-reach: calc(var(--kui-sf-out) + var(--kui-band-row));
   --kui-band-gap: var(--layout-space-6);
-  --kui-sa-fade-start: calc(var(--kui-band-reach) + var(--layout-space-2));
+  /* Ends at the band's edge: the fade is the band's background (2026-12-05). */
+  --kui-sa-fade-start: var(--kui-band-reach);
   margin-block-start: calc(-1 * var(--kui-sf-out));
 }
 :is(.kui-dialog-body, .kui-sheet-body, .kui-popover-popup .kui-floating-body)
@@ -2926,6 +2951,11 @@
 }
 .kui-popover-popup .kui-floating-body > .kui-toolbar:first-child + .kui-scroll-area > .kui-scroll-viewport {
   padding-inline: var(--kui-sf-p);
+}
+/* The bottom padding only where no action row floats below (2026-12-05, from the screen loop:
+   Toolbar, ScrollArea, Toolbar hid the last field under the action row, because this rule came
+   later at equal weight and took back the room the floating foot had left). */
+.kui-popover-popup .kui-floating-body > .kui-toolbar:first-child + .kui-scroll-area:not(:has(+ .kui-toolbar:last-child)) > .kui-scroll-viewport {
   padding-block-end: var(--kui-sf-out);
 }
 
@@ -3018,21 +3048,43 @@
   margin-inline: calc(-1 * var(--kui-sf-in, 0px));
 }
 
+/* A CARD'S BAND KEEPS ITS ROOM (2026-12-05, Kushagra, twice: "Where is all the spacing between
+   toolbar and title", then "TOOLBAR IS THERE BUT NO GAP AFTER IT BETWEEN THE CONTENT, ITS
+   LITERALLY STUCK"; RULES 49). A dialog, sheet and popover already start their content a section
+   under their first band; a card left it to whatever gap its column happened to have, so a
+   tight Stack put the content right against the toolbar. A band written first or last in a card
+   now stands at least a section from the content, added to its column's own gap. */
+.kui-surface > .kui-toolbar:first-child:not(:last-child) {
+  margin-block-end: var(--layout-space-6);
+}
+.kui-surface > .kui-toolbar:last-child:not(:first-child) {
+  margin-block-start: var(--layout-space-6);
+}
+.kui-surface > .kui-box:not([data-float]) > .kui-toolbar:first-child:not(:last-child) {
+  margin-block-end: var(--layout-space-6);
+}
+.kui-surface > .kui-box:not([data-float]) > .kui-toolbar:last-child:not(:first-child) {
+  margin-block-start: var(--layout-space-6);
+}
+
 /* A TAB STRIP IS A SEAM AND RUNS TO THE OUTER LINE (2026-12-05, Kushagra: "the tabs aren't
    extending to outer safe area"; RULES 35). Its rule reaches as far as the boxes above and below
-   it, not just the words. In a band it is already on the band's line and is left alone. */
-.kui-surface .kui-tabs-list:not(.kui-toolbar *) {
+   it, not just the words. In a band (a toolbar, or a pane's header or footer, the screen
+   loop's overhang of 2026-12-05) it is already on the band's line and is left alone. */
+.kui-surface .kui-tabs-list:not(.kui-toolbar *, .kui-pane-header *, .kui-pane-footer *) {
   margin-inline: calc(-1 * var(--kui-sf-in, 0px));
 }
 
 /* The command palette's search field pads by its own ladder (command.css): one line. */
 .kui-surface.kui-overlay.kui-command-search {
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
 }
 
 /* A code block is a well of code, not a column of fields: one line. */
 .kui-surface.kui-code-block[data-size] {
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
 }
 
 /* A rail is a column of squares and the app's header is a row of controls: neither holds
@@ -3040,4 +3092,5 @@
 .kui-surface.kui-shell-rail[data-size],
 .kui-surface.kui-shell-header[data-size] {
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
 }

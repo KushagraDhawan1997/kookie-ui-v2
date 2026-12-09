@@ -8,7 +8,16 @@
  * `--kui-tb-py`/`--kui-tb-px` per index, so this file names no index). */
 .kui-table {
   overflow-x: auto;
-  inline-size: 100%;
+  /* THE SCROLLER BLEEDS (2026-12-05, Kushagra, of a table in a dialog whose scrollbar stopped at
+     the inner line: "WE LITERALLY HAVE BLEED"; RULES 33). It reaches out to the edges of the pane
+     it sits in by the pane's padding and pads that back inside, so the scrollbar runs edge to
+     edge, a scrolled column passes under the pane's padding instead of being cut at the line,
+     and the first column still starts on the line at rest. Outside a pane the padding is unset
+     and nothing moves. */
+  margin-inline: calc(-1 * var(--kui-sf-p, 0px));
+  padding-inline: var(--kui-sf-p, 0px);
+  scroll-padding-inline: var(--kui-sf-p, 0px);
+  inline-size: auto;
   /* A CLIPPING BOX PADS AT LEAST THE RING'S REACH (DECISIONS §3, `--kui-panel-p`'s own
      sentence, 2026-09-01). Declaring one overflow axis promotes the other to `auto`, so this
      box clips the BLOCK axis too — and the block axis cannot be scrolled to bring anything
@@ -121,4 +130,35 @@
   padding-block: var(--kui-tb-py);
   color: var(--color-text-muted);
   text-align: start;
+}
+
+/* A CONTROL IN A CELL TAKES NO ROOM OF ITS OWN (2026-12-05, from the screen loop: a row menu's
+   icon button sat 3px above the row's text and made its row 3px taller than the rows without
+   one). The row's height is its text's line; a control, taller than that line, overhangs it
+   evenly above and below instead of growing the row, and centres on the line rather than
+   standing on its baseline (an icon has no baseline to give). */
+.kui-table-el td > .kui-control,
+.kui-table-el th > .kui-control {
+  vertical-align: middle;
+  margin-block: calc((1lh - var(--kui-ct-h)) / 2);
+}
+
+/* A ROW YOU PRESS (2026-12-06, §36's interactive row): the row family's own steps, from the
+   neutral soft ramp, and the focus ring drawn inside the row so the table's edges don't cut it. */
+.kui-table-row-button {
+  cursor: var(--cursor-button);
+  outline: none;
+}
+@media (hover: hover) {
+  .kui-table-row-button:hover {
+    background-color: var(--tone-soft);
+  }
+}
+.kui-table-row-button:active,
+.kui-table-row-button[data-selected] {
+  background-color: var(--tone-soft-hover);
+}
+.kui-table-row-button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: calc(-1 * (var(--focus-ring-width) + var(--focus-ring-offset)));
 }

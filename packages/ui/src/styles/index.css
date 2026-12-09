@@ -40,6 +40,17 @@
 @import "../components/select/select.css";
 @import "../components/popover/popover.css";
 @import "../components/progress/progress.css";
+@import "../components/range-bar/range-bar.css";
+@import "../components/artwork/artwork.css";
+@import "../components/chart/chart.css";
+@import "../components/color-field/color-field.css";
+@import "../components/date-picker/date-picker.css";
+@import "../components/map-view/map-view.css";
+@import "../components/section/section.css";
+@import "../components/rating/rating.css";
+@import "../components/selection-mark/selection-mark.css";
+@import "../components/facts/facts.css";
+@import "../components/visually-hidden/visually-hidden.css";
 @import "../components/radio/radio.css";
 @import "../components/separator/separator.css";
 @import "../components/sheet/sheet.css";
@@ -53,6 +64,7 @@
 @import "../components/text-area/text-area.css";
 @import "../components/toggle/toggle.css";
 @import "../components/split-button/split-button.css";
+@import "../components/search/search.css";
 @import "../components/button-group/button-group.css";
 @import "../components/toolbar/toolbar.css";
 @import "../components/tree/tree.css";

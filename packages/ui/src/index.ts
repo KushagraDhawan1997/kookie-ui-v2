@@ -28,6 +28,8 @@ export { Code, type CodeProps } from "./components/code/code.tsx";
 export { CodeBlock, type CodeBlockProps } from "./components/code-block/code-block.tsx";
 export { Field, FieldRow, FieldItem, FieldLabel, FieldDescription, FieldError, type FieldRowProps, type FieldProps, type FieldItemProps, type FieldLabelProps, type FieldDescriptionProps, type FieldErrorProps } from "./components/field/field.tsx";
 export { Combobox, ComboboxInput, ComboboxContent, ComboboxList, ComboboxCollection, ComboboxItem, ComboboxGroup, ComboboxLabel, ComboboxEmpty, type ComboboxProps, type ComboboxOption, type ComboboxOptionGroup, type ComboboxInputProps, type ComboboxContentProps, type ComboboxListProps, type ComboboxCollectionProps, type ComboboxItemProps, type ComboboxGroupProps, type ComboboxLabelProps, type ComboboxEmptyProps } from "./components/combobox/combobox.tsx";
+export { SearchField, SearchFieldInput, SearchFieldContent, SearchFieldList, SearchFieldItem, SearchFieldEmpty, type SearchFieldProps, type SearchFieldItemProps } from "./components/combobox/combobox.tsx";
+export { Search, SearchItem, SearchEmpty, type SearchProps, type SearchItemProps, type SearchEmptyProps, type SearchOption, type SearchOptionGroup } from "./components/search/search.tsx";
 export { Command, CommandTrigger, CommandContent, CommandInput, CommandList, CommandGroup, CommandGroupLabel, CommandCollection, CommandItem, CommandEmpty, type CommandProps, type CommandTriggerProps, type CommandContentProps, type CommandInputProps, type CommandListProps, type CommandGroupProps, type CommandItemProps, type CommandGroupLabelProps, type CommandCollectionProps, type CommandEmptyProps } from "./components/command/command.tsx";
 export { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose, type DialogProps, type DialogTriggerProps, type DialogContentProps, type DialogTitleProps, type DialogDescriptionProps, type DialogCloseProps } from "./components/dialog/dialog.tsx";
 // The overlay family's `onOpenChange` second argument, forwarded 2026-08-26 (ultracode audit).
@@ -103,6 +105,17 @@ export {
 } from "./components/toolbar/toolbar.tsx";
 export { Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription, PopoverClose, type PopoverProps, type PopoverTriggerProps, type PopoverContentProps, type PopoverTitleProps, type PopoverDescriptionProps, type PopoverCloseProps } from "./components/popover/popover.tsx";
 export { Progress, type ProgressProps } from "./components/progress/progress.tsx";
+export { RangeBar, type RangeBarProps } from "./components/range-bar/range-bar.tsx";
+export { Artwork, type ArtworkProps, type ArtworkRatio } from "./components/artwork/artwork.tsx";
+export { Chart, type ChartProps, type ChartKind } from "./components/chart/chart.tsx";
+export { ColorField, type ColorFieldProps } from "./components/color-field/color-field.tsx";
+export { DatePicker, type DatePickerProps } from "./components/date-picker/date-picker.tsx";
+export { MapView, MapPin, MapCallout, type MapViewProps, type MapPinProps, type MapCalloutProps } from "./components/map-view/map-view.tsx";
+export { Section, type SectionProps } from "./components/section/section.tsx";
+export { Rating, type RatingProps } from "./components/rating/rating.tsx";
+export { SelectionMark, type SelectionMarkProps } from "./components/selection-mark/selection-mark.tsx";
+export { Facts, Fact, type FactsProps, type FactProps } from "./components/facts/facts.tsx";
+export { VisuallyHidden, type VisuallyHiddenProps } from "./components/visually-hidden/visually-hidden.tsx";
 export {
   MessageScroller,
   MessageScrollerContent,
@@ -167,7 +180,7 @@ export {
 } from "./components/shell/shell.tsx";
 export { Slider, type SliderProps } from "./components/slider/slider.tsx";
 export { Switch, type SwitchProps } from "./components/switch/switch.tsx";
-export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, type TableProps, type TableHeaderProps, type TableBodyProps, type TableRowProps, type TableHeadProps, type TableCellProps, type TableCaptionProps } from "./components/table/table.tsx";
+export { Table, TableRowButton, type TableRowButtonProps, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption, type TableProps, type TableHeaderProps, type TableBodyProps, type TableRowProps, type TableHeadProps, type TableCellProps, type TableCaptionProps } from "./components/table/table.tsx";
 export { Tabs, TabsList, TabsTab, TabsPanel, type TabsProps, type TabsListProps, type TabsTabProps, type TabsPanelProps } from "./components/tabs/tabs.tsx";
 export { Toggle, ToggleGroup, type ToggleProps, type ToggleGroupProps } from "./components/toggle/toggle.tsx";
 export { ButtonGroup, type ButtonGroupProps } from "./components/button-group/button-group.tsx";

@@ -9,7 +9,9 @@ Each rule says what to do, how to test it, and what enforces it today:
 - **default**: the component does it for you. Don't rebuild it by hand.
 - **check**: a check reports it. `screen` is the screen check, which reads any rendered page
   (`node scripts/review-ui/run.mjs <url>`). `builder` is the builder reviewer
-  (`apps/docs/app/builder/review.ts`), which reads builder documents only.
+  (`apps/docs/app/builder/review.ts`), which reads builder documents only. `lint` is the linter
+  that ships in the package (`packages/ui/src/lint`), which reads code in any project, in the
+  editor and for an agent. It reports only what one file shows.
 - **review**: only an eye catches it. You must look at the screenshot.
 
 The composition skill (`.claude/skills/composition`) is the longer version with reasons. The
@@ -37,7 +39,7 @@ the disagreement is a bug to report.
    panel's band, a glass toolbar button. Other ways out (Cancel, Escape, a press outside) don't
    replace it. Test: every Dialog, Sheet and titled Popover shows an X in its top band.
    Enforced by: default (Navigator screens; panels themselves: coming), check (screen
-   `panel-close`).
+   `panel-close`; lint `require-dialog-title` for a dialog or sheet with no title).
 2. **A panel's band is a real `Toolbar`.** Back at the leading edge, the title, Close at the
    trailing edge, all on one row. A title in the band is the band's own title size, the same in
    every band; under the band it is the panel's title size. In a `Navigator` the title is not
@@ -48,11 +50,13 @@ the disagreement is a bug to report.
    button in the panel's top row is placed by hand, and any title in the band is a
    `ToolbarTitle`, which brings the title's air. Grouping band items in a `Flex` cluster is
    fine; that's how a band is written. Enforced by: default (Navigator), check (screen
-   `hand-built-band`, `band-wrapper`).
-3. **A band sits on the pane's outer line.** A pane has two lines (2026-11-29): the outer one,
-   its padding, where the band's buttons, a title in the band and every box sit, and an inner
-   one, where words sit. The toolbar's edge buttons stand on the outer line, so they line up
-   with the boxes below them. Applies to every band: dialogs, sheets, popovers, cards (a
+   `hand-built-band`, `band-wrapper`; lint `prefer-toolbar`, `prefer-toolbar-title`).
+3. **Everything sits on one line, the pane's inner one.** Since 2026-12-05 (Kushagra: "We
+   need to start simplifying the rules", then "make it stick to inner safe area") nothing reaches
+   out past the content: the band's buttons, a title in the band, every box, labels, words and
+   buttons all stand on the pane's inner line, so the toolbar's edge buttons line up with the
+   boxes and the words below them. The outer line is kept as a value for later and nothing reads
+   it. (From 2026-11-29 to 2026-12-05 boxes and bands sat on an outer line.) Applies to every band: dialogs, sheets, popovers, cards (a
    toolbar written first or last), and Shell pane headers and footers, pinned or floating. A
    panel places its first toolbar and its last one, the action row, the same way, and over a
    scroll area both float. Enforced by: default (panels, cards, Navigator, pane bands), check
@@ -100,15 +104,17 @@ the disagreement is a bug to report.
     around the same group. No card inside a card. (Lines and hover on one list: rule 28.) Enforced by: check (builder
     `nested-card`), review.
 14. **Every gap is a step on the scale.** No invented lengths (`13px`, `1.35rem`). Enforced by:
-    check (`checkUsage`, ESLint plugin).
+    check (`checkUsage`; lint `no-escape-abuse`, which moves a length that equals a step to its
+    prop).
 
 ## Alignment
 
 15. **One axis.** Everything aligns to the container's edge unless it has a reason. Values in
     label/value rows align on the baseline. In a list, sidebar or group, the group's label (or
     the band's title above it), every row's text or icon, and the separators start on one left
-    edge. A selection or hover fill hangs outside that edge; it never pushes the text in. In a
-    pane that edge is the inner line, and boxes and bands sit on the outer one (rule 3).
+    edge. A selection or hover fill hangs outside that edge on both sides, out to the outer
+    line; it never pushes the text in. Selection is the fill alone: the text stays ink. In a
+    pane that edge is the inner line, where boxes and bands sit too (rule 3).
     Enforced by: default (Row, RowGroup, Sidebar: coming), check (screen `text-axis`).
 16. **Nothing floats.** Every icon, arrow and badge belongs to a row or a control. An arrow next
     to a title with no job is a break. Enforced by: review.
@@ -136,7 +142,7 @@ the disagreement is a bug to report.
     `long-action`).
 24. **Real words.** No placeholder copy. A placeholder is not a label and holds no
     instructions. Errors say how to fix it. Enforced by: check (builder `placeholder-as-label`,
-    `instructions-in-placeholder`, `generic-error`).
+    `instructions-in-placeholder`, `generic-error`; lint `require-field-label`).
 
 
 ## Choices
@@ -154,6 +160,8 @@ the disagreement is a bug to report.
     A window may bleed off a figure's band, but words are never cut off. The wrong half of a
     do/don't figure carries the Wrong verdict glyph, and only that half may break a rule.
     Enforced by: check (screen `clipped-text`), review.
+    Anything public (docs, component pages, the site, figures) shows only Kookie UI, never
+    another app's screen or scene (2026-12-08, SETTLED.md).
 
 ## Added 2 and 3 November
 
@@ -166,7 +174,8 @@ the disagreement is a bug to report.
     of the group's box, with no corner of its own (2026-11-27). Enforced by: default
     (RowGroup), check (screen `hover-with-separators`).
 29. **Every control has a name.** An icon-only button carries an `aria-label`, so a screen
-    reader says what it does. Enforced by: check (screen `accessible-name`).
+    reader says what it does. Enforced by: check (screen `accessible-name`; lint
+    `require-accessible-name`).
 
 ## Added 5 December
 
@@ -196,7 +205,7 @@ ones he made today. Most of these he said more than once.
     solid theme nothing is see-through. Inside glass, layers tint what is under them rather
     than paint their own colour. Enforced by: default, check (screen `opaque-in-glass`), review.
 35. **A pane's seams run wall to wall.** A tab strip or a section rule across a pane reaches
-    the pane's outer line; it never floats in the middle. (A divider inside a list starts on the
+    the pane's line, the one every box sits on (rule 3); it never floats in the middle. (A divider inside a list starts on the
     text edge instead: rule 15.) Kushagra: "tabs are floating in the middle". Enforced by:
     review.
 36. **Nothing shifts.** A list, an accordion or a panel keeps its width whatever is open in it,
@@ -215,7 +224,8 @@ ones he made today. Most of these he said more than once.
     controls, such as a menu with radio and checkbox items, not a floating panel of switches.
     Enforced by: review.
 40. **A form has one grid.** Each field reads label, control, description, error. Fields side by
-    side go in a `FieldRow`. Every box sticks out the same way and stacked boxes share one width.
+    side go in a `FieldRow`. Every box stands on the field's edge with its label (no box sticks
+    out, 2026-12-05) and stacked boxes share one width.
     A word value (a pick, a toggle) sits in a label and value row; a sentence gets a label above
     a full-width field. A screen is grouped rows or loose fields, never both. Kushagra: "Every
     row is standard, every label standard". Enforced by: default, review.
@@ -228,6 +238,143 @@ ones he made today. Most of these he said more than once.
     screen really has. Show it in the region its pattern lives in, in its device's proportions.
     No invented layouts, no cards of arbitrary controls on a picture. Kushagra: "This is not a
     UI. This is assembly of arbitrary components." Enforced by: review (the `ui-reviewer` agent
-    asks for the named screen).
+    asks for the named screen). This is for screens you build, never for anything public: the
+    docs, component pages, the site and figures show only Kookie UI (2026-12-08, SETTLED.md).
 43. **Narrow windows behave like phones.** The sidebar becomes a tab bar; controls keep full
     touch height. Enforced by: default, review.
+
+## Added 5 December, evening
+
+Every flaw Kushagra flagged on the example screens tonight, as a rule and, where a screen shows
+it, a law the screen check runs on every UI built ("ALL OF THESE COULD BE RULES I NEVER WANT TO
+EVER SEE BROKEN AGAIN. LAWS!"). The one-line rule is rule 3.
+
+44. **A sideways scroller bleeds.** A table, a chip row or any box that scrolls sideways reaches
+    its pane's edges and pads its content back in, so its scrollbar runs edge to edge. Kushagra:
+    "WE LITERALLY HAVE BLEED". Enforced by: default (Table, ScrollArea in a pane), check (screen
+    `scroll-bleed`).
+45. **No words are cut off by accident.** No text runs past the box that holds it; a row's value
+    trails and gives up room before the words do. A cut the author chose, `Text lines` (a list
+    row's name or preview, as every platform cuts them), is not a break. Enforced by: check
+    (screen `clipped-text`).
+46. **Content stops at a readable width.** On a wide pane a list or a form stops at a readable
+    width and stays centred, as iPadOS does, so a row's trailing control stays near its words.
+    Kushagra: "shouldnt there be a good max width". Enforced by: default (ShellContent), check
+    (screen `readable-width`).
+47. **No lone control owns a whole bar.** A band is not spent on one field: a lone search goes
+    where it belongs, a sidebar item or the top of the list. Kushagra: "WHY IS SEARCH THE LONE
+    THING IN HEADER, IT COULD BE AN ITEM IN SIDEBAR". Enforced by: check (screen
+    `lone-field-band`).
+48. **Titles are sized for their pane, and every level is distinct.** A dense pane of fields or
+    rows takes its own title size, never a display title; adjacent levels differ by a real step.
+    A + button in a band is the band's size, and an icon standing alone is labelled. Enforced by:
+    check (screen `title-size`), review.
+49. **A toolbar never crowds the title or the content.** A band keeps its room; the title sets
+    the room above it. Enforced by: check (screen `band-crowding`).
+50. **Rows of filters and tools stay on one line.** A row that would wrap scrolls sideways or
+    sheds the rest into a menu. Enforced by: check (screen `wrapping-row`).
+51. **The right pattern first: iOS first, then iPad.** Design every screen as iOS would, then
+    scale it up to the desktop by using the extra space well, as iOS apps become iPadOS apps.
+    Settings are grouped rows, results are list rows, and there are no loose paragraphs,
+    buttons or switches between sections. Enforced by: check (screen `loose-switch`), review.
+52. **Every page has a top toolbar, and its main action is in it.** A page in a Shell pane has a
+    band holding the way back, the title and the main action, iOS's navigation bar; a form's
+    main action is not at the foot of the content. Enforced by: check (screen `page-has-band`,
+    `page-action-in-band`).
+53. **A row's value sits at its trailing end.** Enforced by: default (Row's trailing slot),
+    review.
+54. **A pane's toggle sits outside the pane.** The button that shows and hides a sidebar or an
+    inspector lives in the toolbar of the content beside it, as on iPad and the Mac, so it stays
+    in reach when the pane is closed. Never put it inside the pane it toggles. Kushagra: "Why is
+    sidebar trigger inside sidebar?" Enforced by: check (screen `pane-toggle-outside`), review.
+55. **Only a strip scrolls sideways.** A page never runs wider than its pane; at a phone width
+    every word fits the screen. A Carousel is the one thing that scrolls sideways. Run the screen
+    check at a phone width as well as the desktop one. (2026-12-06: Weather ran 156px past an
+    iPhone screen while every desktop check passed.) Enforced by: check (screen `no-sideways-page`), review.
+56. **A band shows one or two icon actions; the rest go under More.** The pane toggle, Back and
+    More don't count. Kushagra: never a row of six icon buttons. (2026-12-06: Mail's message band
+    had nine.) Enforced by: check (screen `band-icon-count`), review.
+
+57. **A row's fill is even on both sides.** Hover and selected fills reach the pane's outer line on both sides; the words stay on the inner line. A fill that hangs out on one side only looks broken. Enforced by: screen check `even-fill`.
+
+58. **Selection is the fill alone.** A selected row keeps the same ink as the rows beside it. The fill says selected; coloured words read as a link or a warning. Enforced by: screen check `selection-ink`.
+
+59. **Content starts one step under the band.** Under a sidebar's band the first content starts one token step below, and no further than the pane's side air. A big gap breaks the band from what it heads. Enforced by: screen check `band-gap`.
+
+60. **A mark sits in its slot.** An unread dot, a badge or a count sits in a row's leading or trailing slot, never floating mid-row. Enforced by: screen check `mark-in-slot`.
+
+61. **Rows share one start edge.** Rows in one list start on one edge, the selected row included. A row pushed in reads as indented, a child of the one above. Enforced by: screen check `row-edge`.
+
+62. **Words on a photo stay readable.** Words straight on a photo are measured against the pixels behind them. Pick a photo or crop that keeps that spot dark (or light) enough, or put the words on a plate. Enforced by: screen check `photo-contrast`.
+
+63. **Words can be seen against their ground.** Words are measured against the solid ground they sit on, up to the page. A dark app paints a dark page; a ground that ignores the appearance leaves words invisible. Enforced by: screen check `text-contrast`.
+
+64. **A sidebar has one outer line.** Every box in a sidebar (the search field, text boxes, segmented controls, cards, composers, attachments, code wells, notices and every row's fill, whatever sits at the row's start) starts and ends on the outer line; the words inside sit on the inner line. Controls that share a row answer for its outer ends only. Enforced by: default (Shell), check (screen `sidebar-line`).
+
+65. **A panel's main action shows what it did.** Search, Apply or Save in a popover or a sheet changes the page behind it when it closes the panel: the button that opened the panel shows the choice, or the results appear. A panel that closes on a page that looks the same reads as a button that did nothing. (2026-12-06: Airbnb's Search closed the guests panel and the button still said "Start your search".) Enforced by: screen check `silent-commit`.
+
+66. **A note says one fact once.** A footnote or a description never glues a live count to the limits: "3 guests. Up to 16 guests, 5 infants and 5 pets." names guests twice. The total goes where the choice is shown, the limit shows as the disabled plus. (2026-12-06: Airbnb's guest note, which wrapped to a lone "pets.") Enforced by: screen check `counted-twice`.
+
+67. **A panel shows its calendar.** Inside a popover or a sheet, dates are picked on a calendar shown in the panel, one calendar for a range. A closed date field there opens a second popover on top of the first and costs extra presses for every date. (2026-12-06: Airbnb's When screen was two date dropdowns; the real app shows one calendar inline.) Enforced by: screen check `calendar-in-panel`.
+
+68. **Closing a panel puts focus back on its opener.** Escape or the panel's main action returns focus to the control that opened it, never the page body. Open every popover, dialog and sheet from its trigger (`DialogTrigger`, `PopoverTrigger`, or a trigger that renders your Button), not from a plain Button's `onClick`. (2026-12-06: Airbnb's phone sheet was opened by a plain Button, so Escape and Search dropped focus to the top of the page.) Enforced by: screen check `focus-return`.
+
+69. **A word stays whole.** No word breaks across lines ("Flig/ht"). A box too narrow for its words is a desktop layout squeezed onto a phone: on a phone, change the layout as the real app does (a day or a list for a week, one column for two) instead of shrinking the desktop one. (2026-12-06: Google Calendar's week at iPhone width was seven 34px columns, titles broken a syllable a line.) Enforced by: screen check `broken-word`.
+
+70. **A view paged by time steps from its band.** A band with Today also holds Previous and Next beside it, at every width, so the next week or day is one press. Arrows in the sidebar's mini month page the mini month, not the view; a gesture alone is not a path. (2026-12-06: Google Calendar had Today and no way to step a week; on a phone the only arrows were a press away behind "Month".) Enforced by: screen check `time-step`.
+
+71. **Nothing is cut off at an edge.** A band, a button or a column ends inside its pane and the window, at every width, iPad's 820 included. A band too wide for its pane sheds actions into More; a grid too wide changes shape. A clip that halves a button or hides More is a desktop layout that never met a narrow window. (2026-12-06: Google Calendar at 820 cut "+" and Search in half and hid More and Sunday past the pane's edge.) Enforced by: screen check `cut-off`.
+
+72. **A cut label still names its thing.** A title cut to fit (one line, or a set number of lines) keeps enough of itself to read: a line holds an ordinary word and the cut shows a couple of words, never "Out of ..." or "Summariz...". Too little room means the box changes shape at that width (fewer columns, a list, a day for a week), not that the words get cut shorter. (2026-12-06: Google Calendar at iPad width cut every event in its 40px columns to five letters.) Enforced by: screen check `stub-label`.
+
+73. **Words in a band sit on its ground.** A floating band's words (its title, a month, a row of days and dates) sit on the band's ground: the scroller's fade under the band, or glass. Content scrolls behind a band, never through its words. A row that heads the content goes where that ground reaches, or scrolls with the content. (2026-12-06: Google Calendar's "January" and its day row floated over the hour grid, hour lines and "02", "03", "04" running through the title and the dates.) Enforced by: screen check `band-ground`.
+
+74. **A mark never moves the words beside it.** In a row of cells (a month, a table), every cell's words sit on one line. A dot for "has events" goes in a slot every cell reserves, or small beside the words, never stacked so the dotted numbers ride higher than their neighbours. A wordless mark never wears the fill of a badge with words (the today date): one colour, one meaning. (2026-12-06: Google Calendar's mini month hung a 14px accent disc under busy dates, lifting them 8px and matching the today badge.) Enforced by: screen check `mark-rhythm`.
+
+75. **The marked one stays in line.** In a row of dates, days or numbers, the one marked as current (today's badge) keeps its neighbours' type size and sits on their baseline. The fill is the mark; the words don't shrink or ride higher. A Badge that sets its own smaller type turns the item meant to be read first into the weakest in the row. (2026-12-06: Google Calendar's today "20" was a 9.6px badge among 14px dates, in the week header and the mini month, smaller and higher than 21-26.) Enforced by: screen check `marked-baseline`.
+
+76. **The colour is the check.** In a row that turns something on or off (a calendar, a label, a layer), its colour and its check are one mark: the swatch is the check, filled in its colour with a tick when on, an outline in its colour when off. A dot beside a plain black checkbox reads as two things, and the check says nothing about which one it is. (2026-12-06: Google Calendar's Calendars list put a blue, green or purple dot beside a black checkbox at each row's end.) Enforced by: screen check `colour-check`.
+
+77. **A line runs under the words.** A drawn line (the now-line, a drop line, a guide, a seam) that meets words passes under them, below the block's fill, or stops at the block's edge. Drawn on top, it strikes the words through and they read as done or deleted. (2026-12-06: Google Calendar's black now-line at 10:40 ran through "Finalize presentation".) Enforced by: screen check `line-over-words`.
+
+78. **Words never shrink to nothing.** A box with words keeps room for them at every width. When a neighbour takes the room (Reserve beside the total, an action beside a title), the words drop a word or wrap, or the layout changes; the box never squeezes them to a blank blob. (2026-12-06: Airbnb's iPhone bar squeezed the total and "Dec 18 – 21, 2 guests" to 0px wide, so Reserve sat beside an empty button.) Enforced by: screen check `squeezed-words`.
+
+79. **The price is shown before you pay.** A screen with a button that spends money (Reserve, Pay, Buy, Checkout) shows the amount it will spend, whole, in words that fit. A total shows how it is made: the nights × the price and each fee sit on screen, or the total itself is a visible press that opens them. (2026-12-06: Airbnb's iPhone bar put Reserve beside a 42px button whose total was clipped to nothing; it was the only way to the breakdown, so no fee and no nights × price showed anywhere.) Enforced by: screen check `total-shown`.
+
+80. **Words on glass over a photo stay readable.** Glass lets the photo through, so its words are measured against what the glass shows: the photo under it, blurred and tinted. Glass follows the appearance, not the photo, so a light-mode pill over a dark spot carries dark words on dark. Use a solid plate there, or a spot of the photo that suits the words. (2026-12-06: Airbnb's iPhone photo count, "1 / 14", was dark words on a clear pill over dark grass.) Enforced by: screen check `glass-contrast`.
+
+81. **A field shows its value from its edge.** Every box under a field label starts its words at the box's own padding, as a select, a date field and a text field do. A stretched Button in a Field centres its words, so one field in a stack reads as an action while its neighbours read as values. Use a field-shaped trigger. (2026-12-06: Airbnb's reserve panel at iPad width centred "2 guests" under two date fields that started at their edge.) Enforced by: screen check `field-value-edge`.
+
+82. **The amount outweighs the name.** On a screen that spends money, the total is the figure. The title is a name: no more than twice the total's size once it wraps. A display title over a 24px total takes the eye first and pushes the facts below the fold; size it as a section or card title. (2026-12-06: Airbnb's listing name was a 64px title on two to four lines, three 44px lines on a phone, over a 24px total.) Enforced by: screen check `title-outweighs-figure`.
+
+83. **An amount is ink, not a link.** A price or a total is a figure, written in the page's ink; size and weight make it lead. Accent or a colour tone on an amount reads as a link and spends a tone on decoration (rule 10). When the total opens its breakdown, keep the ink and mark the press another way: an underline in ink, a chevron, a quiet button. An amount takes a tone only when the tone means something: a refund in success, an overdue sum in destructive. (2026-12-06: Airbnb's reserve card drew "€1,389 total" as an accent Link, magenta and underlined like a link.) Enforced by: screen check `amount-ink`.
+
+84. **The side by side shows this screen.** The eye judge sets the build beside the real app's shot, one per device. That shot is this screen: one the Step 1 record says shows it, at the best level of the ladder reachable. A shot the record calls another screen (the home page, a search, a different tab) makes the side by side judge nothing, however well the build measures. Pass the shots that show this screen to the side by side, or record why none can be had. (2026-12-06: Airbnb's listing page was judged beside the App Store's home and search shots, ipad-01 and iphone-01, which its own record called "not this screen", while live-desktop-01 and listing-iphone-2023 sat unused in the folder.) Enforced by: screen check `reference-shots`.
+
+85. **A pinned column starts on its neighbour's line.** A panel pinned beside content that scrolls (a reserve card beside the photos) starts on a top line of that content, the first box's top or another edge in it, and stays in view as the page scrolls. Its sticky top is that same line, so the pin never pushes it lower at rest; its track runs the row's full height, so the pin holds. (2026-12-06: Airbnb's reserve panel, at iPad and desktop width, sat at 136px beside photos at 112px, pushed down by its sticky offset, its top on no line of the page beside it.) Enforced by: screen check `pinned-column`.
+
+86. **Words on glass are read where the photo is worst.** Glass that barely blurs shows the photo's detail behind its words, so the words are measured pixel by pixel against what shows through, not against the pill's average, and a small tile counts as much as a hero. A dark rail behind dark words or a pale floor behind light ones breaks them. Over a busy photo, put the words on a solid plate or move the control off the photo. (2026-12-06: Airbnb's "Show all photos" was a glass pill across most of the 183px corner tile, dark words with a black stair rail behind "photos"; in dark, light words over a pale floor.) Enforced by: screen check `glass-detail`.
+
+87. **A total opens on how it is made.** Pressing a total opens a panel that leads with its breakdown: the nights × the price, each fee and the total sit first, in the panel's first view, before any calendar, stepper or field that changes them. Changing the trip is a second job; it goes below the breakdown or behind its own press. (2026-12-06: Airbnb's iPhone total opened Your trip, a calendar and guest steppers with Price details below the fold; the real app opens on the breakdown.) Enforced by: screen check `breakdown-first`.
+
+88. **A field's words fit on touch too.** A Theme left on `auto` follows the device's pointer, so a screen that fits with a mouse ships to an iPad, where fields grow. Every field's value shows whole in the touch layout as well. Two fields side by side that only fit with a mouse change shape on touch: stack them, or write a shorter value (Dec 18, not Dec 18, 2026). (2026-12-06: Airbnb's reserve panel on an iPad read "Dec 18, ..." and "Dec 21, ..." in its two date fields, whole on desktop.) Enforced by: screen check `touch-fit`.
+
+89. **No line ends on one lone word.** Words that wrap keep at least two words on their last line. A note, a label or a title that wraps to one word ("December" over a lone "13") reads as a stray fragment and splits a phrase that belongs together. It holds on touch too, where controls grow and the words beside them get less room. A paragraph of two sentences or more is prose, where a short last line is ordinary. Write a shorter phrase, put a no-break space before the last word, or give the line room. (2026-12-06: Airbnb's reserve card at iPad width wrapped "Free cancellation before December 13" to a lone "13".) Enforced by: screen check `lone-word`.
+
+90. **A band stands on its content's edges.** A pane's header and footer bands start and end where the content under them does: Back on the content's left edge, the last button on its right. Content in a narrower Column puts the band in that Column too, except text set to a reading width (48rem or less, like a docs page): there the band stays on the pane's inner line (rule 3). (2026-12-08, Kushagra: "The pane's edge".) A bar whose controls grow on touch still ends on the content's edge: its words shrink or drop, the bar never runs past. (2026-12-06: Airbnb's Back and Share sat 176px outside the content column on desktop, and Reserve in the iPhone bar ended 14px past the content's right edge.) Enforced by: screen check `band-content-edge`.
+
+91. **Words on a bar never sit on words.** A bar floats over content that scrolls under it. Where its words cross the page's words, its ground hides them: solid, or glass that blurs. A clear pill lets both read at once and neither reads. (2026-12-06: Airbnb's iPhone bar set "€1,389 total" on a 13% pill with no blur, over "What this place offers" and "Wifi".) Enforced by: screen check `bar-show-through`.
+
+92. **A pinned bar is one bar.** A bar that carries a figure or a summary and its action paints one ground under both, edge to edge on the content. Two floating pieces with the page between them read as two loose things. (2026-12-06: Airbnb's iPhone bar was the total on one pill and Reserve on another.) Enforced by: screen check `pinned-bar`.
+
+93. **A bar holds two lines.** A bar's words beside its action take two lines at most: the figure, and one line of facts under it ("Dec 18 – 21, 2 guests"). More makes the bar tall and runs it into the page. (2026-12-06: Airbnb's iPhone bar wrote the total, the dates and the guests on three lines.) Enforced by: screen check `bar-lines`.
+
+94. **Words wrap only when they must.** A label, a name or a subtitle wraps only when the room around it runs out. Set on one line, it must not fit the box it sits in. A cap on its width, or a box narrower than its room, breaks short words for nothing and pushes everything below them down. Prose of two sentences or more keeps its measure. (2026-12-06: Airbnb's "Entire home in Yucca Valley, California" wrapped at 435px with 200px more beside it, and "Hosted by Homestead Modern" broke in two inside a row with room to spare.) Enforced by: screen check `needless-wrap`.
+
+95. **A column has one right edge.** Boxes stacked in one column end on one right edge: photos, cards, fields and rows spread across the column. Ragged words and buttons end where their words do; boxes don't. Let both fill the column, or put both in the same narrower one. (2026-12-06: Airbnb's facts row and host card ended at 743px under photos that ended at 825px.) Enforced by: screen check `column-edge`.
+
+96. **Facts side by side are even columns.** Facts laid across a row, label over value, start at equal distances: a grid of equal columns. Spread by their own widths, the row reads as stretched. A row packed at its start is a list and is left alone. (2026-12-06: Airbnb's Guests, Bedrooms, Beds and Baths started 219, 241 and 207px apart.) Enforced by: screen check `even-columns`.
+
+97. **A heading brings its content into view.** A heading seen in the first view shows at least the first line of what it heads above the scroll edge's fade and any bar. Alone at the fold it reads as a stray, and faded it reads as a rendering bug. (2026-12-06: Airbnb's "What this place offers" sat at the foot of the first view, faded on desktop and over the bar on the iPhone, with none of its list in sight.) Enforced by: screen check `stranded-label`.
+
+98. **A card holds together.** Inside a card, no gap between its pieces is wider than the card's own inset; otherwise what follows belongs to the card's edge more than to what is above it. A card is as tall as its content, unless it matches a neighbour's height in a row. (2026-12-06: Airbnb's reserve panel left 48 to 100px between "Free cancellation" and Reserve, inside a 25px inset.) Enforced by: screen check `card-gap`.

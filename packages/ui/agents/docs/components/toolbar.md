@@ -30,6 +30,8 @@ The row is one control tall at its `size`. With no `size`, a Toolbar is one step
 
 The row itself is transparent, so it has no `tone`, `emphasis` or `material`. Set `backdrop` on the row when content passes behind it, and every control in the row uses the theme's material. A `ToolbarGroup` also accepts `backdrop` for itself.
 
+When the theme is glass, a toolbar inside glass has raised glass buttons with no prop: in a dialog, a sheet or a popover, on a glass card or ground, and on a card inside any of them. A toolbar written first or last in a panel or a card stands on the pane's line, so its edge buttons line up with the boxes and words below.
+
 Screen readers announce the row as a toolbar. Give it an `aria-label` that says what the tools are for, and give every icon-only `ToolbarButton` its own `aria-label`.
 
 ## Not supported
@@ -680,7 +682,9 @@ Toolbar is a row of app controls that the keyboard reaches as one stop, moving b
 
 | Prop | Type | What it does |
 | --- | --- | --- |
+| `anchor?` | `ToolbarAnchor \| null` | Floats the toolbar over the page, attached to this: a text selection's `Range`, an element, or anything with `getBoundingClientRect()`. |
 | `backdrop?` | `boolean` | Set `backdrop` when content passes behind the row, such as in a floating header. |
+| `onDismiss?` | `() => void` | Called when a floating toolbar is dismissed with Escape or a press outside it. |
 | `orientation?` | `"horizontal" \| "vertical"` | Sets the direction of the row and of the arrow keys. |
 | `size?` | `"1" \| "2" \| "3" \| "4"` | Sets the size step of every control in the row that doesn't set its own `size`. |
 

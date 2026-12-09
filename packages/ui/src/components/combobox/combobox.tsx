@@ -35,6 +35,7 @@
 import type { ComponentRefusals } from "../../system/refused.ts";
 import * as React from "react";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
+import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 
 import {
@@ -46,19 +47,35 @@ import {
   useAmbientDirection,
   type OpenChangeDetails,
 } from "../../system/floating.tsx";
-import { filled, useMergedRefs } from "../../system/render.ts";
+import { filled, unwrapLazy, useMergedRefs, type RenderElement } from "../../system/render.ts";
 import type { Size, SlotName } from "../../system/axes.ts";
 import { rowProps } from "../../system/rows.ts";
 import { useLensRef } from "../../system/refraction.tsx";
-import { GlassScope, useMaterial, type SurfaceMaterial, themeDefaults } from "../../theme/theme.tsx";
+import {
+  GlassScope,
+  useMaterial,
+  type SurfaceMaterial,
+  themeDefaults,
+} from "../../theme/theme.tsx";
 import { useSize } from "../../system/size.ts";
 import { glyphStroke } from "../../tokens/config.ts";
-import { CHECK_PATH, CHEVRON_DOWN_PATH, GLYPH_VIEWBOX } from "../../system/glyphs.ts";
+import {
+  CHECK_PATH,
+  CHEVRON_DOWN_PATH,
+  GLYPH_VIEWBOX,
+} from "../../system/glyphs.ts";
 import { ScrollArea } from "../scroll-area/scroll-area.tsx";
 
 /* `themeDefaults.size`, never a literal — the Select/Command sentence: this default is only
    reachable in an invalid tree (a part outside its root). */
 const ComboboxSizeContext = React.createContext<Size>(themeDefaults.size);
+
+/* Which root the parts sit in. A SearchField shares every part with Combobox (Base UI's
+   Autocomplete is the same parts under another root) and differs in two: no chevron, because
+   the list is suggestions and not every option, and no tick column, because nothing is chosen. */
+const ComboboxKindContext = React.createContext<"combobox" | "search">(
+  "combobox",
+);
 
 /**
  * The field's own `<input>`, published by the root so the LIST can borrow the name it already
@@ -78,9 +95,16 @@ const ComboboxSizeContext = React.createContext<Size>(themeDefaults.size);
  * is the element — which is `useNameWarning`'s own stated reason for reading the DOM one layer
  * up. Published as a ref, so nothing re-renders and the list reads it when it mounts.
  */
-const ComboboxFieldContext = React.createContext<React.RefObject<HTMLInputElement | null> | null>(
-  null,
-);
+const ComboboxFieldContext =
+  React.createContext<React.RefObject<HTMLInputElement | null> | null>(null);
+
+/**
+ * How a search row that OPENS something closes the panel (2026-12-08). A suggestion fills the
+ * field and Base UI closes the panel for it; a row that is a link or an action does not fill the
+ * field, so Base UI's handler is skipped and the panel is closed here instead. `SearchField`
+ * mirrors its open state for exactly this, as `Command` does for its rows.
+ */
+const SearchFieldCloseContext = React.createContext<((event: Event) => void) | null>(null);
 
 /* ── Root ─────────────────────────────────────────────────────────────────────────────── */
 
@@ -114,60 +138,62 @@ export type ComboboxOpenChangeReason =
   | "cancel-open"
   | "none";
 /** The second argument to a combobox's `onOpenChange`: the reason, the native event, and `cancel()`. */
-export type ComboboxOpenChangeDetails = OpenChangeDetails<ComboboxOpenChangeReason>;
+export type ComboboxOpenChangeDetails =
+  OpenChangeDetails<ComboboxOpenChangeReason>;
 
-export type ComboboxProps<T extends ComboboxOption = ComboboxOption> = ComponentRefusals & {
-  /**
-   * Sets the size step of the field and the panel. The rows, the icons and the text all use it.
-   * Inside a `Field`, the field's size applies when you don't set this.
-   */
-  size?: Size;
-  /**
-   * All the options, as a flat list or as groups (`{ value, items }`). The typed text filters
-   * them by label, and `ComboboxList` renders only the matches. Keep this array stable: define it
-   * outside the component or in a `useMemo`. A new array on each render runs the filter again.
-   */
-  // One array type rather than `T[] | Group<T>[]`: inferring through a union of two ARRAY types
-  // makes TypeScript try the group shape as T and fail the constraint, where a union of ELEMENT
-  // types infers T from the group's own `items` first.
-  items: readonly (T | ComboboxOptionGroup<T>)[];
-  /** The chosen option, when you control it. Use it with `onValueChange`. `null` means no option is chosen. */
-  value?: T | null;
-  /** The option chosen at the start, when the combobox controls its own value. Don't use it with `value`. */
-  defaultValue?: T | null;
-  /**
-   * Called when the chosen option changes. The value is `null` when the field is cleared. It
-   * isn't called when you type, because typed text only filters the list.
-   */
-  onValueChange?: (value: T | null) => void;
-  /** The name of the field when a form is submitted. The combobox sends the chosen value through a hidden input. */
-  name?: string;
-  /** Makes a chosen option necessary before the form can submit. Typed text alone doesn't count. */
-  required?: boolean;
-  /**
-   * The `id` of the form that the field belongs to. Use it when the combobox is outside that
-   * form. Set it here, not on `ComboboxInput`.
-   */
-  form?: string;
-  /** Turns off the whole control. You can't type, the panel can't open, and the form doesn't submit the value. */
-  disabled?: boolean;
-  /**
-   * Shows and submits the value, but you can't change it. The panel doesn't open, and the field
-   * loses its fill, as a read-only `TextField` does.
-   */
-  readOnly?: boolean;
-  /** Whether the panel is open, when you control it. Use it with `onOpenChange`. Opening the panel doesn't change the value. */
-  open?: boolean;
-  /** Whether the panel is open at the start, when the combobox controls it. Don't use it with `open`. */
-  defaultOpen?: boolean;
-  /**
-   * Called when the panel opens or closes. It isn't called when the value changes.
-   * `details.reason` says why, and `details.cancel()` refuses the change.
-   */
-  onOpenChange?: (open: boolean, details: ComboboxOpenChangeDetails) => void;
-  /** A `<ComboboxInput>` and a `<ComboboxContent>`. `Combobox` renders no element of its own. */
-  children?: React.ReactNode;
-};
+export type ComboboxProps<T extends ComboboxOption = ComboboxOption> =
+  ComponentRefusals & {
+    /**
+     * Sets the size step of the field and the panel. The rows, the icons and the text all use it.
+     * Inside a `Field`, the field's size applies when you don't set this.
+     */
+    size?: Size;
+    /**
+     * All the options, as a flat list or as groups (`{ value, items }`). The typed text filters
+     * them by label, and `ComboboxList` renders only the matches. Keep this array stable: define it
+     * outside the component or in a `useMemo`. A new array on each render runs the filter again.
+     */
+    // One array type rather than `T[] | Group<T>[]`: inferring through a union of two ARRAY types
+    // makes TypeScript try the group shape as T and fail the constraint, where a union of ELEMENT
+    // types infers T from the group's own `items` first.
+    items: readonly (T | ComboboxOptionGroup<T>)[];
+    /** The chosen option, when you control it. Use it with `onValueChange`. `null` means no option is chosen. */
+    value?: T | null;
+    /** The option chosen at the start, when the combobox controls its own value. Don't use it with `value`. */
+    defaultValue?: T | null;
+    /**
+     * Called when the chosen option changes. The value is `null` when the field is cleared. It
+     * isn't called when you type, because typed text only filters the list.
+     */
+    onValueChange?: (value: T | null) => void;
+    /** The name of the field when a form is submitted. The combobox sends the chosen value through a hidden input. */
+    name?: string;
+    /** Makes a chosen option necessary before the form can submit. Typed text alone doesn't count. */
+    required?: boolean;
+    /**
+     * The `id` of the form that the field belongs to. Use it when the combobox is outside that
+     * form. Set it here, not on `ComboboxInput`.
+     */
+    form?: string;
+    /** Turns off the whole control. You can't type, the panel can't open, and the form doesn't submit the value. */
+    disabled?: boolean;
+    /**
+     * Shows and submits the value, but you can't change it. The panel doesn't open, and the field
+     * loses its fill, as a read-only `TextField` does.
+     */
+    readOnly?: boolean;
+    /** Whether the panel is open, when you control it. Use it with `onOpenChange`. Opening the panel doesn't change the value. */
+    open?: boolean;
+    /** Whether the panel is open at the start, when the combobox controls it. Don't use it with `open`. */
+    defaultOpen?: boolean;
+    /**
+     * Called when the panel opens or closes. It isn't called when the value changes.
+     * `details.reason` says why, and `details.cancel()` refuses the change.
+     */
+    onOpenChange?: (open: boolean, details: ComboboxOpenChangeDetails) => void;
+    /** A `<ComboboxInput>` and a `<ComboboxContent>`. `Combobox` renders no element of its own. */
+    children?: React.ReactNode;
+  };
 
 /**
  * REFUSED on the root, each with its reason, so the absences are decisions rather than gaps:
@@ -211,7 +237,8 @@ function optionKey(option: unknown): unknown {
     ? (option as { value: unknown }).value
     : option;
 }
-const sameOption = (a: unknown, b: unknown) => Object.is(optionKey(a), optionKey(b));
+const sameOption = (a: unknown, b: unknown) =>
+  Object.is(optionKey(a), optionKey(b));
 
 /**
  * A field you type into that narrows a list, and picks a VALUE from it.
@@ -264,7 +291,9 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
               autoHighlight
               isItemEqualToValue={sameOption}
               {...report}
-              {...(onOpenChange !== undefined ? { onOpenChange: openChange(onOpenChange) } : {})}
+              {...(onOpenChange !== undefined
+                ? { onOpenChange: openChange(onOpenChange) }
+                : {})}
               {...(props as Record<string, unknown>)}
             >
               {children}
@@ -278,58 +307,71 @@ export function Combobox<T extends ComboboxOption = ComboboxOption>({
 
 /* ── The field: TextField's wrapper, entered rather than pressed (§4, §23) ─────────────── */
 
-export type ComboboxInputProps = ComponentRefusals & Omit<
-  React.ComponentPropsWithoutRef<"input">,
-  // TextField's shape: the platform's own props pass through and only what the system owns is
-  // taken away. `value`/`defaultValue` are the ROOT's — the letters in the field are Base UI's
-  // to write (they become the chosen label on a pick), and a second home for them would be a
-  // field that can disagree with its own selection. `type` because a combobox is text.
-  //
-  // AND SO ARE THE STATE AND THE FORM (audit 2026-09-12, C1/C2). Five more props were borrowed
-  // from TextField's shape along with everything else, and the borrow is the mistake TextField's
-  // own reason exposes: TextField OWNS its input, so a prop on it is a prop on the control. A
-  // combobox's state lives in the root's store and its VALUE lives in a hidden input, so every
-  // one of these reached an element that is not where the fact lives, and the type promised
-  // something the component could not do.
-  //
-  //   `disabled`  — painted the field dead while the chevron still opened the list, the keyboard
-  //                 still changed the value and the form still submitted it (measured: a chevron
-  //                 click on a `<ComboboxInput disabled>` opened 3 options and picking Paris gave
-  //                 FormData `city=Paris`).
-  //   `readOnly`  — same shape: the CSS reads `:read-only` on the input and drops the well, while
-  //                 Base UI reads the store and keeps the list live. Escape cleared the value.
-  //   `name`      — submitted the LETTERS. Typing "zzz" gave `region=zzz`, and with object options
-  //                 a correct pick of London submitted "London" instead of "eu-west" — which is
-  //                 the exact thing this component's header promises never happens.
-  //   `required`  — validated that something was TYPED, so `checkValidity()` passed with no option
-  //                 chosen.
-  //   `form`      — enrolled the visible input in the target form and left the hidden one out, so
-  //                 the field submitted nothing at all.
-  //
-  // All five are the ROOT's, and all five behave correctly there. Refused here rather than
-  // forwarded: forwarding would put one fact in two places and let them disagree, which is the
-  // same "two sources for one state" the audit found in the stylesheet's half of `readOnly`.
-  | "disabled"
-  | "readOnly"
-  | "name"
-  | "required"
-  | "form"
-  | "color" | "className" | "style" | "size" | "children" | "type" | "value" | "defaultValue"
-> & {
-  /** Content before the text, such as an icon or a unit. A click on it puts the cursor in the field. The package has no icons, so bring your own. */
-  leading?: React.ReactNode;
-  /**
-   * Set `backdrop` when the field sits over other content, such as an image. The field then uses
-   * the theme's material. If you don't set it, the field follows the nearest `<Box backdrop>`.
-   */
-  backdrop?: boolean;
-  /** Adds your classes to the visible field box, not to the `<input>` inside it. */
-  className?: string;
-  /** Adds inline styles to the visible field box. A `width` sets the width of the whole field. */
-  style?: React.CSSProperties;
-  /** A ref to the `<input>` element, for example to call `.focus()` or `.select()`. */
-  ref?: React.Ref<HTMLInputElement>;
-};
+export type ComboboxInputProps = ComponentRefusals &
+  Omit<
+    React.ComponentPropsWithoutRef<"input">,
+    // TextField's shape: the platform's own props pass through and only what the system owns is
+    // taken away. `value`/`defaultValue` are the ROOT's — the letters in the field are Base UI's
+    // to write (they become the chosen label on a pick), and a second home for them would be a
+    // field that can disagree with its own selection. `type` because a combobox is text.
+    //
+    // AND SO ARE THE STATE AND THE FORM (audit 2026-09-12, C1/C2). Five more props were borrowed
+    // from TextField's shape along with everything else, and the borrow is the mistake TextField's
+    // own reason exposes: TextField OWNS its input, so a prop on it is a prop on the control. A
+    // combobox's state lives in the root's store and its VALUE lives in a hidden input, so every
+    // one of these reached an element that is not where the fact lives, and the type promised
+    // something the component could not do.
+    //
+    //   `disabled`  — painted the field dead while the chevron still opened the list, the keyboard
+    //                 still changed the value and the form still submitted it (measured: a chevron
+    //                 click on a `<ComboboxInput disabled>` opened 3 options and picking Paris gave
+    //                 FormData `city=Paris`).
+    //   `readOnly`  — same shape: the CSS reads `:read-only` on the input and drops the well, while
+    //                 Base UI reads the store and keeps the list live. Escape cleared the value.
+    //   `name`      — submitted the LETTERS. Typing "zzz" gave `region=zzz`, and with object options
+    //                 a correct pick of London submitted "London" instead of "eu-west" — which is
+    //                 the exact thing this component's header promises never happens.
+    //   `required`  — validated that something was TYPED, so `checkValidity()` passed with no option
+    //                 chosen.
+    //   `form`      — enrolled the visible input in the target form and left the hidden one out, so
+    //                 the field submitted nothing at all.
+    //
+    // All five are the ROOT's, and all five behave correctly there. Refused here rather than
+    // forwarded: forwarding would put one fact in two places and let them disagree, which is the
+    // same "two sources for one state" the audit found in the stylesheet's half of `readOnly`.
+    | "disabled"
+    | "readOnly"
+    | "name"
+    | "required"
+    | "form"
+    | "color"
+    | "className"
+    | "style"
+    | "size"
+    | "children"
+    | "type"
+    | "value"
+    | "defaultValue"
+  > & {
+    /** Content before the text, such as an icon or a unit. A click on it puts the cursor in the field. The package has no icons, so bring your own. */
+    leading?: React.ReactNode;
+    /**
+     * Content after the text, such as a clear button or a spinner. Only a search field shows it,
+     * because a combobox keeps that end for its arrow.
+     */
+    trailing?: React.ReactNode;
+    /**
+     * Set `backdrop` when the field sits over other content, such as an image. The field then uses
+     * the theme's material. If you don't set it, the field follows the nearest `<Box backdrop>`.
+     */
+    backdrop?: boolean;
+    /** Adds your classes to the visible field box, not to the `<input>` inside it. */
+    className?: string;
+    /** Adds inline styles to the visible field box. A `width` sets the width of the whole field. */
+    style?: React.CSSProperties;
+    /** A ref to the `<input>` element, for example to call `.focus()` or `.select()`. */
+    ref?: React.Ref<HTMLInputElement>;
+  };
 
 /**
  * The field. The visible control is the WRAPPER (Base UI's input group, which is also what the
@@ -371,6 +413,7 @@ export type ComboboxInputProps = ComponentRefusals & Omit<
  */
 export function ComboboxInput({
   leading,
+  trailing,
   backdrop,
   className,
   style,
@@ -379,9 +422,12 @@ export function ComboboxInput({
   ...props
 }: ComboboxInputProps) {
   const size = React.use(ComboboxSizeContext);
+  const search = React.use(ComboboxKindContext) === "search";
   // §10 — the app's material; the wrapper is the visible control, so it carries the veil and
   // scopes its slot, exactly as TextField does.
-  const material = useMaterial(backdrop === undefined ? undefined : { backdrop });
+  const material = useMaterial(
+    backdrop === undefined ? undefined : { backdrop },
+  );
   const lensRef = useLensRef<HTMLDivElement>(material, undefined);
   // The wrapper is the one in-flow node a combobox owns — where ambient direction is read (§20).
   const { measure } = React.use(FloatingDirectionContext);
@@ -390,36 +436,55 @@ export function ComboboxInput({
   const inputRef = React.useRef<HTMLInputElement>(null);
   // …and the ROOT's copy, which is what lets the listbox be named by the field's own label
   // without the caller writing that word twice (see `ComboboxFieldContext`).
-  const setInput = useMergedRefs(ref, inputRef, React.use(ComboboxFieldContext));
+  const setInput = useMergedRefs(
+    ref,
+    inputRef,
+    React.use(ComboboxFieldContext),
+  );
   const slotId = React.useId();
 
   // TextField's first debt, verbatim: a press on the padding or the leading adornment lands the
   // caret. The chevron is a `button`, so it keeps its own press and opens the list.
-  const focusInput = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.closest("button, a, input, select, textarea, label, [tabindex], [contenteditable]"))
-      return;
-    const input = inputRef.current;
-    if (!input) return;
-    event.preventDefault();
-    input.focus();
-  }, []);
+  const focusInput = React.useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      const target = event.target as HTMLElement;
+      if (
+        target.closest(
+          "button, a, input, select, textarea, label, [tabindex], [contenteditable]",
+        )
+      )
+        return;
+      const input = inputRef.current;
+      if (!input) return;
+      event.preventDefault();
+      input.focus();
+    },
+    [],
+  );
 
   // C5, above: Base UI prevents this default for every pointer type but touch, and a tap then
   // lands focus on an `aria-hidden` button. Base UI merges a caller's handlers to run FIRST, so
   // this only adds the prevention and takes nothing away — its own mousedown still opens the list.
-  const keepFocusOffTrigger = React.useCallback((event: React.MouseEvent<HTMLElement>) => {
-    event.preventDefault();
-  }, []);
+  const keepFocusOffTrigger = React.useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      event.preventDefault();
+    },
+    [],
+  );
 
   const hasLeading = filled(leading);
   const describedByAll =
-    [describedBy, hasLeading && `${slotId}-l`].filter(Boolean).join(" ") || undefined;
+    [describedBy, hasLeading && `${slotId}-l`].filter(Boolean).join(" ") ||
+    undefined;
 
   return (
     <BaseCombobox.InputGroup
       ref={setWrapper}
-      className={className ? `kui-control kui-field kui-combobox-field ${className}` : "kui-control kui-field kui-combobox-field"}
+      className={
+        className
+          ? `kui-control kui-field kui-combobox-field ${className}`
+          : "kui-control kui-field kui-combobox-field"
+      }
       style={style}
       data-size={size}
       // Fixed identity, not API (TextField's): the field is always bordered, neutral.
@@ -430,7 +495,11 @@ export function ComboboxInput({
       onMouseDown={focusInput}
     >
       {hasLeading ? (
-        <span className="kui-field-slot" data-slot={"leading" satisfies SlotName} id={`${slotId}-l`}>
+        <span
+          className="kui-field-slot"
+          data-slot={"leading" satisfies SlotName}
+          id={`${slotId}-l`}
+        >
           <GlassScope material={material}>{leading}</GlassScope>
         </span>
       ) : null}
@@ -440,47 +509,60 @@ export function ComboboxInput({
         aria-describedby={describedByAll}
         {...props}
       />
-      <BaseCombobox.Trigger
-        className="kui-field-slot kui-combobox-trigger"
-        data-slot={"trailing" satisfies SlotName}
-        aria-hidden
-        onMouseDown={keepFocusOffTrigger}
-      >
-        <svg viewBox={GLYPH_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-          <path
-            d={CHEVRON_DOWN_PATH}
-            stroke="currentColor"
-            strokeWidth={glyphStroke}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </BaseCombobox.Trigger>
+      {search && filled(trailing) ? (
+        <span className="kui-field-slot" data-slot={"trailing" satisfies SlotName}>
+          <GlassScope material={material}>{trailing}</GlassScope>
+        </span>
+      ) : null}
+      {search ? null : (
+        <BaseCombobox.Trigger
+          className="kui-field-slot kui-combobox-trigger"
+          data-slot={"trailing" satisfies SlotName}
+          aria-hidden
+          onMouseDown={keepFocusOffTrigger}
+        >
+          <svg
+            viewBox={GLYPH_VIEWBOX}
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden
+          >
+            <path
+              d={CHEVRON_DOWN_PATH}
+              stroke="currentColor"
+              strokeWidth={glyphStroke}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </BaseCombobox.Trigger>
+      )}
     </BaseCombobox.InputGroup>
   );
 }
 
 /* ── Content: the fold (§22's sentence; Select's panel, anchored below) ───────────────── */
 
-export type ComboboxContentProps = ComponentRefusals & Omit<
-  React.ComponentPropsWithoutRef<"div">,
-  // `aria-label`/`aria-labelledby` are the LIST's (audit 2026-09-12, C4). They type-checked here
-  // and landed on the popup, which Base UI renders as `role="presentation"` — so the name went
-  // onto a node the accessibility tree does not expose and the `role="listbox"` inside it stayed
-  // nameless, in a demo written specifically to give it one. Select's 2026-08-26 audit is the
-  // same defect one component over, and this is the half of it that survived the copy: there the
-  // repair was to stop hand-listing props, here it is to put the name on the element that has
-  // the role.
-  "color" | "className" | "style" | "aria-label" | "aria-labelledby"
-> & {
-  /** A `<ComboboxList>` and a `<ComboboxEmpty>`. Don't use a `<Separator>` here. Use groups to divide the options. */
-  children?: React.ReactNode;
-  /** Adds your classes to the panel. The component's own classes stay. */
-  className?: string;
-  /** Adds inline styles to the panel. Your styles apply last. */
-  style?: React.CSSProperties;
-  ref?: React.Ref<HTMLDivElement>;
-};
+export type ComboboxContentProps = ComponentRefusals &
+  Omit<
+    React.ComponentPropsWithoutRef<"div">,
+    // `aria-label`/`aria-labelledby` are the LIST's (audit 2026-09-12, C4). They type-checked here
+    // and landed on the popup, which Base UI renders as `role="presentation"` — so the name went
+    // onto a node the accessibility tree does not expose and the `role="listbox"` inside it stayed
+    // nameless, in a demo written specifically to give it one. Select's 2026-08-26 audit is the
+    // same defect one component over, and this is the half of it that survived the copy: there the
+    // repair was to stop hand-listing props, here it is to put the name on the element that has
+    // the role.
+    "color" | "className" | "style" | "aria-label" | "aria-labelledby"
+  > & {
+    /** A `<ComboboxList>` and a `<ComboboxEmpty>`. Don't use a `<Separator>` here. Use groups to divide the options. */
+    children?: React.ReactNode;
+    /** Adds your classes to the panel. The component's own classes stay. */
+    className?: string;
+    /** Adds inline styles to the panel. Your styles apply last. */
+    style?: React.CSSProperties;
+    ref?: React.Ref<HTMLDivElement>;
+  };
 
 /** The panel's surface identity — Select's, self-keyed. `data-size` is stamped for the
     concentric corner the floating-rows join derives. */
@@ -552,12 +634,27 @@ function ComboboxPopup({
  * narrower than the field — and it is never item-aligned the way Select's panel is: the chosen
  * row cannot sit on the field, because the field is where you are typing.
  */
-export function ComboboxContent({ children, className, style, ref, ...rest }: ComboboxContentProps) {
+export function ComboboxContent({
+  children,
+  className,
+  style,
+  ref,
+  ...rest
+}: ComboboxContentProps) {
   return (
     <BaseCombobox.Portal>
       <PortalScope>
-        <BaseCombobox.Positioner side="bottom" align="start" sideOffset={SIDE_OFFSET}>
-          <ComboboxPopup className={className} style={style} ref={ref} rest={rest}>
+        <BaseCombobox.Positioner
+          side="bottom"
+          align="start"
+          sideOffset={SIDE_OFFSET}
+        >
+          <ComboboxPopup
+            className={className}
+            style={style}
+            ref={ref}
+            rest={rest}
+          >
             {children}
           </ComboboxPopup>
         </BaseCombobox.Positioner>
@@ -638,7 +735,9 @@ export function ComboboxList<T = ComboboxOption>({
   return (
     <BaseCombobox.List
       ref={list}
-      className={className ? `kui-combobox-list ${className}` : "kui-combobox-list"}
+      className={
+        className ? `kui-combobox-list ${className}` : "kui-combobox-list"
+      }
       {...(style !== undefined ? { style } : {})}
       {...(label !== undefined ? { "aria-label": label } : {})}
       {...(labelledBy !== undefined ? { "aria-labelledby": labelledBy } : {})}
@@ -654,7 +753,9 @@ export type ComboboxCollectionProps<T> = ComponentRefusals & {
 };
 
 /** Renders each surviving option of the `ComboboxGroup` it sits in. */
-export function ComboboxCollection<T = ComboboxOption>({ children }: ComboboxCollectionProps<T>) {
+export function ComboboxCollection<T = ComboboxOption>({
+  children,
+}: ComboboxCollectionProps<T>) {
   return (
     <BaseCombobox.Collection>
       {children as (item: unknown, index: number) => React.ReactNode}
@@ -679,7 +780,12 @@ export type ComboboxItemProps = ComponentRefusals & {
 /** One option row — SelectItem's anatomy: the indicator stays mounted so chosen and unchosen rows
     align (§21's reserved gutter), and the tick wears the accent glyph through the family's one
     selected rule. */
-export function ComboboxItem({ children, className, ...props }: ComboboxItemProps) {
+export function ComboboxItem({
+  children,
+  className,
+  ...props
+}: ComboboxItemProps) {
+  const search = React.use(ComboboxKindContext) === "search";
   return (
     <BaseCombobox.Item
       {...rowProps(React.use(ComboboxSizeContext), "kui-combobox-item", {
@@ -687,17 +793,27 @@ export function ComboboxItem({ children, className, ...props }: ComboboxItemProp
       })}
       {...props}
     >
-      <BaseCombobox.ItemIndicator keepMounted render={<span data-slot={"leading" satisfies SlotName} />}>
-        <svg viewBox={GLYPH_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-          <path
-            d={CHECK_PATH}
-            stroke="currentColor"
-            strokeWidth={glyphStroke}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </BaseCombobox.ItemIndicator>
+      {search ? null : (
+        <BaseCombobox.ItemIndicator
+          keepMounted
+          render={<span className="kui-combobox-indicator" data-slot={"leading" satisfies SlotName} />}
+        >
+          <svg
+            viewBox={GLYPH_VIEWBOX}
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden
+          >
+            <path
+              d={CHECK_PATH}
+              stroke="currentColor"
+              strokeWidth={glyphStroke}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </BaseCombobox.ItemIndicator>
+      )}
       {children}
     </BaseCombobox.Item>
   );
@@ -738,10 +854,15 @@ export type ComboboxLabelProps = ComponentRefusals & {
 /** A heading for option rows: the row skeleton for alignment, control-ness stood down (Select's
     label, self-keyed). Legal in a group and on its own. */
 export function ComboboxLabel({ className, ...props }: ComboboxLabelProps) {
-  const skeleton = rowProps(React.use(ComboboxSizeContext), "kui-combobox-label", {
-    ...(className !== undefined ? { className } : {}),
-  });
-  if (!React.use(ComboboxInGroupContext)) return <div {...skeleton} {...props} />;
+  const skeleton = rowProps(
+    React.use(ComboboxSizeContext),
+    "kui-combobox-label",
+    {
+      ...(className !== undefined ? { className } : {}),
+    },
+  );
+  if (!React.use(ComboboxInGroupContext))
+    return <div {...skeleton} {...props} />;
   return <BaseCombobox.GroupLabel {...skeleton} {...props} />;
 }
 
@@ -763,8 +884,212 @@ export type ComboboxEmptyProps = ComponentRefusals & {
 export function ComboboxEmpty({ className, ...props }: ComboboxEmptyProps) {
   return (
     <BaseCombobox.Empty
-      className={className ? `kui-combobox-empty ${className}` : "kui-combobox-empty"}
+      className={
+        className ? `kui-combobox-empty ${className}` : "kui-combobox-empty"
+      }
       {...props}
     />
+  );
+}
+
+/* ── SearchField: free text with suggestions under it ─────────────────────────────────── */
+
+export type SearchFieldProps<T extends ComboboxOption = ComboboxOption> =
+  ComponentRefusals & {
+    /** The suggestions, as strings or `{ value, label }` objects, flat or in groups
+      (`{ value, items }`). The list shows the ones that match the typed text. */
+    items: readonly (T | ComboboxOptionGroup<T>)[];
+    /** The typed text, when you control it. Picking a suggestion fills it with the suggestion's label. */
+    value?: string;
+    /** The text at the start, when the field controls its own text. */
+    defaultValue?: string;
+    /** Called with the text whenever it changes, by typing or by picking a suggestion. */
+    onValueChange?: (value: string) => void;
+    /**
+     * A function that decides which items match the text. Set it to `null` to show every item
+     * as it is, for example when your server searches and you pass its results to `items`.
+     */
+    filter?: ((item: T, query: string) => boolean) | null;
+    /** Whether the panel is open, when you control it. Use it with `onOpenChange`. */
+    open?: boolean;
+    /** Whether the panel is open at the start, when the field controls it. */
+    defaultOpen?: boolean;
+    /** Called when the panel opens or closes. `details.reason` says why, and `details.cancel()` refuses the change. */
+    onOpenChange?: (open: boolean, details: ComboboxOpenChangeDetails) => void;
+    /** Opens the panel when the field is pressed, before anything is typed. */
+    openOnInputClick?: boolean;
+    /** Sets the size of the field and the panel. Inside a `Field`, the field's size applies when you don't set this. */
+    size?: Size;
+    /** Turns off the field. */
+    disabled?: boolean;
+    /** A `<SearchFieldInput>` and a `<SearchFieldContent>`. */
+    children?: React.ReactNode;
+  };
+
+/**
+ * A SEARCH FIELD (2026-12-06, the loop's `no-free-text-search`: Stripe's and Slack's search
+ * fields used Combobox, which brought a chevron, an empty tick column and an unnamed arrow). The
+ * field keeps whatever is typed; the list under it suggests, and picking one fills the field
+ * with it. It is Combobox's anatomy under Base UI's Autocomplete root, so the panel, the rows and
+ * the keyboard are the ones Combobox already proved, without the two parts that say "choose one".
+ *
+ * A ROW CAN OPEN SOMETHING INSTEAD (2026-12-08, the Search part's dropdown): a `SearchFieldItem`
+ * given `render` (a link) or `onClick` (an action) runs that and closes the panel, and the field
+ * keeps what was typed. That needs the open state here, so it is mirrored the way `Command`
+ * mirrors its own; a controlled `open` stays the one home for it.
+ */
+export function SearchField<T extends ComboboxOption = ComboboxOption>({
+  size: sizeProp,
+  items,
+  onValueChange,
+  filter,
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+  ...props
+}: SearchFieldProps<T>) {
+  const size = useSize(sizeProp);
+  const dir = useAmbientDirection();
+  const field = React.useRef<HTMLInputElement | null>(null);
+
+  const [internalOpen, setInternalOpen] = React.useState(defaultOpen ?? false);
+  const controlled = open !== undefined;
+  const isOpen = controlled ? open : internalOpen;
+
+  const handleOpenChange = React.useCallback(
+    (next: boolean, details: ComboboxOpenChangeDetails) => {
+      let refused = false;
+      onOpenChange?.(next, {
+        ...details,
+        cancel: () => {
+          refused = true;
+          details.cancel();
+        },
+      });
+      if (!refused && !controlled) setInternalOpen(next);
+    },
+    [onOpenChange, controlled],
+  );
+
+  const close = React.useCallback(
+    (event: Event) => {
+      let refused = false;
+      onOpenChange?.(false, {
+        reason: "item-press",
+        event,
+        cancel: () => {
+          refused = true;
+        },
+      });
+      if (!refused && !controlled) setInternalOpen(false);
+    },
+    [onOpenChange, controlled],
+  );
+
+  return (
+    <ComboboxKindContext.Provider value="search">
+      <ComboboxSizeContext.Provider value={size}>
+        <ComboboxFieldContext.Provider value={field}>
+          <SearchFieldCloseContext.Provider value={close}>
+            <FloatingDirectionContext.Provider value={dir}>
+              <DirectionProvider direction={dir.direction}>
+                <BaseAutocomplete.Root
+                  items={items as readonly unknown[]}
+                  itemToStringValue={(item: unknown) =>
+                    typeof item === "string"
+                      ? item
+                      : (item as { label: string }).label
+                  }
+                  open={isOpen}
+                  onOpenChange={openChange(handleOpenChange)}
+                  {...(filter !== undefined
+                    ? { filter: filter as React.ComponentProps<typeof BaseAutocomplete.Root>["filter"] }
+                    : {})}
+                  {...(onValueChange !== undefined
+                    ? { onValueChange: (v: string) => onValueChange(v) }
+                    : {})}
+                  {...(props as Record<string, unknown>)}
+                >
+                  {children}
+                </BaseAutocomplete.Root>
+              </DirectionProvider>
+            </FloatingDirectionContext.Provider>
+          </SearchFieldCloseContext.Provider>
+        </ComboboxFieldContext.Provider>
+      </ComboboxSizeContext.Provider>
+    </ComboboxKindContext.Provider>
+  );
+}
+
+/** The search field's box: a TextField you type into, with an optional `leading` icon and a
+    `trailing` slot for a clear button or a spinner. */
+export const SearchFieldInput = ComboboxInput;
+/** The panel of suggestions under the field. It opens when there is something to suggest. */
+export const SearchFieldContent = ComboboxContent;
+/** The suggestions that match the typed text, rendered by the function you hand it. */
+export const SearchFieldList = ComboboxList;
+/** What the panel says when nothing matches, such as "No results". */
+export const SearchFieldEmpty = ComboboxEmpty;
+
+export type SearchFieldItemProps = ComponentRefusals & ComboboxItemProps & {
+  /**
+   * The element to render the row as, such as an `<a href>` or your framework's link component.
+   * The row then opens that page instead of filling the field, and it works as a real link.
+   */
+  render?: RenderElement;
+  /**
+   * Runs when the row is picked, by a press or by Enter. A row with `onClick` is an action: it
+   * runs, the panel closes, and the field keeps what was typed.
+   */
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  /** Content before the label, such as an icon or a logo. */
+  leading?: React.ReactNode;
+  /** Content at the far end of the row, such as a price or a count. */
+  trailing?: React.ReactNode;
+};
+
+/**
+ * One suggestion. Without `render` or `onClick` it fills the field with its label. With either,
+ * it OPENS something: a link goes to its page and an action runs, the panel closes, and the field
+ * keeps what was typed (2026-12-08). Base UI's own press handler is skipped for those rows,
+ * because what it does is fill the field.
+ *
+ * A link row is not a tab stop, for `CommandItem`'s reason: the caret stays in the field and the
+ * arrow keys move the highlight, so Tab is the way out of the list rather than into it.
+ */
+export function SearchFieldItem({
+  render,
+  onClick,
+  leading,
+  trailing,
+  children,
+  className,
+  ...props
+}: SearchFieldItemProps) {
+  const target = render === undefined ? undefined : unwrapLazy(render);
+  const close = React.use(SearchFieldCloseContext);
+  const opens = target !== undefined || onClick !== undefined;
+  const handleClick = React.useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      onClick?.(event);
+      (event as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
+      close?.(event.nativeEvent);
+    },
+    [onClick, close],
+  );
+  return (
+    <BaseCombobox.Item
+      {...(target ? { render: target, tabIndex: -1 } : {})}
+      {...rowProps(React.use(ComboboxSizeContext), "kui-combobox-item", {
+        ...(className !== undefined ? { className } : {}),
+      })}
+      {...props}
+      {...(opens ? { onClick: handleClick } : {})}
+    >
+      {filled(leading) ? <span data-slot={"leading" satisfies SlotName}>{leading}</span> : null}
+      {children}
+      {filled(trailing) ? <span data-slot={"trailing" satisfies SlotName}>{trailing}</span> : null}
+    </BaseCombobox.Item>
   );
 }

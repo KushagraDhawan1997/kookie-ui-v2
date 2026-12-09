@@ -60,6 +60,36 @@ fonts, set these tokens on `:root` in your stylesheet.
 one step larger at the same size. `Kbd` uses the body font, because a monospaced font squeezes
 symbols such as ⌘, and every platform shows shortcuts in its interface font.
 
+## Choose a face with optical sizes
+
+Use a font that has an optical size axis, such as Inter, and set the same face for
+`--font-body` and `--font-heading`.
+
+Small text needs wider spacing, more open shapes and heavier details to stay readable. Large
+text needs tighter spacing and finer details, or it looks loose. So a face drawn for one size
+fails at the other: a tight display face crowds a dialog title, and a text face looks loose in a
+page title. Type designers have drawn separate designs for small and large sizes for a long
+time, and the OpenType `opsz` axis puts them in one font.
+
+With that axis, the browser picks the design that matches each font size. You set nothing,
+because `font-optical-sizing` is `auto` by default and Kookie never turns it off.
+
+```tsx
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/inter/opsz-italic.css";
+```
+
+```css
+:root {
+  --font-body: "Inter Variable", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+}
+```
+
+Don't pair a display face for headings with a text face for body text, such as Inter Tight with
+Inter. Inter alone covers both sizes. Don't set `opsz` yourself in `font-variation-settings`
+either, because one fixed value puts one design on every size.
+
 ## Text adapts to the input and the window
 
 Two things change, for two different reasons:

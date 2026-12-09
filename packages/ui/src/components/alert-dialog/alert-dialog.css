@@ -38,6 +38,7 @@
 /* Three classes, to outrank the surface's size join, which sets the inset. */
 .kui-surface.kui-overlay.kui-alert-popup {
   --kui-sf-in: initial;
+  --kui-sf-inner-safe: initial;
 }
 .kui-alert-popup {
   /* ONE LINE (2026-11-30, Kushagra: "anatomy is fixed ... make it all clip to outer surface
@@ -79,8 +80,14 @@
 /* The text stands off from the actions by the section distance, stated as the difference so
    the two land on §15's composed steps — on the last text, never on a button, so two stacked
    actions keep the ordinary gap between them. */
+/* THE GAP GROWS WITH THE ALERT (2026-12-02, Kushagra: "Something about size 4 looks off").
+   It was 16px at every size while the padding grew 16 to 40 and the buttons 28 to 48, so at
+   size 4 the actions sat jammed under the text. Now it is a step under the alert's own padding,
+   never below --layout-space-4: 12 / 16 / 24 / 32. Size 2 is unchanged. */
 .kui-alert-popup .kui-overlay-body > :not(.kui-button):has(+ .kui-button) {
-  margin-block-end: calc(var(--layout-space-5) - var(--layout-space-2));
+  margin-block-end: calc(
+    max(var(--layout-space-4), var(--kui-sf-out) - var(--layout-space-3)) - var(--layout-space-2)
+  );
 }
 .kui-alert-popup .kui-overlay-body > .kui-button {
   flex: 1 1 max-content;
@@ -88,4 +95,12 @@
 }
 .kui-alert-popup .kui-overlay-body > .kui-button:last-child {
   order: 1;
+}
+
+/* AND THE TITLE'S LINE (2026-12-02, Kushagra: "What about spacing between title and desc."). The
+   row gap (4px) holds at sizes 1 and 2; at 3 and 4, where the title grows to 24 and 32px, the
+   description stands one more step off it: 4 / 4 / 8 / 8. Read off the alert's own padding, so no
+   size is branched on here. */
+.kui-alert-popup .kui-overlay-body > .kui-heading:has(+ .kui-text) {
+  margin-block-end: min(var(--layout-space-2), max(0px, var(--kui-sf-out) - var(--layout-space-6)));
 }

@@ -26,7 +26,7 @@ Job: Browse. Scan a collection and find one item. A leaf: it does one thing.
 
 Use a Table for data that people compare across rows and columns, such as invoices or members. It renders a real `table` element, so a screen reader can move by row and by column and read out the header for each cell.
 
-The Table draws the lines between rows, the space inside each cell and a header row in a muted colour, and nothing else. Its rows don't react to hover or presses. For sorting, put a `Button` in a header cell and sort the rows in your own code.
+The Table draws the lines between rows, the space inside each cell and a header row in a muted colour, and nothing else. Plain rows don't react to hover or presses. For rows that people open or pick, use `TableRowButton` in place of `TableRow`. For sorting, put a `Button` in a header cell and sort the rows in your own code.
 
 When the columns need more room than the page has, the Table scrolls sideways inside its own box rather than widening the page. That box can take keyboard focus only while it scrolls. Name it with `aria-label` or `aria-labelledby` so a screen reader announces it as a named region, and add a `TableCaption` to name the table itself.
 
@@ -37,7 +37,6 @@ Use `align` on `TableHead` and `TableCell` to set `start`, `center` or `end`, an
 ## Not supported
 
 - A ScrollArea around it — The Table already scrolls sideways by itself and takes focus only when it overflows. A `ScrollArea` needs a fixed height, which a table rarely has.
-- Hover, selection and a press on rows — A row that people can select or open needs keyboard support and an accessible name of its own. That will be a separate component, so this Table's rows stay static.
 - `tone` and `emphasis` — A table as a whole has no meaning to colour. To show a status, put a tone on a `Text` or a `Chip` inside a cell.
 - A sticky header — Components never decide their own position on the page. For a tall table with a pinned header, put it in a `ScrollArea` and pin the header there.
 - Sorting and column controls — Sorting needs state and keyboard handling that belong to your app. Put a `Button` in the header cell, sort the data yourself, and the Table draws the rows in the order you give it.
@@ -344,6 +343,55 @@ export default function Example() {
 }
 ```
 
+### Rows you can press
+
+`TableRowButton` makes the whole row one tab stop that Enter and Space press. `selected` lights the row that is open, with the fill alone, so the text keeps its colour.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableRowButton,
+} from "@kushagradhawan/kookie-ui-react";
+
+const invoices = [
+  ["INV-001", "Acme Ltd", "£240.00"],
+  ["INV-002", "Northwind", "£1,180.00"],
+  ["INV-003", "Globex", "£96.50"],
+] as const;
+
+export default function Example() {
+  const [open, setOpen] = useState<string>("INV-002");
+  return (
+    <Table aria-label="Invoices">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Invoice</TableHead>
+          <TableHead>Customer</TableHead>
+          <TableHead align="end">Amount</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {invoices.map(([id, customer, amount]) => (
+          <TableRowButton key={id} selected={open === id} onClick={() => setOpen(id)}>
+            <TableCell>{id}</TableCell>
+            <TableCell>{customer}</TableCell>
+            <TableCell align="end">{amount}</TableCell>
+          </TableRowButton>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+```
+
 ### In a card
 
 A table in a `Card` sits under a heading that names it. A `Chip` in a cell shows each member's status in a tone, and the table has no fill of its own, so the card's fill shows through.
@@ -436,9 +484,19 @@ It declares no props of its own. It takes every prop of a `<tbody>`.
 
 #### TableRow
 
-One row of the table. It doesn't respond to hover, selection or presses, so use a different component for rows that people pick
+One row of the table. It doesn't respond to hover, selection or presses, so use `TableRowButton` for rows that people pick
 
 It declares no props of its own. It takes every prop of a `<tr>`.
+
+#### TableRowButton
+
+A row people press to open or pick it. It is one tab stop, Enter and Space press it, hover and press fill the whole row, and `selected` keeps the fill on and sets `aria-selected`
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `selected?` | `boolean` | Marks the row as the chosen one, such as the open file in a list. |
+
+It also takes every prop of a `<tr>`.
 
 #### TableHead
 

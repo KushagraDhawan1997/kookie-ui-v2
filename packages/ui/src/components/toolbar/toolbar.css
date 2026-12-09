@@ -224,3 +224,32 @@
 .kui-toolbar-title[data-mirror][data-collapsed] {
   opacity: 1;
 }
+
+/* THE FLOATING TOOLBAR (a toolbar with an `anchor`): the group's capsule, in PANEL glass
+   (2026-11-27, Kushagra). Its box is a control's, but it floats over text like a menu, and a
+   control's glass bends the whole box like a dome, glints white across a third of it, is thin,
+   and casts a button's short shadow. So it takes what an anchored panel takes: the rows lens
+   (read off `--kui-material-scale`), the floating fill, and the pane's pool and cast. */
+@supports (backdrop-filter: blur(1px)) {
+  .kui-toolbar-floating.kui-toolbar-group[data-material^="g"] {
+    --kui-material-scale: rows;
+    --kui-ct-fill: var(--kui-m-material-fill-floating);
+    --kui-ct-fill-hover: var(--kui-m-material-fill-floating);
+    --kui-ct-fill-active: var(--kui-m-material-fill-floating);
+    --kui-ct-cast: var(--kui-surface-pool, 0 0 0 0 transparent), var(--kui-m-kui-surface-chrome, 0 0 0 0 transparent);
+  }
+}
+
+/* Sealed, it is the control's seal, at this rule's weight. */
+@media (prefers-reduced-transparency: reduce), print, (forced-colors: active) {
+  .kui-toolbar-floating.kui-toolbar-group[data-material^="g"] {
+    --kui-ct-fill: color-mix(in srgb, var(--kui-ct-fill-src) var(--material-opaque-alpha), transparent);
+    --kui-ct-fill-hover: var(--kui-ct-fill);
+    --kui-ct-fill-active: var(--kui-ct-fill);
+  }
+}
+
+/* It leaves with its anchor rather than sticking to the window's edge. */
+.kui-toolbar-positioner[data-anchor-hidden] {
+  visibility: hidden;
+}

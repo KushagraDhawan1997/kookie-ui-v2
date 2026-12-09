@@ -7,6 +7,7 @@ import { composeRender, type RenderElement } from "../../system/render.ts";
 import { Button } from "../button/button.tsx";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "../menu/menu.tsx";
 import { glyphStroke } from "../../tokens/config.ts";
+import { CHEVRON_FORWARD_PATH } from "../../system/glyphs.ts";
 import type { TypeSize } from "../text/text.tsx";
 
 export type BreadcrumbProps = ComponentRefusals & Omit<
@@ -121,7 +122,7 @@ export function BreadcrumbItem({ className, style, children, ref, ...props }: Br
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
-          d="M6 4l4 4-4 4"
+          d={CHEVRON_FORWARD_PATH}
           stroke="currentColor"
           strokeWidth={glyphStroke}
           strokeLinecap="round"

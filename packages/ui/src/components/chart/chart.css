@@ -1,0 +1,48 @@
+/* Chart (2026-12-06): one series of numbers as bars (on a scale from zero) or a line (on a
+   scale from the series' lowest value to its highest). Full width of its parent and three control heights tall, so it sits in
+   a card or a pane section like a field does. The plot stands on a baseline, the track's
+   colour, so a zero still has a place; bars and the line are the tone's solid fill, Progress's
+   own role. Names under the plot are the table header's ink: secondary to what they name. */
+.kui-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-space-2);
+  inline-size: 100%;
+}
+
+.kui-chart-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--border-width);
+  block-size: calc(3 * var(--control-height-2));
+  border-block-end: var(--border-width) solid var(--color-track);
+}
+
+.kui-chart-bar {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: calc(var(--kui-chart-share, 0) * 100%);
+  border-start-start-radius: min(calc(var(--progress-track) / 2), var(--radius-control-1));
+  border-start-end-radius: min(calc(var(--progress-track) / 2), var(--radius-control-1));
+  background-color: var(--tone-solid);
+}
+
+.kui-chart-line {
+  flex: 1 1 0;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.kui-chart-line polyline {
+  fill: none;
+  stroke: var(--tone-solid);
+  stroke-width: var(--tab-rule);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.kui-chart-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--layout-space-3);
+}

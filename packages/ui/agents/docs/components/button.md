@@ -73,7 +73,7 @@ export default function Example({
 
 ### Emphasis
 
-A row of actions from loud to quiet. Use one loud button for the main action, medium for the others, and quiet for actions such as Cancel. A quiet button with `bordered` sits between quiet and medium.
+A row of actions from loud to quiet. Use one loud button for the main action, medium for the others, and quiet for a minor action such as Skip. A quiet button with `bordered` sits between quiet and medium.
 
 ```tsx
 import { Button, Flex } from "@kushagradhawan/kookie-ui-react";
@@ -86,7 +86,7 @@ export default function Example() {
       <Button emphasis="quiet" bordered>
         Preview
       </Button>
-      <Button emphasis="quiet">Cancel</Button>
+      <Button emphasis="quiet">Skip</Button>
     </Flex>
   );
 }

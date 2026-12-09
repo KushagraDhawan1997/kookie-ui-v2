@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+<defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd9ec"/><stop offset="1" stop-color="#efd9c6"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#d)"/>
+<rect x="80" y="70" width="1440" height="780" rx="22" fill="#ffffff"/>
+<path d="M80 92 a22 22 0 0 1 22 -22 h318 v780 h-318 a22 22 0 0 1 -22 -22z" fill="#f3f1ec"/>
+<circle cx="112" cy="104" r="9" fill="#ee6a5f"/><circle cx="140" cy="104" r="9" fill="#f5bd4f"/><circle cx="168" cy="104" r="9" fill="#61c454"/>
+<rect x="104" y="150" width="292" height="44" rx="12" fill="#e6e2d8"/><text x="124" y="179" font-size="20" fill="#8f8a7e" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Search notes</text>
+<text x="120" y="264" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Today</text><text x="120" y="316" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Inbox</text><rect x="96" y="340" width="300" height="42" rx="10" fill="#e4dfd2"/><text x="120" y="368" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Thesis</text><text x="120" y="420" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Reading</text><text x="120" y="472" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Recipes</text><text x="120" y="524" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Travel</text><text x="120" y="576" font-size="22" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Ideas</text>
+<g transform="translate(420 70)">
+<text x="80" y="110" font-size="44" font-weight="600" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Chapter 3: Field notes</text>
+<text x="80" y="150" font-size="20" fill="#8f8a7e" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Edited 2 minutes ago</text>
+<rect x="80" y="200" width="820" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="234" width="760" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="268" width="880" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="302" width="540" height="14" rx="7" fill="#d6d2c8"/>
+<rect x="80" y="352" width="300" height="40" rx="10" fill="#dfe8fb"/><text x="96" y="380" font-size="22" fill="#3f6fd8" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Interview with Asha, May</text>
+<rect x="400" y="366" width="480" height="14" rx="7" fill="#d6d2c8"/>
+<rect x="80" y="420" width="860" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="454" width="800" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="488" width="700" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="522" width="860" height="14" rx="7" fill="#d6d2c8"/><rect x="80" y="556" width="420" height="14" rx="7" fill="#d6d2c8"/>
+<rect x="720" y="600" width="340" height="150" rx="16" fill="#ffffff" stroke="#e4dfd2" stroke-width="2"/>
+<text x="744" y="640" font-size="20" fill="#2b2a27" font-family="Inter, -apple-system, Helvetica, Arial, sans-serif">Linked from</text><rect x="744" y="664" width="280" height="12" rx="6" fill="#e4dfd2"/><rect x="744" y="690" width="230" height="12" rx="6" fill="#e4dfd2"/><rect x="744" y="716" width="260" height="12" rx="6" fill="#e4dfd2"/></g></svg>

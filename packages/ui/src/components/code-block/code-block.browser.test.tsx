@@ -380,3 +380,70 @@ describe("size prices the pane AND the text (§24, §25, §30)", () => {
     expect(steps.at(-1)!, `step ${steps.join("/")}`).toBeGreaterThan(steps[0]!);
   });
 });
+
+/* ── A log's lines and its search mark (2026-12-06, `no-log-view`) ─────────────────────────── */
+describe("CodeBlock lineNumbers and mark", () => {
+  const LOG = "Run npm test\n> vitest run\nFAIL src/cart.test.ts\nError: expected 3 to be 2\n\n1 failed";
+
+  it("numbers every line from the start it is given, in one column, and copies only the code", () => {
+    const block = mounted(<CodeBlock lineNumbers={8}>{LOG}</CodeBlock>, { theme: {}, select: ".kui-code-block" });
+    const lines = [...block.querySelectorAll<HTMLElement>(".kui-code-line")];
+    expect(lines.length, "one box per line, the empty one too").toBe(6);
+    const numbers = lines.map((l) => getComputedStyle(l, "::before").content);
+    expect(numbers.every((c) => c.includes("counter(")), "the number is generated content").toBe(true);
+    const starts = lines.filter((l) => l.textContent).map((l) => {
+      const r = document.createRange();
+      r.selectNodeContents(l);
+      return Math.round(r.getClientRects()[0]!.left);
+    });
+    expect(new Set(starts).size, `every line's code on one vertical (${starts.join("/")})`).toBe(1);
+    expect(starts[0]!, "the code sits after a gutter").toBeGreaterThan(Math.round(lines[0]!.getBoundingClientRect().left) + 8);
+    expect(block.querySelector("pre")!.textContent, "the numbers are not in the text").toBe(LOG.replace(/\n/g, ""));
+    expect(block.querySelector("pre")!.style.counterReset).toBe("kui-line 7");
+  });
+
+  it("marks every match, ignoring case, in the tone's wash", () => {
+    const block = mounted(<CodeBlock lineNumbers mark="fail">{LOG}</CodeBlock>, { theme: {}, select: ".kui-code-block" });
+    const marks = [...block.querySelectorAll<HTMLElement>("mark.kui-code-mark")];
+    expect(marks.map((m) => m.textContent)).toEqual(["FAIL", "fail"]);
+    const bg = getComputedStyle(marks[0]!).backgroundColor;
+    expect(bg, "a wash, not the UA's yellow and not nothing").not.toMatch(/rgba\(0, 0, 0, 0\)|rgb\(255, 255, 0\)/);
+  });
+
+  it("a wrapped line carries on under its code, not under the numbers", () => {
+    const long = Array.from({ length: 40 }, (_, i) => `word${i}`).join(" ");
+    const block = mounted(
+      <div style={{ inlineSize: "20rem" }}>
+        <CodeBlock lineNumbers>{`short\n${long}`}</CodeBlock>
+      </div>,
+      { theme: {}, select: ".kui-code-block" },
+    );
+    const [first, wrapped] = [...block.querySelectorAll<HTMLElement>(".kui-code-line")];
+    const r = document.createRange();
+    r.selectNodeContents(wrapped!);
+    const rows = [...r.getClientRects()];
+    // The first box on each visual row says where that row starts.
+    const byRow = new Map<number, number>();
+    for (const x of rows.filter((x) => x.width > 0)) {
+      const top = Math.round(x.top);
+      byRow.set(top, Math.min(byRow.get(top) ?? Infinity, Math.round(x.left)));
+    }
+    const lefts = [...new Set(byRow.values())];
+    r.selectNodeContents(first!);
+    const code = Math.round(r.getClientRects()[0]!.left);
+    expect(byRow.size, "the long line wraps").toBeGreaterThan(1);
+    expect(lefts, "every row of it starts where the code starts").toEqual([code]);
+  });
+
+  it("leaves a highlighter's spans as given", () => {
+    const block = mounted(
+      <CodeBlock lineNumbers mark="a">
+        <span className="tok">a</span>
+      </CodeBlock>,
+      { theme: {}, select: ".kui-code-block" },
+    );
+    expect(block.querySelector(".kui-code-line"), "no splitting").toBeNull();
+    expect(block.querySelector("mark"), "no marking").toBeNull();
+    expect(block.querySelector(".tok")).not.toBeNull();
+  });
+});

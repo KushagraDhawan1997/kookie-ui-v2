@@ -1,0 +1,108 @@
+## You
+
+
+Paste this into your coding agent:
+
+```mdx title="Prompt" lineNumbers=false
+Set up Kookie UI in this project. Follow kookie.dev/install.md
+```
+
+Your agent adds the package, the theme, dark mode and your fonts, then writes the Kookie rules into the file it reads at the start of every session. It ends by showing you one test card.
+
+The setup worked if the card has rounded corners and a soft shadow, and its button is near-black in light mode and near-white in dark mode. If something looks off, tell your agent what you see:
+
+- "The card has no shadow." The stylesheet isn't loading.
+- "The page flashes white before it turns dark." The dark mode script is missing.
+- "That's not our font." The font tokens aren't pointing at your fonts.
+
+
+## Your agent
+
+
+Set up Kookie UI in the person's project, then prove it works. Ask the person only where a step says to.
+
+**1. Find the root.** With the Next.js app router it's `app/layout.tsx`. With Vite it's `src/main.tsx`. Anywhere else, it's the file that renders the app's outermost component.
+
+**2. Add the package** with the project's own package manager.
+
+```bash
+pnpm add @kushagradhawan/kookie-ui-react
+```
+
+Kookie needs React 19. If the project is on an older React, stop and tell the person. Don't upgrade React yourself.
+
+**3. Import the stylesheet once, at the root, and wrap the app in a Theme.**
+
+```tsx
+import "@kushagradhawan/kookie-ui-react/styles.css";
+import { Theme } from "@kushagradhawan/kookie-ui-react";
+
+<Theme>{children}</Theme>
+```
+
+A bare `<Theme>` is correct. Set its props only when the person asked for something.
+
+**4. If the server renders the page,** dark mode has to be set before the first paint. Put this script in `<head>`, add `suppressHydrationWarning` to `<html>`, and set the root Theme to `appearance="inherit"`.
+
+```html
+<script>
+  (function () {
+    var e = document.documentElement;
+    var read = function (k) {
+      try { return localStorage.getItem(k); } catch (err) { return null; }
+    };
+    var a = read("kui-appearance");
+    var dark = a === "light" ? false
+      : a === "dark" ? true
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    e.setAttribute("data-appearance", dark ? "dark" : "light");
+    var c = read("kui-contrast");
+    if (c === "high" || c === "normal") e.setAttribute("data-contrast", c);
+  })();
+</script>
+```
+
+If the project already stores a light or dark choice, change the key names in the script to match it. Keep the `try` around the storage read: Safari throws when cookies are blocked.
+
+**5. Paint the page.** Kookie doesn't paint the page background. Add this to the global CSS.
+
+```css
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+```
+
+**6. Point the fonts at what the project already loads.** Don't add new fonts. If it loads none, skip this step.
+
+```css
+:root {
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-heading: var(--font-body);
+  --font-mono: ui-monospace, monospace;
+}
+```
+
+**7. Give yourself the rules.** This writes a Kookie block into `AGENTS.md`, `CLAUDE.md`, or the Cursor or Copilot rules file. A second run replaces the block, so it's also the upgrade step.
+
+```bash
+npx @kushagradhawan/kookie-ui-react init --write
+```
+
+**8. Prove it.** Render this card, open the page, and compare it with the person's half of this page.
+
+```tsx
+import { Button, Card, Stack, Text } from "@kushagradhawan/kookie-ui-react";
+
+<Card>
+  <Stack gap="3">
+    <Text>This card should have rounded corners and a soft shadow.</Text>
+    <Button tone="accent" emphasis="loud">Everything is set up</Button>
+  </Stack>
+</Card>
+```
+
+**9. Tell the person** in two lines what you changed, including the rules file, and what they should see. Then delete the test card.

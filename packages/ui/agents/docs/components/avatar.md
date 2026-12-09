@@ -10,7 +10,7 @@ Job: Read. Take in content. A leaf: it does one thing.
 
 ## Overview
 
-An avatar shows a person, a team or a thing as a small round picture. Before the picture loads, or if it fails, the avatar shows its `fallback`, which is usually a person's initials. Without a `fallback`, it shows a generic person icon.
+An avatar shows a person, a team or a thing as a small round picture. Before the picture loads, or if it fails, the avatar shows its `fallback`, which is usually a person's initials. Without a `fallback`, it shows a generic person icon. An icon given as the `fallback` takes that icon's size, for a row that is not a person, such as a globe for "Anyone with the link".
 
 Use `AvatarGroup` to show several avatars that overlap. Use a `Chip` for a word beside a person, such as a role or a status. An avatar does not respond to a press, so for an account menu, put the avatar inside an icon-only Button.
 

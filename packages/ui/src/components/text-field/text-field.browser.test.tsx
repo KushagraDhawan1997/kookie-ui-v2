@@ -1242,3 +1242,19 @@ describe("late binding: the look's edge resolves at the ELEMENT, not the Theme (
     }
   }
 });
+
+describe("a field never sets a scroller's width (2026-12-06, the screen loop)", () => {
+  it("a text field in a narrow scroll area does not scroll it sideways", async () => {
+    const { ScrollArea } = await import("../scroll-area/scroll-area.tsx");
+    const host = mounted(
+      <div style={{ inlineSize: 150, blockSize: 200, display: "flex" }}>
+        <ScrollArea>
+          <TextField aria-label="Search" placeholder="Search" />
+        </ScrollArea>
+      </div>,
+      {},
+    );
+    const vp = host.querySelector<HTMLElement>(".kui-scroll-viewport")!;
+    expect(vp.scrollWidth, "the field widened the scroller").toBeLessThanOrEqual(vp.clientWidth);
+  });
+});

@@ -46,12 +46,14 @@
    `min-block-size: 1lh` is what keeps an EMPTY line one line tall — a block span with no text
    has no line box of its own. */
 .kd-line {
-  /* How far a continuation hangs PAST the line's own indent. Two columns: enough to say "this
-     is not a new statement" at a glance, and small enough that a wrapped row never travels far
-     from the words it continues. A row's missing line number is the other half of the cue. */
-  --kd-line-hang: 2ch;
+  /* How far a continuation hangs PAST the line's own indent. Four columns, two nesting steps of
+     the examples' two-space indent: deeper than the next level, so a wrapped half never reads
+     as a child line. A row's missing line number is the other half of the cue. */
+  --kd-line-hang: 4ch;
   /* The line's own leading whitespace, written by the renderer on the lines that have any. */
   --kd-indent: 0ch;
+  /* One nesting step: the examples indent by two spaces. */
+  --kd-indent-step: 2ch;
   /* The number column, present only on a numbered fence — see the counter at the foot of this
      file, which is the one rule that sets it. */
   --kd-gutter: 0ch;
@@ -71,6 +73,43 @@
   padding-inline-end: var(--kui-sf-p, 0px);
   padding-inline-start: calc(var(--kui-sf-p, 0px) + var(--kd-run));
   text-indent: calc(-1 * var(--kd-run));
+  /* INDENT GUIDES: a faint line at each nesting step of the line's own indent, so a block's
+     parts line up under the tag that holds them. Painted, never text, so a copy never meets
+     them. They start where the code starts (after the number column) and stop at the line's
+     own indent; a wash below replaces them on the lines it marks. */
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-border) 0 var(--border-width),
+    transparent var(--border-width) var(--kd-indent-step)
+  );
+  background-repeat: no-repeat;
+  background-size: var(--kd-indent) 100%;
+  background-position: calc(var(--kui-sf-p, 0px) + var(--kd-gutter)) 0;
+}
+
+/* THE CODE READS AS ANATOMY, in every code block: a component name takes its panel part's ink
+   (the pane, its toolbar, its header, its body: the anatomy drawings' four parts, at each
+   family's text step), a name with no part is plain ink, and the rest steps back, props, values
+   and keywords to muted ink and brackets to faint. `code-sample.tsx` reads these names, and
+   says which part each component is. */
+.kui-code-block {
+  --kd-part-padding: var(--pink-ink);
+  --kd-part-toolbar: var(--amber-ink);
+  --kd-part-header: var(--purple-ink);
+  --kd-part-body: var(--green-ink);
+  --kd-code-plain: var(--color-text);
+  --kd-code-quiet: var(--color-text-muted);
+  --kd-code-faint: var(--color-text-faint);
+}
+
+/* The space before a sibling element, two steps apart (RULES 11): a pane's children (its
+   trigger, content, toolbars, scroll area) take the larger, blocks inside a part the smaller.
+   A margin, so no line is added: the numbers and the copy are the code's own. */
+.kd-line-gap {
+  margin-block-start: var(--layout-space-5);
+}
+.kd-line-gap-inner {
+  margin-block-start: var(--layout-space-3);
 }
 
 /* Five ways to say "look here", every colour a token. The washes are the families' own alpha
@@ -133,7 +172,12 @@
 /* ── Line numbers ──────────────────────────────────────────────────────────────────────────
    CSS counters, never markup — the ecosystem's one unanimous answer — which is also what
    keeps a number out of every selection and every copy. Faint: a number is wayfinding, not
-   content. */
+   content.
+
+   THE NUMBERS START ON THE BOX'S TEXT LINE, the same left edge as a row title's text, and the
+   code starts a small step after them. The column is as wide as the longest number
+   (`--kd-digits`, written by the renderer from the line count), so no number is pushed in by
+   room reserved for digits the fence does not have. */
 .kd-numbered {
   counter-reset: kd-line;
 }
@@ -141,59 +185,85 @@
    declared (§6) — set on the ancestor, the line's own padding would resolve it to the 0ch
    default and reserve nothing for digits that are painted anyway. */
 .kd-numbered .kd-line {
-  --kd-gutter: 4ch;
+  --kd-gutter: calc(var(--kd-digits, 2) * 1ch + var(--layout-space-4) - var(--kd-text-in, 0px));
 }
+/* The number hangs out of the code's line onto the box's text line, by the box's own text
+   inset (`--kd-text-in`), and the code follows a small step after it. `text-indent: 0` because
+   an inline-block inherits the line's negative indent and would push its digits out of the box. */
 .kd-numbered .kd-line::before {
   counter-increment: kd-line;
   content: counter(kd-line);
   display: inline-block;
-  /* The digits and the space after them, which together are `--kd-gutter` — declared on the
-     LINE, because that is the box whose padding has to reserve it, and read here so the two
-     cannot disagree. The gutter is not the hang: see the head of this file. */
-  inline-size: calc(var(--kd-gutter) - 1.5ch);
-  margin-inline-end: 1.5ch;
-  text-align: end;
+  inline-size: calc(var(--kd-digits, 2) * 1ch);
+  margin-inline-start: calc(-1 * var(--kd-text-in, 0px));
+  margin-inline-end: var(--layout-space-4);
+  text-indent: 0;
+  text-align: start;
   color: var(--color-text-faint);
 }
 
-/* THE FIGURE'S CHROME, and its two facts.
- *
- * THE INSET HAS ONE HOME HERE, and it must be the one the package's code well uses: a figure
- * holds a well, so two chrome rows are visible at once and a reader sees them against each
- * other. They disagreed once already — 12 against 24 — because each side picked a value nobody
- * could compare, and a law now holds these to the package's own choice.
- *
- * IT FLOATS, so the code starts at the pane's top edge and the row sits over the band the well
- * reserves for it. It was revealed on hover for one iteration — see the rule below for why that
- * went — and while it was, it had to be keyed on the FIGURE rather than on the well: the tab
- * bar's copy button sits outside the well, so a well-keyed rule could never reach it.
- */
+/* THE BOX'S TEXT INSET: how far the code's line sits inside the box's outer line, where a row
+   title's text starts. Stated on the box that pads the code, a figure or a well of its own, and
+   inherited by the lines inside a hosted well, which zeroes its own padding. */
+:is(.kui-surface.kd-figure, .kui-code-block:not([data-hosted])) {
+  --kd-text-in: calc(var(--kui-sf-p, 0px) - var(--kui-sf-out, var(--kui-sf-p, 0px)));
+}
+
+/* ── The figure ────────────────────────────────────────────────────────────────────────────
+   ONE GROUND BOX. A plain named code sample is the same box with a Toolbar for its first row.
+
+   THE BOX SETS EVERY GAP between its parts: its preview, its row and its code stand one
+   padding step apart, the same step as its bottom padding (the outer line). No part carries a
+   margin for its neighbour, except the preview's bleed to the walls it reaches.
+
+   THE CHROME INSET HAS ONE HOME, `--kd-chrome-p`, and it is the package's own expression for
+   the code well's chrome: the pane's outer line. A law holds the two together. */
 .kd-figure {
-  /* The package's own expression: the pane's outer line, as every band. */
-  --kd-chrome-p: var(--kui-cb-host-p, var(--kui-sf-out, 0px));
+  --kd-chrome-p: var(--kui-sf-out, 0px);
   position: relative;
 }
-
-/* THE CHROME IS ALWAYS DRAWN, and it was revealed on hover for one iteration.
-
-   Two things are wrong with revealing it, once you read a page rather than one figure: a
-   control that appears when the pointer arrives cannot be seen from anywhere else on the page,
-   so a reader has to suspect it before they can find it — and the band the well reserves is
-   held whether or not anything is drawn in it, so hiding the one thing in that band buys
-   nothing back.
-
-   It stays legible over the code because it is GLASS, which is the arrangement §10 exists for:
-   a floating control over content that passes behind it. */
-/* The stage centres its subject far from the ground's walls, so the concentric corner (§6) has
-   no corner to be concentric with. Cleared here, a Card or Surface on the stage wears its own. */
-.kd-figure-stage {
-  --kui-nest: initial;
+/* The chapter's figure wrapper wears the same class (`mdx-components.tsx`), so the layout below
+   is scoped to the box itself. */
+.kui-surface.kd-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kui-sf-out);
 }
 
-.kd-figure-chrome {
-  padding: var(--kd-chrome-p);
-  /* In flow above the paper: reaches the ground's top and side walls,
-     keeps its own padding as the gap to the card below. */
-  margin-block-start: calc(-1 * var(--kui-sf-out, var(--kui-sf-p)));
+/* THE PREVIEW AREA: the box's top, edge to edge. It reaches the top and both side walls, so the
+   box's own clip rounds its top corners and it states no corner of its own; its bottom edge is
+   straight across. A Card's material, minus the shadow: it is the top of the box, not an
+   object lying on it. Without a Card (`pane={false}`) it is the ground itself. */
+.kd-figure > .kd-figure-preview {
+  margin-block-start: calc(-1 * var(--kui-sf-out));
   margin-inline: calc(-1 * var(--kui-sf-p));
+  padding: 0;
+  border-radius: 0;
+  border-color: transparent;
+  --kui-sf-cast: 0 0 0 0 transparent;
+  --kui-sf-pool: 0 0 0 0 transparent;
+}
+/* With no code under it, the preview is the whole box. */
+.kd-figure > .kd-figure-preview-only {
+  margin-block-end: calc(-1 * var(--kui-sf-out));
+}
+
+/* THE STAGE is the preview's whole face, so a picture reaches every edge, and it puts the
+   pane's own padding back for the subject. Centred far from every wall, so the concentric
+   corner (§6) has no corner to be concentric with: a Card on the stage wears its own. */
+.kd-figure-stage {
+  --kui-nest: initial;
+  box-sizing: border-box;
+  padding: var(--kui-sf-out) var(--kui-sf-p);
+}
+
+/* THE FLOATING GROUP: a Toolbar over the preview's top-right corner, on the box's outer line.
+   Out of flow (`data-float`), so the preview still reaches the top wall under it. The empty
+   part of the row passes the pointer through, as a toolbar's own gaps do. */
+.kd-figure-float {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: var(--kd-chrome-p);
+  pointer-events: none;
 }

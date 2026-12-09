@@ -23,6 +23,8 @@ When Kushagra settles something new, add its line here in the same change.
 
 ## Type
 
+- One face with optical sizes covers body text and headings. The docs use Inter. Don't pair a
+  display face for titles with a text face for body, such as Inter Tight with Inter.
 - No size 1 text on a composed screen. Less important means muted ink, not smaller text. (§15)
 
 ## Motion and state
@@ -41,21 +43,40 @@ When Kushagra settles something new, add its line here in the same change.
 - Every surface pads at its own size: a card, a shell pane and a dialog of size 2 all use
   padding step 2. A dialog does not pad one size up. The steps are 16, 24, 32 and 40px for
   sizes 1 to 4 (24, 32, 40, 48 from 2026-11-26 to 2026-11-29).
-- Every pane has two lines (2026-11-29). The OUTER line is the padding step: the top and bottom
-  of the pane, toolbar buttons, a title written in a toolbar, a panel's title and description,
-  and every box (text field, select, text area, number field, grouped list, a segmented control
-  in a field) sit on it. The INNER line is the outer line plus a text control's own inset at
-  the pane's size: labels, notes, row text, body text, checkboxes, radios, switches and sliders
-  sit on it. A pane that pads its own way (a menu, a notice, a grouped list's box, a code
-  block, a rail, the app header) keeps one line.
+- ONE LINE (2026-12-05, Kushagra: "We need to start simplifying the rules", then "make it stick
+  to inner safe area", and "Keep the inner safe area, for use later"). Nothing sticks out:
+  toolbar buttons, a title in a toolbar, a panel's title and description, every box (text
+  field, select, text area, number field, grouped list, segmented control), labels, notes, row
+  text, body text and buttons all sit on the pane's inner line. The top and bottom of the pane
+  keep the padding step. The outer line's value is kept (`--kui-sf-inner-safe` holds the
+  difference) and nothing reads it. This replaces the two lines of 2026-11-29 to 2026-12-05,
+  where boxes and bands reached out to an outer line.
+- A list's hover and selected fill reaches the outer line on both sides; its text stays on the
+  inner line. Selection is the fill alone: a picked row's text and icon stay ink, in a sidebar,
+  a rail and a tree alike. (2026-12-06, Kushagra on Weather's sidebar.)
+- Content under a floating band starts one section step (space 6) under the band's control row.
+  (2026-12-06)
+- In a sidebar every box reaches the outer line too: the search field, text areas, segmented
+  controls, cards, composers, attachments, code wells, notices and the band's controls. The words inside sit on the inner line, and the band's title
+  steps in to it. A row of controls (a segmented control with a button beside it) reaches it at
+  its two outer ends. (2026-12-06, Kushagra: "but search also, and toolbar too")
+- The outer line is for boxes and fills only (row hover and selected fills, search fields,
+  toolbars); everything else stays on the inner line. In a content pane, a column or a dialog,
+  cards and other boxes keep the one inner line. (2026-12-06, Kushagra, relayed)
+- Glass over a picture ground must see the picture: nothing between them may start a backdrop
+  layer. On a picture pane the scroller has no fade mask; the floating band hides content with its
+  own blur. (2026-12-06)
+- A chat bubble pads space 3 above and below and space 4 at the sides, takes the small surface
+  corner (not a pill), and is at most 70% of the transcript. (2026-12-06, Kushagra: "it doesnt
+  look like a proper message bubble")
 - A `Column` is a region inside a pane: it caps at its size's width (560, 704, 896, 1152px),
-  centres itself, fills a narrower pane, and is its own safe area, so a page's title, text and
-  boxes share its one edge. Columns side by side share a row; they don't stack on a narrow
+  centres itself, fills a narrower pane, and is its own safe area: a page's title, text and
+  boxes start on its edge. Columns side by side share a row; they don't stack on a narrow
   pane yet. (2026-11-30)
 - An alert dialog keeps one line: its title, text and actions sit on the pane's padding. Its
   actions are glass in a glass theme, as a panel's toolbar is. (2026-11-30)
-- A code block's Copy and Show all rest on the pane's outer line, where the code starts, not
-  tighter. (2026-11-30)
+- A code block's Copy and Show all rest on the pane's line, where the code starts, not
+  tighter. (2026-11-30, one line 2026-12-05)
 - A scroll edge fades on a curve, not evenly: content stays faint for most of the fade and
   comes back near the end. One value sets it for every fade (`--scrollbar-fade-curve`, 0.8).
 - The bottom fade of a box that scrolls up and down is static: one length, always there, the
@@ -64,8 +85,8 @@ When Kushagra settles something new, add its line here in the same change.
   It leaves solid gently, so it never draws a hard line across a bright box. A box whose
   content fits has no bottom fade and no extra room. (2026-11-27)
 - A grouped list's box is a ground: the ground's fill, no shadow, no sheen and no edge, a text
-  field's padding and a corner that matches that padding. It sticks out past the words by
-  exactly what a text field's box does. A table that needs a box uses the same one.
+  field's padding and a corner that matches that padding. It stands on the column's edge with
+  its label, as a text field's box does (it stuck out until 2026-12-05). A table that needs a box uses the same one.
   (2026-11-27, ground and no edge 2026-11-30)
 - Grouped rows live in a `GroupedList`, the region's scroller: where a dialog, sheet or popover
   puts its `ScrollArea` and a Shell pane its `ShellScroll`. It paints nothing; each group's
@@ -98,7 +119,7 @@ When Kushagra settles something new, add its line here in the same change.
   never a grey slab. (2026-12-05)
 - An off switch, checkbox or radio straight on content is its own small glass: the well tint
   with frost behind it. (2026-12-05)
-- A tab strip runs to the pane's outer line, like any seam. (2026-12-05)
+- A tab strip runs to the pane's line, like any seam. (2026-12-05)
 - A solid notice's own buttons, the action and the X, are real glass with no prop when the
   theme uses glass. A glass notice never holds real glass: its buttons keep the on-glass look.
   Dialogs, sheets and popovers are a different case, because of the scrim behind them.
@@ -124,6 +145,23 @@ When Kushagra settles something new, add its line here in the same change.
 
 ## Components and patterns
 
+- Anything public shows only Kookie UI: the docs, every component page, the site and every
+  figure. No other app's screen, look or scene, not even rebuilt in Kookie. A component page
+  shows Kookie's own component, the way Material's pages show only Material. (2026-12-08,
+  Kushagra: "Anything public facing shouldn't feature any non kookie ui ui")
+- Bands float on top, so content scrolls behind them: a pane's header and footer float by
+  default (`float={false}` pins one, for a pane with nothing that scrolls), as do a panel's and a
+  Navigator's bands. At rest content starts below the band. The fade under a band is the band's
+  own background: it fades only content that has scrolled behind the band and ends at the band's
+  edge; nothing below a band is ever greyed. (Kushagra, 2026-12-05: "TOOLBAR NEEDS TO FLOAT ON TOP
+  DUDE SO CONTENT SCROLLS AT THE BACK!")
+- A Navigator screen puts its title under the Back row everywhere, in a side pane too, never
+  beside Back in the band. A screen can carry a description under its title, as a Page does.
+  (Kushagra, 2026-12-05: "WE HAVE NAVIGATOR!!! WHY IS TITLE IN SAME ROW"; reverses the
+  2026-11-02 side-pane rule.)
+- Design every component for iOS first, then scale it up to desktop by using the extra space
+  well, the way iOS apps become iPadOS apps. Study how iOS goes to iPadOS. (Kushagra, 2026-12-05)
+
 - A dialog becomes a sheet on a narrow window. There is no prop to stop it. (THESIS §7)
 - Defaults are opt-out: the right thing happens when you don't think. Overriding needs a reason
   the library can't know. (THESIS §7)
@@ -137,8 +175,10 @@ When Kushagra settles something new, add its line here in the same change.
 - A simple dialog writes its title in the toolbar beside Close. A dialog that holds more, or
   scrolls, writes it under the toolbar. A description only when it says something the title
   doesn't; most titles need none. (2026-11-30)
-- A component page opens its Documentation tab with an anatomy drawing (boxes, the two lines,
-  and who sets each gap), before the code and with no heading of its own. (2026-11-30)
+- A component page with an anatomy drawing (boxes, the two lines, and who sets each gap) opens
+  its Specs tab with it. On a five-tab page (Overview, Guidelines, Specs, Accessibility, Code)
+  Overview opens with a live picture instead. (2026-11-30; moved to Specs 2026-12-07, Kushagra:
+  "Lets do it" on the five-tab plan, Dialog first)
 - A title's size sets the room above it. A title under a row of controls sits `--title-space-N`
   below that row, where N is the title's type step: 16px for a default dialog title, 48px for a
   Page title, less when a short line shrinks the title. Dialog and Page both read it. There is
@@ -165,15 +205,13 @@ When Kushagra settles something new, add its line here in the same change.
   positioning, a typed fade or an observer.
 - A new Navigator screen opens at the top. The title does not slide between screens.
 - The scroll fade stays at 0.8 even where text shows faintly behind a row's title.
-- In a Field, the label, the value inside the text field, the description and the error share
-  one left edge, the pane's inner line. The text field's box sticks out past that edge on both
-  sides, by its own inner padding, onto the outer line. Don't inset the label instead, and
-  don't add padding to line things up.
-- In a dialog with a field, the field's box and the toolbar's buttons end on one right edge,
-  the outer line, and the words on the inner one (2026-11-29; three right edges were accepted
-  until then).
-- Every box in a Field sticks out the same way: text field, select, text area, number field and
-  segmented control (2026-11-29). Boxes stacked in a form are the same width. Checkboxes,
+- In a Field, the label, the box, the description and the error share one left edge, the
+  pane's inner line; the value sits inside the box by the box's own padding (2026-12-05; from
+  2026-11-26 the box stuck out so the value met the label). Don't add padding to line things up.
+- In a dialog with a field, the field's box, the toolbar's buttons and the words end on one
+  right edge, the inner line (2026-12-05).
+- No box in a Field sticks out: text field, select, text area, number field and segmented
+  control stand on the field's edge (2026-12-05). Boxes stacked in a form are the same width. Checkboxes,
   radios, switches and sliders stay on the text edge: a slider's thumb hangs past its track.
 - The parent sets every gap; no part carries a margin for its neighbour (§3). A dialog, sheet
   or popover sets toolbar to title (the title's own room), header to body (a section) and body
@@ -183,7 +221,7 @@ When Kushagra settles something new, add its line here in the same change.
   covers that part. No loose paragraph between them, and a description only when it is needed.
   (2026-11-29)
 - A card's title goes in a toolbar written first, and its actions in a toolbar written last.
-  The card puts both on its outer line. A Close only when the card can be dismissed.
+  The card puts both on its inner line, with everything else (2026-12-05). A Close only when the card can be dismissed.
   (2026-11-29)
 - A dialog's title steps stay 4, 5, 6 and 7 for sizes 1 to 4. One step up was tried and turned
   down (2026-11-29).
@@ -222,3 +260,23 @@ When Kushagra settles something new, add its line here in the same change.
   - In a dialog, sheet or popover the region decides glass, not the kind of control: anything
     in a toolbar, top or bottom, is real glass, and anything in the content keeps the on-glass
     look.
+
+## The linter
+
+- Kookie UI ships a linter, inside the package, at `@kushagradhawan/kookie-ui-react/eslint-plugin`.
+  It is no longer limited to what the type checker cannot see: it also checks composition,
+  hand-written style and missing pieces. (Kushagra, 2026-11-26)
+- Two ready-made sets. `recommended` is the default: an error only when the code is always wrong,
+  a warning where a fair exception exists. `strict` holds the same rules, all errors, for agents
+  and new projects.
+- Every lint message has three parts: what is wrong, what to use instead, and a link to the docs
+  page. The wording follows `RULES.md` and this file.
+- A comment that turns a Kookie rule off must give a reason after ` -- `. With no reason it is
+  an error in both sets.
+- A rule fixes the code by itself only when there is exactly one right answer. When the answer
+  is a judgement it offers a fix to choose. When it cannot know the answer it only reports.
+- Each rule belongs to the earliest checker that can see it. The linter owns what one file of
+  code shows. A development console warning covers what is only known while the app runs. The
+  screen check covers what only the rendered page shows.
+- The rules are written once, in ESLint's rule format, and use no type information, so Oxlint
+  can run them too.

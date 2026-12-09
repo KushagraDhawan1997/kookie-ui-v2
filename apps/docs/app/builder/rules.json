@@ -512,5 +512,555 @@
     "checkedBy": [
       "screen"
     ]
+  },
+  {
+    "id": "scroll-bleed",
+    "title": "A sideways scroller reaches its pane's edges",
+    "severity": "error",
+    "why": "A scroller that stops at the content line cuts its rows and strands its scrollbar inside the pane. It bleeds to the pane's edges and pads its content back in.",
+    "rule": 44,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "readable-width",
+    "title": "Content stops at a readable width",
+    "severity": "error",
+    "why": "On a wide pane a row's trailing control drifts a screen away from its words. A list or a form stops at a readable width, as iPadOS does.",
+    "rule": 46,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "lone-field-band",
+    "title": "No lone field owns a whole band",
+    "severity": "error",
+    "why": "A band spent on one search field wastes the app's most valuable row. The search goes where it belongs, such as the sidebar or the top of the list.",
+    "rule": 47,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "title-size",
+    "title": "Titles are sized for their pane",
+    "severity": "error",
+    "why": "A display-size title over a dense pane of fields or rows shouts over the work. The pane takes its own title size.",
+    "rule": 48,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "band-crowding",
+    "title": "A toolbar never crowds the content",
+    "severity": "error",
+    "why": "A band touching the title or the content below reads as one squeezed block. The band keeps its room; the title sets the room above it.",
+    "rule": 49,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "wrapping-row",
+    "title": "Rows of filters and tools stay on one line",
+    "severity": "error",
+    "why": "A row of chips or tools that wraps reads as two rows of different things. It scrolls sideways or sheds the rest into a menu.",
+    "rule": 50,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "loose-switch",
+    "title": "A switch lives in a row",
+    "severity": "error",
+    "why": "A switch standing loose between sections has no name beside it and no group. A setting is a grouped Row or a FieldItem.",
+    "rule": 51,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "page-action-in-band",
+    "title": "A page's main action is in its top toolbar",
+    "severity": "error",
+    "why": "iOS first: a page's main action sits in its navigation bar, where it is found on every page, not at the foot of the content.",
+    "rule": 52,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "page-has-band",
+    "title": "Every page has a top toolbar",
+    "severity": "error",
+    "why": "iOS first: every page has a navigation bar holding the way back, the title and the main action.",
+    "rule": 52,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "pane-toggle-outside",
+    "title": "A pane's toggle sits outside the pane",
+    "severity": "error",
+    "why": "The button that shows and hides a sidebar or inspector lives in the toolbar of the content beside it, as on iPad and the Mac, so it stays in reach when the pane is closed. Inside the pane it vanishes with it.",
+    "rule": 54,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "no-sideways-page",
+    "title": "Only a strip scrolls sideways",
+    "severity": "error",
+    "why": "A page wider than its pane hides words past the edge, most of all on a phone. Only a Carousel strip scrolls sideways; everything else wraps or shrinks to the pane.",
+    "rule": 55,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "bare-button",
+    "title": "Every pressable thing is a Kookie control",
+    "severity": "error",
+    "why": "A bare button draws the browser's own fill and border and none of the system's states. Use the component that owns the job.",
+    "rule": 1,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "band-icon-count",
+    "title": "A band shows one or two icon actions",
+    "severity": "error",
+    "why": "A row of icon buttons is a puzzle to read. Keep the one or two actions people use most as icons and put the rest under More.",
+    "rule": 56,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "even-fill",
+    "title": "A row's fill is even on both sides",
+    "severity": "error",
+    "why": "Hover and selected fills reach the pane's outer line on both sides; the words stay on the inner line. A fill that hangs out on one side only looks broken.",
+    "rule": 57,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "selection-ink",
+    "title": "Selection is the fill alone",
+    "severity": "error",
+    "why": "A selected row keeps the same ink as the rows beside it. The fill says selected; coloured words read as a link or a warning.",
+    "rule": 58,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "band-gap",
+    "title": "Content starts one step under the band",
+    "severity": "error",
+    "why": "Under a sidebar's band the first content starts one token step below, and no further than the pane's side air. A big gap breaks the band from what it heads.",
+    "rule": 59,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "mark-in-slot",
+    "title": "A mark sits in its slot",
+    "severity": "error",
+    "why": "An unread dot, a badge or a count sits in a row's leading or trailing slot, never floating mid-row.",
+    "rule": 60,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "row-edge",
+    "title": "Rows share one start edge",
+    "severity": "error",
+    "why": "Rows in one list start on one edge, the selected row included. A row pushed in reads as indented, a child of the one above.",
+    "rule": 61,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "photo-contrast",
+    "title": "Words on a photo stay readable",
+    "severity": "error",
+    "why": "Words straight on a photo are measured against the pixels behind them. Pick a photo or crop that keeps that spot dark (or light) enough, or put the words on a plate.",
+    "rule": 62,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "text-contrast",
+    "title": "Words can be seen against their ground",
+    "severity": "error",
+    "why": "Words are measured against the solid ground they sit on, up to the page. A ground that doesn't follow the appearance (a dark app on a white page) leaves words invisible.",
+    "rule": 63,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "sidebar-line",
+    "title": "Every box in a sidebar shares the outer line",
+    "severity": "error",
+    "why": "A sidebar's search field, text boxes, segmented controls and every row's fill start and end on the same outer line, whatever sits at the row's start: nothing, an icon or an avatar. The text inside them sits on the inner line.",
+    "rule": 64,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "silent-commit",
+    "title": "A panel's main action shows what it did",
+    "severity": "error",
+    "why": "Search, Apply or Save that closes its panel and leaves the page as it was reads as a button that did nothing, and the person can't see what it used. The button that opened the panel shows the choice, or the results appear.",
+    "rule": 65,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "counted-twice",
+    "title": "A note says one fact once",
+    "severity": "error",
+    "why": "A live count glued to the limits names the same thing twice ('3 guests. Up to 16 guests') and makes the person read a sentence to find a number. The total goes where the choice is shown; the limit shows on the control that stops.",
+    "rule": 66,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "calendar-in-panel",
+    "title": "A panel shows its calendar",
+    "severity": "error",
+    "why": "A closed date field inside a popover or a sheet opens a calendar on top of the panel, so every date costs extra presses and one range takes two dropdowns. Show one calendar in the panel and pick the dates on it.",
+    "rule": 67,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "focus-return",
+    "title": "Closing a panel puts focus back on its opener",
+    "severity": "error",
+    "why": "A panel that closes on Escape or its main action and leaves focus on the page body throws a keyboard or screen-reader user back to the top of the page. Open every panel from its trigger (DialogTrigger, PopoverTrigger, or a trigger's render prop), so closing it returns focus there.",
+    "rule": 68,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "broken-word",
+    "title": "A word stays whole",
+    "severity": "error",
+    "why": "A word split across lines ('Flig/ht') means its box is too narrow to read: a desktop layout squeezed onto a phone. On a phone the screen changes shape instead (a day for a week, one column for two), as the real apps do.",
+    "rule": 69,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "time-step",
+    "title": "A view paged by time steps from its band",
+    "severity": "error",
+    "why": "A Today button says the view shows one stretch of time. Without Previous and Next beside it, the only way to the next week is a mini month in another pane, a press away on a phone. Put Previous and Next next to Today, at every width.",
+    "rule": 70,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "cut-off",
+    "title": "Nothing is cut off at an edge",
+    "severity": "error",
+    "why": "A band or a row wider than its pane is cut by the pane's edge, or the window's: a half button, a missing More, a column gone. Nothing scrolls to it, so it is lost. At every width a band sheds into More and a grid changes shape until it fits, iPad's 820 included.",
+    "rule": 71,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "stub-label",
+    "title": "A cut label still names its thing",
+    "severity": "error",
+    "why": "A line limit is meant to trim a long title, not to leave five letters of a short one ('Out of ...', 'Summariz...'). When a box is too narrow to show a couple of words, the layout is wrong for that width: change its shape (fewer columns, a list, a day for a week) instead of cutting the words shorter.",
+    "rule": 72,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "squeezed-words",
+    "title": "Words never shrink to nothing",
+    "severity": "error",
+    "why": "A box squeezed narrower than its words by a neighbour shows a blank blob where the total, the name or the date should be. Nobody can act on words they cannot see: give the words room, let something else give way, or change the layout at that width.",
+    "rule": 78,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "band-ground",
+    "title": "Words in a band sit on its ground",
+    "severity": "error",
+    "why": "A floating band holds its words over the content that scrolls behind it. With no ground under them (the scroller's fade under the band, or glass), grid lines, labels and rows run straight through the title and the dates, and the band stops reading as a band.",
+    "rule": 73,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "mark-rhythm",
+    "title": "A mark never moves the words beside it",
+    "severity": "error",
+    "why": "A dot stacked under some dates in a month pushes those numbers off the line their neighbours sit on, so the rows lose their rhythm. A wordless mark in the same fill as the today badge says two things in one colour and competes with it.",
+    "rule": 74,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "marked-baseline",
+    "title": "The marked one stays in line",
+    "severity": "error",
+    "why": "A today badge set smaller than the dates beside it sits higher and reads as a lesser thing, so the one meant to be found first is the weakest in the row. The fill marks it; its words keep the others' size and baseline.",
+    "rule": 75,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "colour-check",
+    "title": "The colour is the check",
+    "severity": "error",
+    "why": "A colour dot beside an untinted checkbox reads as two marks, and the check carries nothing about which thing it turns on. The check wears the colour, or the swatch is the check.",
+    "rule": 76,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "line-over-words",
+    "title": "A line runs under the words",
+    "severity": "error",
+    "why": "A line drawn over words strikes them through, so they read as done or deleted. A now-line, a drop line or a guide passes under the words it meets, or stops at the block's edge.",
+    "rule": 77,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "total-shown",
+    "title": "The price is shown before you pay",
+    "severity": "error",
+    "why": "A button that spends money beside a total nobody can read, or a total with no way to see how it was made, asks for a commitment blind. The amount is on screen in words that fit, and the nights, the price and the fees are on screen or one visible press away.",
+    "rule": 79,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "glass-contrast",
+    "title": "Words on glass over a photo stay readable",
+    "severity": "error",
+    "why": "Glass lets the photo through, and its words follow the appearance, not the photo: dark words on light-mode glass over dark grass vanish. Its words are measured against what the glass shows, the photo under it blurred and tinted.",
+    "rule": 80,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "glass-detail",
+    "title": "Words on glass read at the photo's worst spot",
+    "severity": "error",
+    "why": "Glass that barely blurs shows the photo's detail behind its words: a black rail through dark words, a pale floor under light ones. An average over the pill passes while the words break, and a small tile is as much a photo as a hero.",
+    "rule": 86,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "field-value-edge",
+    "title": "A field shows its value from its edge",
+    "severity": "error",
+    "why": "A box under a field label holds a value, and a value starts at the box's edge, as a select and a date field do. A stretched Button centres its words, so one field in a stack reads as an action and the stack loses its shared edge.",
+    "rule": 81,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "title-outweighs-figure",
+    "title": "The amount outweighs the name",
+    "severity": "error",
+    "why": "On a screen that spends money, the amount is the figure. A display title over a small total takes the eye first and pushes the facts below the fold; the name is a label, sized as one.",
+    "rule": 82,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "amount-ink",
+    "title": "An amount is ink, not a link",
+    "severity": "error",
+    "why": "A price or a total is a figure. Accent or a colour tone on it reads as a link and spends a tone on decoration; size and weight lead, in the page's ink.",
+    "rule": 83,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "reference-shots",
+    "title": "The side by side shows this screen",
+    "severity": "error",
+    "why": "The eye judge compares the build with the real app's shot. A shot the Step 1 record calls another screen makes the comparison judge nothing.",
+    "rule": 84,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "pinned-column",
+    "title": "A pinned column starts on its neighbour's line",
+    "severity": "error",
+    "why": "A panel pinned beside content that scrolls (a reserve card beside the photos) reads as part of that row only when its top sits on a line of it. Pushed down by its sticky offset, it lines up with nothing, and a pin that doesn't hold leaves an empty column.",
+    "rule": 85,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "breakdown-first",
+    "title": "A total opens on how it is made",
+    "severity": "error",
+    "why": "Pressing a total asks one question: how is it made. A panel that opens on a calendar and steppers with the breakdown below the fold answers a different question first, and the parts are never seen.",
+    "rule": 87,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "touch-fit",
+    "title": "A field's words fit on touch too",
+    "severity": "error",
+    "why": "A Theme on auto follows the device's pointer, so the screen that fits with a mouse ships to an iPad, where fields grow. A value cut there, two dates reading 'Dec 18, ...', hides the one thing the field is for.",
+    "rule": 88,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "lone-word",
+    "title": "No line ends on one lone word",
+    "severity": "error",
+    "why": "A note that wraps to one word on its last line ('December' over a lone '13') reads as a stray fragment and splits a phrase that belongs together. Keep two words at the end: a shorter phrase, a no-break space, or a layout that gives the line room.",
+    "rule": 89,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "band-content-edge",
+    "title": "A band stands on its content's edges",
+    "severity": "error",
+    "why": "A pane has one edge. A band whose buttons reach past the content under it, because the content sits in a narrower column or the bar's controls outgrew the pane on touch, draws a second edge the eye reads as a misalignment.",
+    "rule": 90,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "bar-show-through",
+    "title": "Words on a bar never sit on words",
+    "severity": "error",
+    "why": "A bar floats over content. When its ground lets the page show through, its words and the page's words read at once, and neither can be read.",
+    "rule": 91,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "pinned-bar",
+    "title": "A pinned bar is one bar",
+    "severity": "error",
+    "why": "A figure and its action on two floating pieces, with the page showing between them, read as two loose things and leave the page's words between them. One ground under both makes it one bar.",
+    "rule": 92,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "bar-lines",
+    "title": "A bar holds two lines",
+    "severity": "error",
+    "why": "A bar is always on screen. Three lines of words beside its action make it tall, cover more of the page and run into what passes under it.",
+    "rule": 93,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "needless-wrap",
+    "title": "Words wrap only when they must",
+    "severity": "error",
+    "why": "A short label, name or subtitle broken onto two lines with room to spare beside it looks squeezed and pushes everything below it down.",
+    "rule": 94,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "column-edge",
+    "title": "A column has one right edge",
+    "severity": "error",
+    "why": "Boxes stacked in one column that end at different places draw two right edges, and the shorter one reads as a mistake.",
+    "rule": 95,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "even-columns",
+    "title": "Facts side by side are even columns",
+    "severity": "error",
+    "why": "Facts spread edge to edge by their own widths start at uneven distances, so the row reads as stretched rather than as columns.",
+    "rule": 96,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "stranded-label",
+    "title": "A heading brings its content into view",
+    "severity": "error",
+    "why": "A heading seen at the foot of the first view with nothing of its section under it reads as a stray, or as a rendering bug when the scroll edge fades it.",
+    "rule": 97,
+    "checkedBy": [
+      "screen"
+    ]
+  },
+  {
+    "id": "card-gap",
+    "title": "A card holds together",
+    "severity": "error",
+    "why": "A gap inside a card wider than the card's own padding splits it: what follows belongs to the card's edge more than to what is above it.",
+    "rule": 98,
+    "checkedBy": [
+      "screen"
+    ]
   }
 ]

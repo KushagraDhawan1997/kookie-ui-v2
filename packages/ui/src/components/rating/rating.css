@@ -1,0 +1,37 @@
+/* Rating (2026-12-06): stars a line of text tall, in the text's size, so they sit beside the
+   number they show. Two rows of the same stars, one over the other: the empty ones in the
+   track's colour, and the filled ones clipped to the score's share of the row. */
+.kui-rating {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.kui-rating-track,
+.kui-rating-fill {
+  display: inline-flex;
+}
+
+.kui-rating svg {
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+}
+
+.kui-rating-track svg {
+  fill: var(--color-track);
+}
+
+.kui-rating-fill {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--kui-rating-share, 0%)) 0 0);
+}
+
+.kui-rating-fill svg {
+  fill: var(--tone-solid);
+}
+
+.kui-rating-fill:dir(rtl) {
+  clip-path: inset(0 0 0 calc(100% - var(--kui-rating-share, 0%)));
+}

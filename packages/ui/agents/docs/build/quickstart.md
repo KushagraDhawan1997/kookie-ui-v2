@@ -1,14 +1,9 @@
 # Quickstart
 
-On this page you'll build an invite dialog. Each step starts with a question, and the answer
-picks the component.
-
-## Ask what job the screen does
-
-Inviting someone is a short task that needs the person's full attention, so it belongs in a
-`Dialog`. A `Popover` would leave the page usable around it, which suits a filter, not a form
-someone has to finish.
 ```tsx
+"use client";
+
+import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import {
@@ -16,10 +11,8 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  DialogDescription,
   DialogTitle,
   DialogTrigger,
-  Flex,
   Stack,
   Toolbar,
   ToolbarButton,
@@ -27,13 +20,21 @@ import {
   iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
-export default function Invite() {
+import Access from "./quickstart.access";
+import Format from "./quickstart.format";
+import Mode, { type ShareMode } from "./quickstart.mode";
+import Send from "./quickstart.send";
+
+/** A share panel in the shape of the Share panel in Apple's Pages: work on it together or
+ *  send a copy, who can access it, then how it goes out. Placeholder document. */
+export default function Share() {
+  const [mode, setMode] = React.useState<ShareMode>("collaborate");
   return (
     <Dialog>
-      <DialogTrigger render={<Button>Invite teammate</Button>} />
+      <DialogTrigger render={<Button emphasis="medium">Share</Button>} />
       <DialogContent>
         <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>Invite a teammate</ToolbarTitle>
+          <ToolbarTitle render={<DialogTitle />}>Share Q4 roadmap</ToolbarTitle>
           <DialogClose
             render={
               <ToolbarButton iconOnly aria-label="Close">
@@ -42,174 +43,140 @@ export default function Invite() {
             }
           />
         </Toolbar>
-        <Stack gap="6">
-          <DialogDescription>They get an email with a link to join.</DialogDescription>
-          {/* the fields go here */}
-          <Flex gap="3" justify="flex-end">
-            <DialogClose render={<Button emphasis="quiet">Cancel</Button>} />
-            <Button emphasis="loud">Send invite</Button>
-          </Flex>
+        <Stack gap="7">
+          <Stack gap="6">
+            <Mode value={mode} onValueChange={setMode} />
+            {mode === "collaborate" ? <Access /> : <Format />}
+          </Stack>
+          <Send copy={mode === "copy"} />
         </Stack>
       </DialogContent>
     </Dialog>
   );
 }
 ```
-The dialog has one loud button, because it has one main action. Cancel is quiet, and the outer
-`Stack` sets every distance.
+## What job does the screen do?
 
-## Ask for the email
+Sharing is a short task that needs the person's attention until it's done, so it's a `Dialog`.
+On a phone, a dialog opens as a sheet from the bottom.
 
-A `Field` connects the label, the description and any error to the control inside it. You write
-no `id` and no `htmlFor`.
+## Collaborate, or send a copy?
+
+Two short options, both visible, one always chosen: a `SegmentedControl`.
 ```tsx
-import { Field, FieldDescription, FieldLabel, TextField } from "@kushagradhawan/kookie-ui-react";
+"use client";
 
-export default function Email() {
+import { SegmentedControl, SegmentedItem } from "@kushagradhawan/kookie-ui-react";
+
+export type ShareMode = "collaborate" | "copy";
+
+/** Work on it together, or send a copy that stays theirs. */
+export default function Mode({
+  value,
+  onValueChange,
+}: {
+  value?: ShareMode;
+  onValueChange?: (mode: ShareMode) => void;
+}) {
   return (
-    <Field>
-      <FieldLabel>Email</FieldLabel>
-      <TextField type="email" placeholder="mira@kookie.dev" />
-      <FieldDescription>Use their work address.</FieldDescription>
-    </Field>
+    <SegmentedControl
+      {...(value === undefined ? { defaultValue: "collaborate" } : { value })}
+      onValueChange={(next) => onValueChange?.(next as ShareMode)}
+      aria-label="How to share"
+      style={{ inlineSize: "100%", maxInlineSize: "24rem" }}
+    >
+      <SegmentedItem value="collaborate">Collaborate</SegmentedItem>
+      <SegmentedItem value="copy">Send copy</SegmentedItem>
+    </SegmentedControl>
   );
 }
 ```
-## Ask for the role
+## Who can do what?
 
-There are three roles, and comparing them helps the person choose, so show them all with a
-`RadioGroup`. With many options, or no room to show them, a `Select` is right instead. Each
-component page's "Use instead" section gives this split.
+Each setting has a few options and little room, so it's a `Select`. A copy is a file, so Send
+copy asks for its format instead.
 ```tsx
 import {
   Field,
-  FieldDescription,
-  FieldItem,
   FieldLabel,
-  Radio,
-  RadioGroup,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
   Stack,
 } from "@kushagradhawan/kookie-ui-react";
 
-export default function Role() {
+/** Who can open the document, and what they can do once it's open. */
+export default function Access() {
   return (
-    <Field>
-      <FieldLabel>Role</FieldLabel>
-      <RadioGroup defaultValue="editor">
-        <Stack gap="4">
-          <FieldItem>
-            <Radio value="viewer" />
-            <FieldLabel>Viewer</FieldLabel>
-            <FieldDescription>Can read and comment.</FieldDescription>
-          </FieldItem>
-          <FieldItem>
-            <Radio value="editor" />
-            <FieldLabel>Editor</FieldLabel>
-            <FieldDescription>Can change content.</FieldDescription>
-          </FieldItem>
-          <FieldItem>
-            <Radio value="admin" />
-            <FieldLabel>Admin</FieldLabel>
-            <FieldDescription>Can manage people and billing.</FieldDescription>
-          </FieldItem>
-        </Stack>
-      </RadioGroup>
-    </Field>
+    <Stack gap="4" style={{ inlineSize: "100%", maxInlineSize: "24rem" }}>
+      <Field>
+        <FieldLabel>Access</FieldLabel>
+        <Select defaultValue="invited" items={{ invited: "Only invited people", link: "Anyone with the link" }}>
+          <SelectTrigger />
+          <SelectContent>
+            <SelectItem value="invited">Only invited people</SelectItem>
+            <SelectItem value="link">Anyone with the link</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+      <Field>
+        <FieldLabel>Permission</FieldLabel>
+        <Select defaultValue="edit" items={{ edit: "Can make changes", view: "View only" }}>
+          <SelectTrigger />
+          <SelectContent>
+            <SelectItem value="edit">Can make changes</SelectItem>
+            <SelectItem value="view">View only</SelectItem>
+          </SelectContent>
+        </Select>
+      </Field>
+    </Stack>
   );
 }
 ```
-Each `FieldItem` names its own radio and description, so the options need no wiring either.
+## How does it go out?
 
-## Put it together
+One button per way to send, at the end of the panel and set apart from the settings by more
+space. None is louder than the others, because the person picks whichever fits.
 ```tsx
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import {
-  Button,
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-  Field,
-  FieldDescription,
-  FieldItem,
-  FieldLabel,
-  Flex,
-  Radio,
-  RadioGroup,
-  Stack,
-  TextField,
-  Toolbar,
-  ToolbarButton,
-  ToolbarTitle,
-  iconStroke,
-} from "@kushagradhawan/kookie-ui-react";
+import { Download04Icon, Link01Icon, Mail01Icon, Message01Icon } from "@hugeicons/core-free-icons";
+import { Button, Stack, iconStroke } from "@kushagradhawan/kookie-ui-react";
 
-export default function Invite() {
+const icon = (glyph: typeof Mail01Icon) => <HugeiconsIcon icon={glyph} strokeWidth={iconStroke} aria-hidden />;
+
+/** The ways it goes out, one under the other at the end of the panel. None is louder than the others: the person picks
+ *  one. A copy is a file, so it can be saved instead of linked. */
+export default function Send({ copy = false }: { copy?: boolean }) {
   return (
-    <Dialog>
-      <DialogTrigger render={<Button>Invite teammate</Button>} />
-      <DialogContent>
-        <Toolbar>
-          <ToolbarTitle render={<DialogTitle />}>Invite a teammate</ToolbarTitle>
-          <DialogClose
-            render={
-              <ToolbarButton iconOnly aria-label="Close">
-                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={iconStroke} aria-hidden />
-              </ToolbarButton>
-            }
-          />
-        </Toolbar>
-        <Stack gap="6">
-          <DialogDescription>They get an email with a link to join.</DialogDescription>
-
-          <Field>
-            <FieldLabel>Email</FieldLabel>
-            <TextField type="email" placeholder="mira@kookie.dev" />
-            <FieldDescription>Use their work address.</FieldDescription>
-          </Field>
-
-          <Field>
-            <FieldLabel>Role</FieldLabel>
-            <RadioGroup defaultValue="editor">
-              <Stack gap="4">
-                <FieldItem>
-                  <Radio value="viewer" />
-                  <FieldLabel>Viewer</FieldLabel>
-                  <FieldDescription>Can read and comment.</FieldDescription>
-                </FieldItem>
-                <FieldItem>
-                  <Radio value="editor" />
-                  <FieldLabel>Editor</FieldLabel>
-                  <FieldDescription>Can change content.</FieldDescription>
-                </FieldItem>
-                <FieldItem>
-                  <Radio value="admin" />
-                  <FieldLabel>Admin</FieldLabel>
-                  <FieldDescription>Can manage people and billing.</FieldDescription>
-                </FieldItem>
-              </Stack>
-            </RadioGroup>
-          </Field>
-
-          <Flex gap="3" justify="flex-end">
-            <DialogClose render={<Button emphasis="quiet">Cancel</Button>} />
-            <Button emphasis="loud">Send invite</Button>
-          </Flex>
-        </Stack>
-      </DialogContent>
-    </Dialog>
+    <Stack gap="2" style={{ inlineSize: "100%", maxInlineSize: "24rem" }}>
+      <Button emphasis="medium" leading={icon(Message01Icon)}>
+        Message
+      </Button>
+      <Button emphasis="medium" leading={icon(Mail01Icon)}>
+        Email
+      </Button>
+      {copy ? (
+        <Button emphasis="medium" leading={icon(Download04Icon)}>
+          Save
+        </Button>
+      ) : (
+        <Button emphasis="medium" leading={icon(Link01Icon)}>
+          Copy link
+        </Button>
+      )}
+    </Stack>
   );
 }
 ```
 ## What you didn't write
 
-- **Colours, pixel sizes or breakpoints:** `emphasis` says which button is the main action, and
-  the theme works out the colour and size for each pointer and window size.
-- **Label wiring:** `Field` and `FieldItem` connect every label and description.
-- **Dialog behaviour:** focus, Escape, the scrim and the sheet in a narrow window come with `Dialog`.
+- **The top row:** the title and Close sit in a `Toolbar`, the row every panel has.
+- **Labels:** `Field` connects each label to its control, so you write no `id` and no `htmlFor`.
+- **Colours, pixel sizes or breakpoints:** `emphasis` says how much each control stands out, and
+  the theme sets the colour and the size for a mouse or a finger.
+- **The panel's behaviour:** focus, Escape, the scrim and the sheet on a phone come with
+  `Dialog`.
 
 ## Where to go next
 

@@ -17,17 +17,17 @@ Job: Act. Make something happen. A pattern: it owns the decisions this job needs
 
 ## Overview
 
-Command is a search field over the actions and pages in your app. Someone types a few letters, the list narrows to the matching rows, and Enter runs the highlighted one. Use it for a command palette that opens from a keyboard shortcut. To choose a value in a form, use a `Combobox`, and for a short list of actions on one object, use a `Menu`.
+Command is a search field over the actions and pages in your app. Someone types a few letters, the list narrows to the matching rows, and Enter runs the highlighted one. Use it for a command palette that opens from its button and from a keyboard shortcut. To choose a value in a form, use a `Combobox`, and for a short list of actions on one object, use a `Menu`.
 
 The palette is a `Dialog`, so it dims the page, keeps focus inside, stops the page behind it from scrolling and closes on Escape. It covers the whole app while it is open. For a floating panel that leaves the page usable, use a `Popover`.
 
-The search field and the results are two separate panels near the top of the window, at every width including a phone. The field stays in place while the results panel below it grows and shrinks as you type. Rows keep the order you wrote them in, so people can learn where each command is.
+On a wide or regular window the search field and the results are two separate panels near the top of the window. On a narrow window the palette covers the whole window as its own page: the field at the top with a Close button at its end, and the results under it. At every width the field stays in place while the results below it grow and shrink as you type. Rows keep the order you wrote them in, so people can learn where each command is.
 
 One `size` sets the whole palette: both panels, the search field, the rows and the group labels. The rows are one size step larger than the controls in your app, and the text in the search field is larger again, so the palette reads as the main thing on the screen rather than as part of a form.
 
 Pass every command to `items`, and keep the array stable by defining it at module scope or in a `useMemo`. `CommandList` and `CommandCollection` take a function, which they call for each item that matches. To rank or limit the results yourself, set `filter` to `null` on `CommandContent`, read the text with `onQueryChange`, and pass your own narrowed array to `items`.
 
-Your app decides which keys open the palette, so `Command` accepts `open` and `onOpenChange`, and it shows no button when you leave out `CommandTrigger`. Running a row closes the palette, and `onOpenChange` reports the reason `item-press`. Call `cancel()` for that reason to keep the palette open.
+A palette always has a visible button, a `CommandTrigger`, as well as any keyboard shortcut, so people who don't know the shortcut can still find it. Your app decides which keys open the palette, so `Command` accepts `open` and `onOpenChange`. Running a row closes the palette, and `onOpenChange` reports the reason `item-press`. Call `cancel()` for that reason to keep the palette open.
 
 The search field keeps focus the whole time the palette is open. A row is highlighted from the start, the arrow keys move the highlight and Enter runs it, while Tab leaves the list alone. A row rendered as a link is a real anchor, so screen readers announce it as a link and a middle-click opens it in a new tab. `CommandContent` and `CommandInput` both need an `aria-label`, because the palette has no visible title and a placeholder isn't a name.
 
@@ -242,12 +242,14 @@ export default function Example() {
 
 ### Open with a keyboard shortcut
 
-The palette opens from Command+K or Control+K and has no `CommandTrigger`. Your app listens for the keys and sets `open`, so you choose the shortcut.
+The palette opens from Command+K or Control+K as well as from its `CommandTrigger`. Your app listens for the keys and sets `open`, so you choose the shortcut, and the visible button stays for people who don't know it.
 
 ```tsx
 "use client";
 
 import * as React from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import {
   Button,
   Command,
@@ -256,9 +258,11 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandTrigger,
   Flex,
   Kbd,
   Text,
+  iconStroke,
 } from "@kushagradhawan/kookie-ui-react";
 
 type Action = { value: string; label: string };
@@ -271,7 +275,8 @@ const ACTIONS: Action[] = [
 ];
 
 // Your app decides which keys open the palette. Listen for them yourself
-// and set `open`. Without a CommandTrigger, the palette renders no button.
+// and set `open`. The CommandTrigger stays, so people who don't know the
+// keys can still find the palette.
 export default function Example() {
   const [open, setOpen] = React.useState(false);
 
@@ -288,13 +293,18 @@ export default function Example() {
 
   return (
     <Flex gap="3" align="center">
-      <Button emphasis="medium" onClick={() => setOpen(true)} trailing={<Kbd>⌘K</Kbd>}>
-        Search
-      </Button>
-      <Text size="2" emphasis="medium">
-        Or press <Kbd>⌘</Kbd> <Kbd>K</Kbd> anywhere on the page.
-      </Text>
       <Command items={ACTIONS} open={open} onOpenChange={setOpen}>
+        <CommandTrigger
+          render={
+            <Button
+              emphasis="medium"
+              leading={<HugeiconsIcon icon={Search01Icon} strokeWidth={iconStroke} aria-hidden />}
+              trailing={<Kbd>⌘K</Kbd>}
+            >
+              Search
+            </Button>
+          }
+        />
         <CommandContent aria-label="Command palette">
           <CommandInput aria-label="Search commands" placeholder="Search for commands…" />
           <CommandList>
@@ -311,6 +321,9 @@ export default function Example() {
           </CommandEmpty>
         </CommandContent>
       </Command>
+      <Text size="2" emphasis="medium">
+        Or press <Kbd>⌘</Kbd> <Kbd>K</Kbd> anywhere on the page.
+      </Text>
     </Flex>
   );
 }
@@ -527,6 +540,107 @@ export default function Example() {
 }
 ```
 
+### Search a site's pages
+
+A palette of pages whose rows are links, opened by a button that says Search as well as by Command+K. On a narrow window it covers the window as its own screen.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { BookOpen01Icon, DashboardSquare02Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import {
+  Button,
+  Command,
+  CommandContent,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandTrigger,
+  Kbd,
+  Text,
+  iconStroke,
+} from "@kushagradhawan/kookie-ui-react";
+
+// Palette: a search across the site's pages that opens from a visible button
+// as well as from Command+K. Rows are links to the pages. On a narrow window
+// the palette covers the window as its own screen, with Close at the end of
+// the field.
+type Place = { value: string; label: string; href: string; kind: "chapter" | "component" };
+
+const PAGES: Place[] = [
+  { value: "install", label: "Install", href: "#install", kind: "chapter" },
+  { value: "composition", label: "Composition", href: "#composition", kind: "chapter" },
+  { value: "feedback", label: "Feedback", href: "#feedback", kind: "chapter" },
+  { value: "button", label: "Button", href: "#button", kind: "component" },
+  { value: "command", label: "Command", href: "#command", kind: "component" },
+  { value: "text-field", label: "TextField", href: "#text-field", kind: "component" },
+];
+
+export default function Example() {
+  const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setOpen((current) => !current);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <Command items={PAGES} open={open} onOpenChange={setOpen}>
+      <CommandTrigger
+        render={
+          <Button
+            emphasis="medium"
+            leading={<HugeiconsIcon icon={Search01Icon} strokeWidth={iconStroke} aria-hidden />}
+            trailing={<Kbd>⌘K</Kbd>}
+          >
+            Search
+          </Button>
+        }
+      />
+      <CommandContent aria-label="Search the documentation">
+        <CommandInput
+          aria-label="Search the documentation"
+          placeholder="Type to search"
+          leading={<HugeiconsIcon icon={Search01Icon} strokeWidth={iconStroke} aria-hidden />}
+        />
+        <CommandList>
+          {(place: Place) => (
+            <CommandItem
+              key={place.value}
+              value={place}
+              render={<a href={place.href} />}
+              leading={
+                <HugeiconsIcon
+                  icon={place.kind === "chapter" ? BookOpen01Icon : DashboardSquare02Icon}
+                  strokeWidth={iconStroke}
+                  aria-hidden
+                />
+              }
+            >
+              {place.label}
+            </CommandItem>
+          )}
+        </CommandList>
+        <CommandEmpty>
+          <Text size="2" emphasis="medium">
+            No page matches.
+          </Text>
+        </CommandEmpty>
+      </CommandContent>
+    </Command>
+  );
+}
+```
+
 ## Topics
 
 Every symbol this component exports, grouped by the job it does. Each one carries the props it declares.
@@ -548,7 +662,7 @@ Command is a command palette that lets people search for any action or page in y
 
 #### CommandTrigger
 
-The control that opens the palette. Leave it out when a keyboard shortcut is the only way to open it
+The visible button that opens the palette. Every palette has one, as well as any keyboard shortcut your app binds
 
 | Prop | Type | What it does |
 | --- | --- | --- |
@@ -571,6 +685,8 @@ Holds the search field and the results. It needs an `aria-label`, which names th
 | `aria-label` | `string` | The accessible name of the palette. |
 | `children` | `React.ReactNode` | A `CommandInput`, a `CommandList`, and a `CommandEmpty` for when nothing matches. |
 | `className?` | `string` | Your classes, appended to the ones this component resolves rather than replacing them.  |
+| `closeLabel?` | `string` | The name of the Close button. |
+| `defaultQuery?` | `string` | The text in the field when the palette opens. |
 | `filter?` | `React.ComponentPropsWithoutRef<typeof Autocomplete.Root>["filter"]` | A custom function that decides which items match the query. |
 | `onQueryChange?` | `(query: string) => void` | Called with the query each time it changes, and with an empty query when the palette closes. |
 | `style?` | `React.CSSProperties` | Inline styles, merged last, so your value wins over anything the component resolved. |
