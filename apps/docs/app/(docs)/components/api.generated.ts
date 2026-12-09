@@ -1663,6 +1663,12 @@ export const API: Record<string, ApiEntry> = {
         "type": "React.CSSProperties",
         "optional": true,
         "doc": "Adds inline styles to the visible field box. A `width` sets the width of the whole field."
+      },
+      {
+        "name": "trailing",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Content after the text, such as a clear button or a spinner. Only a search field shows it, because a combobox keeps that end for its arrow."
       }
     ]
   },
@@ -1885,6 +1891,18 @@ export const API: Record<string, ApiEntry> = {
         "type": "string",
         "optional": true,
         "doc": "A class name for the panel."
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "optional": true,
+        "doc": "The name of the Close button. On a narrow window the palette covers the whole window as its own page, and an X at the trailing end of the field closes it. The default is \"Close\"."
+      },
+      {
+        "name": "defaultQuery",
+        "type": "string",
+        "optional": true,
+        "doc": "The text in the field when the palette opens. Use it when the palette continues a search that started somewhere else, such as a search field that opens this page on a phone."
       },
       {
         "name": "filter",
@@ -4979,6 +4997,82 @@ export const API: Record<string, ApiEntry> = {
       }
     ]
   },
+  "SearchEmpty": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": false,
+        "doc": "What people see when nothing matches: say that nothing matched, repeat the query, and offer one way forward, such as a button that clears a filter."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      }
+    ]
+  },
+  "SearchFieldItem": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The text of the row. When you choose the option, the field shows the option's label, not this text. Use the same label here."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Turns off the option, so you can't choose it. The option stays in the list, and screen readers still announce it."
+      },
+      {
+        "name": "leading",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Content before the label, such as an icon or a logo."
+      },
+      {
+        "name": "onClick",
+        "type": "(event: React.MouseEvent<HTMLElement>) => void",
+        "optional": true,
+        "doc": "Runs when the row is picked, by a press or by Enter. A row with `onClick` is an action: it runs, the panel closes, and the field keeps what was typed."
+      },
+      {
+        "name": "render",
+        "type": "RenderElement",
+        "optional": true,
+        "doc": "The element to render the row as, such as an `<a href>` or your framework's link component. The row then opens that page instead of filling the field, and it works as a real link."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "trailing",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Content at the far end of the row, such as a price or a count."
+      },
+      {
+        "name": "value",
+        "type": "ComboboxOption",
+        "optional": false,
+        "doc": "The option that this row chooses. Pass the item that your render function receives."
+      }
+    ]
+  },
   "SearchField": {
     "element": null,
     "props": [
@@ -4987,6 +5081,12 @@ export const API: Record<string, ApiEntry> = {
         "type": "React.ReactNode",
         "optional": true,
         "doc": "A `<SearchFieldInput>` and a `<SearchFieldContent>`."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Whether the panel is open at the start, when the field controls it."
       },
       {
         "name": "defaultValue",
@@ -5001,16 +5101,40 @@ export const API: Record<string, ApiEntry> = {
         "doc": "Turns off the field."
       },
       {
+        "name": "filter",
+        "type": "((item: T, query: string) => boolean) | null",
+        "optional": true,
+        "doc": "A function that decides which items match the text. Set it to `null` to show every item as it is, for example when your server searches and you pass its results to `items`."
+      },
+      {
         "name": "items",
-        "type": "readonly T[]",
+        "type": "readonly (T | ComboboxOptionGroup<T>)[]",
         "optional": false,
-        "doc": "The suggestions, as strings or `{ value, label }` objects. The list shows the ones that match the typed text."
+        "doc": "The suggestions, as strings or `{ value, label }` objects, flat or in groups (`{ value, items }`). The list shows the ones that match the typed text."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ComboboxOpenChangeDetails) => void",
+        "optional": true,
+        "doc": "Called when the panel opens or closes. `details.reason` says why, and `details.cancel()` refuses the change."
       },
       {
         "name": "onValueChange",
         "type": "(value: string) => void",
         "optional": true,
         "doc": "Called with the text whenever it changes, by typing or by picking a suggestion."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Whether the panel is open, when you control it. Use it with `onOpenChange`."
+      },
+      {
+        "name": "openOnInputClick",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Opens the panel when the field is pressed, before anything is typed."
       },
       {
         "name": "size",
@@ -5029,6 +5153,170 @@ export const API: Record<string, ApiEntry> = {
         "type": "string",
         "optional": true,
         "doc": "The typed text, when you control it. Picking a suggestion fills it with the suggestion's label."
+      }
+    ]
+  },
+  "SearchItem": {
+    "element": null,
+    "props": [
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "The words of the row."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Turns the row off. It stays in the list and screen readers still announce it."
+      },
+      {
+        "name": "leading",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Content before the label, such as an icon or a logo."
+      },
+      {
+        "name": "onClick",
+        "type": "(event: React.MouseEvent<HTMLElement>) => void",
+        "optional": true,
+        "doc": "Runs when the row is picked, by a press or by Enter. Use it for a row that runs an action."
+      },
+      {
+        "name": "render",
+        "type": "RenderElement",
+        "optional": true,
+        "doc": "The element to render the row as, such as an `<a href>` or your framework's link component. The row then goes to that page and works as a real link."
+      },
+      {
+        "name": "trailing",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Content at the far end of the row, such as a price or a count."
+      },
+      {
+        "name": "value",
+        "type": "SearchOption",
+        "optional": false,
+        "doc": "The result this row shows. Pass the item that `renderItem` receives."
+      }
+    ]
+  },
+  "Search": {
+    "element": null,
+    "props": [
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "doc": "A class name for the root element."
+      },
+      {
+        "name": "defaultQuery",
+        "type": "string",
+        "optional": true,
+        "doc": "The text in the field at the start, when Search controls it."
+      },
+      {
+        "name": "empty",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "For `\"dropdown\"`: a `SearchEmpty`, shown in the results when nothing matches."
+      },
+      {
+        "name": "filter",
+        "type": "((item: T, query: string) => boolean) | null",
+        "optional": true,
+        "doc": "For `\"dropdown\"`: decides which items match the text. Set it to `null` when your server searches and you pass its results to `items`."
+      },
+      {
+        "name": "items",
+        "type": "readonly (T | SearchOptionGroup<T>)[]",
+        "optional": true,
+        "doc": "For `\"dropdown\"`: every result, flat or in groups (`{ value, items }`). Keep the array stable by defining it at module scope or in a `useMemo`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "doc": "The name of the field, read by screen readers. It is required, because a placeholder is not a name."
+      },
+      {
+        "name": "leading",
+        "type": "React.ReactNode",
+        "optional": true,
+        "doc": "Content before the text, usually a search icon. The package has no icons, so bring your own."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "doc": "Shows a spinner at the end of the field while your results are on their way."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "optional": true,
+        "doc": "For `\"dropdown\"`: called when the results open or close."
+      },
+      {
+        "name": "onQueryChange",
+        "type": "(query: string) => void",
+        "optional": true,
+        "doc": "Called with the text each time it changes: by typing, by the clear button, or by Escape."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "doc": "For `\"dropdown\"`: whether the results are showing, in the panel or in the full page. Use it with `onOpenChange`, for example to let the phone's Back button close the full page."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "doc": "An example of what to type, such as \"Invoice March\". It is not the name of the field."
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "doc": "The text in the field, when you control it. Use it with `onQueryChange`."
+      },
+      {
+        "name": "renderItem",
+        "type": "(item: T) => React.ReactNode",
+        "optional": true,
+        "doc": "For `\"dropdown\"`: renders one result. Return a `SearchItem`."
+      },
+      {
+        "name": "results",
+        "type": "\"page\" | \"dropdown\"",
+        "values": [
+          "page",
+          "dropdown"
+        ],
+        "optional": false,
+        "doc": "Where the results show. `\"page\"`: the field sits above a list on the page, and your list shrinks as people type. `\"dropdown\"`: results drop down in a panel under the field, and on a narrow window a tap on the field opens them as a full page. For a command palette, use `Command`."
+      },
+      {
+        "name": "size",
+        "type": "Size",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "optional": true,
+        "doc": "The size step of the field and its results, from `\"1\"` to `\"4\"`. The default comes from the theme."
       }
     ]
   },

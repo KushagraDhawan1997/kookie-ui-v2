@@ -515,6 +515,7 @@ The field that people type in. `className` and `style` apply to the visible box,
 | `className?` | `string` | Your classes, appended to the ones this component resolves rather than replacing them.  |
 | `leading?` | `React.ReactNode` | Content before the text, such as an icon or a unit. |
 | `style?` | `React.CSSProperties` | Inline styles, merged last, so your value wins over anything the component resolved. |
+| `trailing?` | `React.ReactNode` | Content after the text, such as a clear button or a spinner. |
 
 It also takes every prop of a `<input>`.
 

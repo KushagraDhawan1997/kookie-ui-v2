@@ -30,7 +30,6 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  Button,
   Command,
   CommandContent,
   CommandEmpty,
@@ -39,9 +38,9 @@ import {
   CommandList,
   CommandTrigger,
   Flex,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
+  Kbd,
+  ToolbarButton,
+  useWindowClass,
 } from "@kushagradhawan/kookie-ui-react";
 
 import { EmptyState } from "../../blocks/empty-state";
@@ -51,6 +50,7 @@ import { searchEntries, type SearchEntry } from "./search";
 export function DocsSearch({ index }: { index: readonly SearchEntry[] }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
+  const windowClass = useWindowClass();
 
   const results = React.useMemo(() => searchEntries(index, query), [index, query]);
 
@@ -81,39 +81,27 @@ export function DocsSearch({ index }: { index: readonly SearchEntry[] }) {
        wraps onto two lines for most of the index. The number did not change; the number of
        places stating it did. */
     <Command items={results} open={open} onOpenChange={setOpen}>
-      {/* An icon button, not a fake input (2026-08-28, Kushagra: "this isn't a real search,
-          might as well use an icon button"). The full-width bar dressed a BUTTON as a text
-          field — a promise this component never keeps, since typing never happens here, only
-          in the panel it opens — and it cost a whole row beside the wordmark for one glyph's
-          worth of actual affordance. `⌘K` moves into the tooltip, the one place a shortcut
-          hint belongs on a control that already states its name.
+      {/* A BUTTON WITH WORDS IN THE CONTENT TOP BAR (2026-12-09, Kushagra: "Docs site has search
+          in wrong place as per rules, no?"). The search page's own rule: on a wide or regular
+          window, a palette's button goes in the top bar when that bar holds other things, and a
+          palette always has a visible button. This bar holds the page's walk, its actions and
+          the repository, so the button sits there, at the trailing edge, with its shortcut
+          shown. It was an icon in the sidebar's header, where it was alone with the mark.
 
-          THE PALETTE'S TRIGGER since 2026-12-08, not a Button with an `onClick`: the same
-          button in the same spot, moved inside `Command` so it is the palette's opener and
-          Escape puts focus back on it (RULES.md rule 68). The tooltip wraps the trigger; a
-          dialog anchors to nothing, so the two triggers on one element that broke the
-          appearance menu's anchor (appearance-toggle.tsx) have nothing to disagree about. */}
-      <Tooltip>
-        <TooltipTrigger
+          It sits OUTSIDE the row's overflow on purpose: a control in the `⋯` menu is unmounted
+          while the menu is closed, and this component also holds the palette and its ⌘K.
+
+          On a narrow window the tab bar's Search is the opener (`kd:search`), so no button is
+          drawn here. The palette itself stays mounted at every size. */}
+      {windowClass !== "narrow" ? (
+        <CommandTrigger
           render={
-            <CommandTrigger
-              render={
-                <Button
-                  iconOnly
-                  /* It floats in the sidebar's chrome band since 2026-08-30, with rows passing
-                     behind it — which is exactly what the material defends (§10), so it states
-                     its backdrop. */
-                  backdrop
-                  aria-label="Search the documentation"
-                >
-                  <SearchIcon />
-                </Button>
-              }
-            />
+            <ToolbarButton leading={<SearchIcon />} trailing={<Kbd>⌘K</Kbd>} aria-keyshortcuts="Meta+K">
+              Search
+            </ToolbarButton>
           }
         />
-        <TooltipContent>Search (⌘K)</TooltipContent>
-      </Tooltip>
+      ) : null}
       <CommandContent
         aria-label="Search the documentation"
         /* The app has already narrowed AND ranked, so Base UI must not narrow again — a
