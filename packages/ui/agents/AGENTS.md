@@ -22,6 +22,7 @@ Open the page for your task by its path before you write code. File search skips
 - A dialog, alert, popover, menu or sheet: `patterns/modality.md`
 - The app frame, page titles and tabs between pages: `patterns/navigation.md`
 - Loading, progress, success, error and empty states: `patterns/feedback.md`
+- A search field, a command palette or a Search page: `patterns/search.md`
 - A layout that changes with space, or a touch target: `patterns/responsiveness.md`
 - A chat, an assistant beside the work, or what an AI makes: `patterns/ai.md`
 - A screen people use on a phone or tablet: `inputs/touch.md`
@@ -107,6 +108,40 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
 - Words on a photo stay readable. Words straight on a photo are measured against the pixels behind them.
 - Words can be seen against their ground. Words are measured against the solid ground they sit on, up to the page.
 - A sidebar has one outer line. Every box in a sidebar (the search field, text boxes, segmented controls, cards, composers, attachments, code wells, notices and every row's fill, whatever sits at the row's start) starts and ends on the outer line; the words inside sit on the inner line.
+- A panel's main action shows what it did. Search, Apply or Save in a popover or a sheet changes the page behind it when it closes the panel: the button that opened the panel shows the choice, or the results appear.
+- A note says one fact once. A footnote or a description never glues a live count to the limits: "3 guests.
+- A panel shows its calendar. Inside a popover or a sheet, dates are picked on a calendar shown in the panel, one calendar for a range.
+- Closing a panel puts focus back on its opener. Escape or the panel's main action returns focus to the control that opened it, never the page body.
+- A word stays whole. No word breaks across lines ("Flig/ht").
+- A view paged by time steps from its band. A band with Today also holds Previous and Next beside it, at every width, so the next week or day is one press.
+- Nothing is cut off at an edge. A band, a button or a column ends inside its pane and the window, at every width, iPad's 820 included.
+- A cut label still names its thing. A title cut to fit (one line, or a set number of lines) keeps enough of itself to read: a line holds an ordinary word and the cut shows a couple of words, never "Out of ..." or "Summariz...".
+- Words in a band sit on its ground. A floating band's words (its title, a month, a row of days and dates) sit on the band's ground: the scroller's fade under the band, or glass.
+- A mark never moves the words beside it. In a row of cells (a month, a table), every cell's words sit on one line.
+- The marked one stays in line. In a row of dates, days or numbers, the one marked as current (today's badge) keeps its neighbours' type size and sits on their baseline.
+- The colour is the check. In a row that turns something on or off (a calendar, a label, a layer), its colour and its check are one mark: the swatch is the check, filled in its colour with a tick when on, an outline in its colour when off.
+- A line runs under the words. A drawn line (the now-line, a drop line, a guide, a seam) that meets words passes under them, below the block's fill, or stops at the block's edge.
+- Words never shrink to nothing. A box with words keeps room for them at every width.
+- The price is shown before you pay. A screen with a button that spends money (Reserve, Pay, Buy, Checkout) shows the amount it will spend, whole, in words that fit.
+- Words on glass over a photo stay readable. Glass lets the photo through, so its words are measured against what the glass shows: the photo under it, blurred and tinted.
+- A field shows its value from its edge. Every box under a field label starts its words at the box's own padding, as a select, a date field and a text field do.
+- The amount outweighs the name. On a screen that spends money, the total is the figure.
+- An amount is ink, not a link. A price or a total is a figure, written in the page's ink; size and weight make it lead.
+- The side by side shows this screen. The eye judge sets the build beside the real app's shot, one per device.
+- A pinned column starts on its neighbour's line. A panel pinned beside content that scrolls (a reserve card beside the photos) starts on a top line of that content, the first box's top or another edge in it, and stays in view as the page scrolls.
+- Words on glass are read where the photo is worst. Glass that barely blurs shows the photo's detail behind its words, so the words are measured pixel by pixel against what shows through, not against the pill's average, and a small tile counts as much as a hero.
+- A total opens on how it is made. Pressing a total opens a panel that leads with its breakdown: the nights × the price, each fee and the total sit first, in the panel's first view, before any calendar, stepper or field that changes them.
+- A field's words fit on touch too. A Theme left on `auto` follows the device's pointer, so a screen that fits with a mouse ships to an iPad, where fields grow.
+- No line ends on one lone word. Words that wrap keep at least two words on their last line.
+- A band stands on its content's edges. A pane's header and footer bands start and end where the content under them does: Back on the content's left edge, the last button on its right.
+- Words on a bar never sit on words. A bar floats over content that scrolls under it.
+- A pinned bar is one bar. A bar that carries a figure or a summary and its action paints one ground under both, edge to edge on the content.
+- A bar holds two lines. A bar's words beside its action take two lines at most: the figure, and one line of facts under it ("Dec 18 – 21, 2 guests").
+- Words wrap only when they must. A label, a name or a subtitle wraps only when the room around it runs out.
+- A column has one right edge. Boxes stacked in one column end on one right edge: photos, cards, fields and rows spread across the column.
+- Facts side by side are even columns. Facts laid across a row, label over value, start at equal distances: a grid of equal columns.
+- A heading brings its content into view. A heading seen in the first view shows at least the first line of what it heads above the scroll edge's fade and any bar.
+- A card holds together. Inside a card, no gap between its pieces is wider than the card's own inset; otherwise what follows belongs to the card's edge more than to what is above it.
 
 ### Size and touch
 
@@ -242,6 +277,10 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
 
 ### Components and patterns
 
+- Anything public shows only Kookie UI: the docs, every component page, the site and every
+  figure. No other app's screen, look or scene, not even rebuilt in Kookie. A component page
+  shows Kookie's own component, the way Material's pages show only Material. (2026-12-08,
+  Kushagra: "Anything public facing shouldn't feature any non kookie ui ui")
 - Bands float on top, so content scrolls behind them: a pane's header and footer float by
   default (`float={false}` pins one, for a pane with nothing that scrolls), as do a panel's and a
   Navigator's bands. At rest content starts below the band. The fade under a band is the band's
@@ -269,7 +308,9 @@ rule of thumb that it overrules. If one looks wrong for your case, say so and as
   scrolls, writes it under the toolbar. A description only when it says something the title
   doesn't; most titles need none. (2026-11-30)
 - A component page with an anatomy drawing (boxes, the two lines, and who sets each gap) opens
-  its Documentation tab with it, before the code and with no heading of its own. (2026-11-30)
+  its Specs tab with it. On a five-tab page (Overview, Guidelines, Specs, Accessibility, Code)
+  Overview opens with a live picture instead. (2026-11-30; moved to Specs 2026-12-07, Kushagra:
+  "Lets do it" on the five-tab plan, Dialog first)
 - A title's size sets the room above it. A title under a row of controls sits `--title-space-N`
   below that row, where N is the title's type step: 16px for a default dialog title, 48px for a
   Page title, less when a short line shrinks the title. Dialog and Page both read it. There is
@@ -387,6 +428,7 @@ them answers it.
 - **Navigator** — Use a Navigator when people go deeper into something and come back, such as from settings to notifications to email.
 - **Page** — Use a Page for each screen someone moves to, such as a settings page or a report.
 - **RowGroup** — Use a RowGroup for one group of settings, inside a `GroupedList`.
+- **Search** — Search is a search field that knows where its results show, and that is the one answer you give it.
 - **Shell** — Use a Shell once, at the root of an app, to hold its frame: a full-width header, a narrow rail of icons, a sidebar, the main content, an inspector and a bottom pane.
 - **Toolbar** — A Toolbar is the row that holds an app's controls, such as the buttons at the top of an editor.
 
@@ -458,13 +500,13 @@ answer how much room the component has, not how wide the window is.
 <Flex direction={{ initial: "column", md: "row" }} gap="4" />
 ```
 
-## The components (210)
+## The components (213)
 
 This list is closed. There are no deep imports — every symbol comes from
 `@kushagradhawan/kookie-ui-react`. If what you want is not here, it is not there, and the answer is
 composition rather than a wrapper that re-implements it.
 
-`Accordion` · `AccordionItem` · `AccordionTrigger` · `AccordionPanel` · `AlertDialog` · `AlertDialogTrigger` · `AlertDialogContent` · `AlertDialogTitle` · `AlertDialogDescription` · `AlertDialogCancel` · `AlertDialogAction` · `Avatar` · `AvatarGroup` · `Attachment` · `Badge` · `Chip` · `Breadcrumb` · `BreadcrumbItem` · `BreadcrumbLink` · `BreadcrumbPage` · `BreadcrumbEllipsis` · `Blockquote` · `Box` · `Button` · `Card` · `Carousel` · `CarouselRail` · `CarouselItem` · `CarouselPrevious` · `CarouselNext` · `Checkbox` · `Code` · `CodeBlock` · `Field` · `FieldRow` · `FieldItem` · `FieldLabel` · `FieldDescription` · `FieldError` · `Combobox` · `ComboboxInput` · `ComboboxContent` · `ComboboxList` · `ComboboxCollection` · `ComboboxItem` · `ComboboxGroup` · `ComboboxLabel` · `ComboboxEmpty` · `SearchField` · `SearchFieldInput` · `SearchFieldContent` · `SearchFieldList` · `SearchFieldItem` · `SearchFieldEmpty` · `Command` · `CommandTrigger` · `CommandContent` · `CommandInput` · `CommandList` · `CommandGroup` · `CommandGroupLabel` · `CommandCollection` · `CommandItem` · `CommandEmpty` · `Dialog` · `DialogTrigger` · `DialogContent` · `DialogTitle` · `DialogDescription` · `DialogClose` · `Heading` · `Kbd` · `Link` · `List` · `ListItem` · `ContextMenu` · `ContextMenuTrigger` · `ContextMenuContent` · `Menu` · `MenuTrigger` · `MenuContent` · `MenuItem` · `MenuGroup` · `MenuLabel` · `MenuCheckboxItem` · `MenuRadioGroup` · `MenuRadioItem` · `MenuSub` · `MenuSubTrigger` · `MenuSubContent` · `Select` · `SelectTrigger` · `SelectContent` · `SelectItem` · `SelectGroup` · `SelectLabel` · `Composer` · `ComposerInput` · `ComposerRow` · `ComposerSend` · `Confirmation` · `Notice` · `NumberField` · `NumberFieldGroup` · `Page` · `GroupedList` · `RowGroup` · `Navigator` · `NavigatorBack` · `NavigatorLink` · `NavigatorOutlet` · `NavigatorScreen` · `Toolbar` · `ToolbarGroup` · `ToolbarButton` · `ToolbarOverflow` · `ToolbarOverflowItem` · `ToolbarSeparator` · `ToolbarTitle` · `Popover` · `PopoverTrigger` · `PopoverContent` · `PopoverTitle` · `PopoverDescription` · `PopoverClose` · `Progress` · `RangeBar` · `Artwork` · `Chart` · `ColorField` · `DatePicker` · `MapView` · `MapPin` · `MapCallout` · `Section` · `Rating` · `SelectionMark` · `Facts` · `Fact` · `VisuallyHidden` · `MessageScroller` · `MessageScrollerContent` · `MessageScrollerItem` · `MessageScrollerButton` · `Radio` · `RadioGroup` · `Separator` · `Sheet` · `SheetTrigger` · `SheetContent` · `SheetTitle` · `SheetDescription` · `SheetClose` · `SegmentedControl` · `SegmentedItem` · `Row` · `Tree` · `NavTree` · `ScrollArea` · `Shell` · `ShellNotice` · `ShellHeader` · `ShellRail` · `ShellTabBar` · `ShellSidebar` · `ShellContent` · `ShellInspector` · `ShellBottom` · `ShellScroll` · `ShellPaneHeader` · `ShellPaneFooter` · `ShellRailAction` · `ShellRailItem` · `ShellRailList` · `ShellNavGroup` · `ShellNavItem` · `ShellTrigger` · `ShellBack` · `Slider` · `Switch` · `Table` · `TableRowButton` · `TableHeader` · `TableBody` · `TableRow` · `TableHead` · `TableCell` · `TableCaption` · `Tabs` · `TabsList` · `TabsTab` · `TabsPanel` · `Toggle` · `ToggleGroup` · `ButtonGroup` · `SplitButton` · `Tooltip` · `TooltipProvider` · `TooltipTrigger` · `TooltipContent` · `Text` · `TextArea` · `TextField` · `Spinner` · `Surface` · `Flex` · `Grid` · `Column` · `Stack` · `Theme`
+`Accordion` · `AccordionItem` · `AccordionTrigger` · `AccordionPanel` · `AlertDialog` · `AlertDialogTrigger` · `AlertDialogContent` · `AlertDialogTitle` · `AlertDialogDescription` · `AlertDialogCancel` · `AlertDialogAction` · `Avatar` · `AvatarGroup` · `Attachment` · `Badge` · `Chip` · `Breadcrumb` · `BreadcrumbItem` · `BreadcrumbLink` · `BreadcrumbPage` · `BreadcrumbEllipsis` · `Blockquote` · `Box` · `Button` · `Card` · `Carousel` · `CarouselRail` · `CarouselItem` · `CarouselPrevious` · `CarouselNext` · `Checkbox` · `Code` · `CodeBlock` · `Field` · `FieldRow` · `FieldItem` · `FieldLabel` · `FieldDescription` · `FieldError` · `Combobox` · `ComboboxInput` · `ComboboxContent` · `ComboboxList` · `ComboboxCollection` · `ComboboxItem` · `ComboboxGroup` · `ComboboxLabel` · `ComboboxEmpty` · `SearchField` · `SearchFieldInput` · `SearchFieldContent` · `SearchFieldList` · `SearchFieldItem` · `SearchFieldEmpty` · `Search` · `SearchItem` · `SearchEmpty` · `Command` · `CommandTrigger` · `CommandContent` · `CommandInput` · `CommandList` · `CommandGroup` · `CommandGroupLabel` · `CommandCollection` · `CommandItem` · `CommandEmpty` · `Dialog` · `DialogTrigger` · `DialogContent` · `DialogTitle` · `DialogDescription` · `DialogClose` · `Heading` · `Kbd` · `Link` · `List` · `ListItem` · `ContextMenu` · `ContextMenuTrigger` · `ContextMenuContent` · `Menu` · `MenuTrigger` · `MenuContent` · `MenuItem` · `MenuGroup` · `MenuLabel` · `MenuCheckboxItem` · `MenuRadioGroup` · `MenuRadioItem` · `MenuSub` · `MenuSubTrigger` · `MenuSubContent` · `Select` · `SelectTrigger` · `SelectContent` · `SelectItem` · `SelectGroup` · `SelectLabel` · `Composer` · `ComposerInput` · `ComposerRow` · `ComposerSend` · `Confirmation` · `Notice` · `NumberField` · `NumberFieldGroup` · `Page` · `GroupedList` · `RowGroup` · `Navigator` · `NavigatorBack` · `NavigatorLink` · `NavigatorOutlet` · `NavigatorScreen` · `Toolbar` · `ToolbarGroup` · `ToolbarButton` · `ToolbarOverflow` · `ToolbarOverflowItem` · `ToolbarSeparator` · `ToolbarTitle` · `Popover` · `PopoverTrigger` · `PopoverContent` · `PopoverTitle` · `PopoverDescription` · `PopoverClose` · `Progress` · `RangeBar` · `Artwork` · `Chart` · `ColorField` · `DatePicker` · `MapView` · `MapPin` · `MapCallout` · `Section` · `Rating` · `SelectionMark` · `Facts` · `Fact` · `VisuallyHidden` · `MessageScroller` · `MessageScrollerContent` · `MessageScrollerItem` · `MessageScrollerButton` · `Radio` · `RadioGroup` · `Separator` · `Sheet` · `SheetTrigger` · `SheetContent` · `SheetTitle` · `SheetDescription` · `SheetClose` · `SegmentedControl` · `SegmentedItem` · `Row` · `Tree` · `NavTree` · `ScrollArea` · `Shell` · `ShellNotice` · `ShellHeader` · `ShellRail` · `ShellTabBar` · `ShellSidebar` · `ShellContent` · `ShellInspector` · `ShellBottom` · `ShellScroll` · `ShellPaneHeader` · `ShellPaneFooter` · `ShellRailAction` · `ShellRailItem` · `ShellRailList` · `ShellNavGroup` · `ShellNavItem` · `ShellTrigger` · `ShellBack` · `Slider` · `Switch` · `Table` · `TableRowButton` · `TableHeader` · `TableBody` · `TableRow` · `TableHead` · `TableCell` · `TableCaption` · `Tabs` · `TabsList` · `TabsTab` · `TabsPanel` · `Toggle` · `ToggleGroup` · `ButtonGroup` · `SplitButton` · `Tooltip` · `TooltipProvider` · `TooltipTrigger` · `TooltipContent` · `Text` · `TextArea` · `TextField` · `Spinner` · `Surface` · `Flex` · `Grid` · `Column` · `Stack` · `Theme`
 
 Also exported, and not components:
 
@@ -528,6 +570,7 @@ system wrong. The reason each one was refused is on the component's own page —
 - **Row** — `emphasis`; A keyboard model; A `selected` prop; A List component; The shorter height of a menu row
 - **RowGroup** — Its own row props; A divider style; A border; A header action
 - **ScrollArea** — `size`; `tone` and `emphasis`; `material`; `render`; `orientation`
+- **Search** — A palette; Browser history; A dropdown on a narrow window
 - **SearchField** — A chosen option; An arrow to open the list
 - **Section** — Collapsing; A description
 - **SegmentedControl** — `tone` and `emphasis`; Selecting more than one option; `nativeButton` and `render`; `readOnly`
