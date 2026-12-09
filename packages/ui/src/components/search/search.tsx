@@ -333,8 +333,8 @@ function DropdownSearch<T extends SearchOption>({
      goes there (finding 2). A tap, a click and Tab all arrive as this one focus. The page's field
      starts from `query`, so what was typed before carries over.
 
-     When the page closes, the dialog hands focus back to this field; that one focus must not open
-     the page again, so the close marks it. A click on a field that already holds focus opens it
+     When the page closes, focus comes back to this field (the effect below); that one focus must
+     not open the page again, so the close marks it. A click on a field that already holds focus opens it
      too, through `onClick`. */
   const returning = React.useRef(false);
   const openCover = React.useCallback(() => {
@@ -349,6 +349,19 @@ function DropdownSearch<T extends SearchOption>({
     }
     openCover();
   }, [openCover]);
+
+  /* The page has no trigger for the dialog to hand focus back to, so the close moves it here
+     itself: keyboard focus returns to the field that opened the page, marked so it does not open
+     the page again. */
+  const wasCover = React.useRef(false);
+  React.useEffect(() => {
+    const now = isOpen && cover;
+    if (wasCover.current && !now && input.current && document.activeElement !== input.current) {
+      returning.current = true;
+      input.current.focus();
+    }
+    wasCover.current = now;
+  }, [isOpen, cover]);
 
   const clear = React.useCallback(() => {
     setQuery("");
@@ -404,10 +417,7 @@ function DropdownSearch<T extends SearchOption>({
       {/* The narrow window's full page: Command's covering page, with this search's rows. */}
       <CommandResultsContext.Provider value="dropdown">
         <Command size={size} items={items} open={isOpen && cover}
-          onOpenChange={(next) => {
-            if (!next) returning.current = true;
-            setOpen(next);
-          }}
+          onOpenChange={setOpen}
         >
           <CommandContent
             aria-label={label}

@@ -362,6 +362,33 @@ describe('results="dropdown" on a narrow window: focus goes into the full page',
     await new Promise((r) => setTimeout(r, 200));
     expect(document.querySelector("[data-search-cover]"), "the returning focus did not reopen it").toBeNull();
   });
+
+  it("closing the page puts keyboard focus back on the field that opened it", async () => {
+    await page.viewport(375, 812);
+    const host = render(<Dropdown />);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    await userEvent.click(input);
+    await until(focusInCover);
+    await userEvent.click(document.querySelector<HTMLElement>('[data-search-cover] [aria-label="Close"]')!);
+    expect(await until(() => document.querySelector("[data-search-cover]") === null), "Close closed it").toBe(true);
+    expect(await until(() => document.activeElement === input), "focus is back on the field").toBe(true);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(document.activeElement, "and it stays there").toBe(input);
+    expect(document.querySelector("[data-search-cover]"), "without opening the page again").toBeNull();
+  });
+
+  it("Escape on the page also puts focus back on the field", async () => {
+    await page.viewport(375, 812);
+    const host = render(<Dropdown />);
+    const input = host.querySelector<HTMLInputElement>("input")!;
+    await userEvent.click(input);
+    await until(focusInCover);
+    await userEvent.keyboard("{Escape}");
+    expect(await until(() => document.querySelector("[data-search-cover]") === null), "Escape closed it").toBe(true);
+    expect(await until(() => document.activeElement === input), "focus is back on the field").toBe(true);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(document.activeElement, "and it stays there").toBe(input);
+  });
 });
 
 /* ── The plan's table at every width (PLAN proof 1; 2026-12-08 check, finding 4) ──────────────
