@@ -439,7 +439,10 @@
    from the rows again because it is not stated twice. */
 .kui-command-group-label {
   display: block;
-  padding-inline: var(--kui-sf-row-px);
+  /* PLUS THE ROW'S BORDER (2026-12-09). A row is a control, so its text starts after its border
+     as well as its padding; the caption has no border. Without it the caption sat one border
+     width left of the rows it names: 1px at the default thickness, more on a thicker theme. */
+  padding-inline: calc(var(--kui-sf-row-px) + var(--border-width));
   padding-block: var(--layout-space-2);
 }
 

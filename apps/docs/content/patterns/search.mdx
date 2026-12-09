@@ -45,8 +45,9 @@ app has a palette and a dropdown search, each one opens its own screen.
 - **Narrow the list:** The field sits above the list.
 - **Dropdown and palette on wide and regular windows:** Does the top bar hold other things? If it
   does, put the field or the palette's button in the top bar. If search would be alone there,
-  make it a button in the sidebar instead. On a regular window that has a rail, the slim column
-  of icons beside the content, put it in the rail.
+  give it an item in the sidebar. A sidebar item always opens a page, so search becomes a Search
+  screen: its own page, with the results on that page. On a regular window that has a rail, the
+  slim column of icons beside the content, put the item in the rail.
 - **Dropdown and palette on a narrow window:** Does the app have a tab bar? If it does, the app's
   main search starts from the search button of the tab bar, which you render with
   `ShellRailAction`. With no tab bar and no room for a field, use an icon. Your app decides which

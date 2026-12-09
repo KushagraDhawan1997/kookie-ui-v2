@@ -1298,8 +1298,10 @@ describe("size prices what four documents say it prices (audit 2026-09-02)", () 
       const popup = [...document.querySelectorAll<HTMLElement>(".kui-command")].pop()!;
       const caption = popup.querySelector<HTMLElement>(".kui-command-group-label .kui-type")!;
       const row = popup.querySelector<HTMLElement>(".kui-command-item")!;
-      // The row pads itself, so the row's TEXT starts one row-inset inside its own box.
-      const rowText = row.getBoundingClientRect().left + parseFloat(computed(row, "padding-left"));
+      // The row pads itself, so the row's TEXT starts one row-inset inside its own box, after
+      // its border (2026-12-09: the border was left out here, and the caption sat that far left).
+      const rowText =
+        row.getBoundingClientRect().left + row.clientLeft + parseFloat(computed(row, "padding-left"));
       expect(
         caption.getBoundingClientRect().left,
         `size ${size}: the caption must line up with the rows it names`,
