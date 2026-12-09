@@ -178,11 +178,14 @@ export function DocsNav({
       {/* The pane's chrome FLOATS over this scroller, so the nav spends the published reach
           (§27, the safe-area pattern at pane scale): the rows REST clear of the chrome and
           scroll behind it. Minus the viewport's own re-pad, because the scroller already
-          insets by the pane's padding. */}
+          insets by the pane's padding.
+
+          NO TOP ROOM HERE SINCE 2026-12-09 (Kushagra: "Where is this extra space above getting
+          started coming from"). Since 2026-12-06 the pane's own scroller starts its content one
+          section gap under a floating band (shell.css), so the reach stated here as well put
+          "Getting started" 49px lower than that gap. The parent sets the gap; the nav says none. */}
       <Box
         style={{
-          paddingBlockStart:
-            "calc(var(--kui-pane-inset-block-start) - var(--kui-sf-p))",
           paddingBlockEnd:
             "calc(var(--kui-pane-inset-block-end) - var(--kui-sf-p))",
         }}
