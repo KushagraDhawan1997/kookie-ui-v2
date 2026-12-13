@@ -2,6 +2,97 @@
 
 Each day groups its changes as Major, Minor or Quiet. Major is a new product or a change to what it is. Minor is a change you notice when you use it. Quiet is a small touch, or how the work is made.
 
+## December 9
+
+### Major
+
+- **A linter for Kookie code.** It reports the mistakes a screen can't show, such as an icon button with no name, a field with no label, a dialog with no title, a hand-written length where a prop exists, and two fields side by side outside a FieldRow. Each message is in plain words and links to the docs. `init` adds it to your ESLint setup and can add a Claude Code hook that runs it before an agent says it is done.
+- **Search.** A new Search part opens as a full page or as a dropdown. On a narrow window both open as one page that covers the window. A new Search chapter in Patterns shows how to pick one.
+
+### Minor
+
+- **Search buttons in the docs.** The docs search is a labelled button in the top bar, and the builder's palette has its own search button.
+- **Command needs a trigger.** The linter warns when a Command has no CommandTrigger.
+
+## December 5
+
+### Minor
+
+- **Glass tints what is inside it.** A card inside glass gets lighter, a ground gets darker, and wells, chips and notices tint too. A well on glass has no line.
+- **Every toolbar in glass is glass.** Toolbar buttons are raised glass at any depth when the theme is glass.
+- **Even space in a one-line Composer.** Its control now has the same space on every side.
+
+## December 2
+
+### Minor
+
+- **Dark ground sits lowest.** In dark mode the ground is now the lowest layer, below the page and the card, as it is in light mode.
+- **Quieter dark wells.** Dark wells and soft fills keep their distance from the page.
+
+## December 1
+
+### Minor
+
+- **Fills follow the surface.** A control's fill is now a tint painted over whatever it sits on, so it looks right on a page, a card, a ground or a notice.
+- **GroupedList.** Grouped rows sit in a GroupedList, which scrolls them. Each group is a ground with no line.
+- **Components sidebar in groups.** The docs sidebar groups components under ten headings, such as Surfaces, Buttons, Fields and Lists, instead of one long list.
+
+## November 30
+
+### Major
+
+- **Every pane has two lines.** A pane pads its top and bottom to an outer line and its sides to an inner line. Words sit on the inner line, and boxes, titles, headers and toolbars stretch to the outer line. The parent sets the gaps between sections.
+
+### Minor
+
+- **Column.** A new Column part holds a centred region of fixed width that fills a narrower pane, so a page's title, text and boxes share one edge.
+- **Alert and code block on the outer line.** AlertDialog and the code block's Copy and Show all buttons rest on the pane's outer line.
+- **Examples use toolbars.** A card's title and actions in the docs examples sit in toolbars.
+- **Dialog and AlertDialog anatomy.** Both pages open with a drawing of their parts.
+
+## November 28
+
+### Quiet
+
+- **Page keeps its width.** A Page keeps its width and takes the narrow title inside a panel.
+
+## November 27
+
+### Minor
+
+- **Grouped list in a box.** A grouped list sits in its own box. Its rows light up edge to edge on hover and press, and a row drawn as a label can be pressed.
+- **Page titles by width.** Under 40rem a Page takes the narrower title sizes.
+- **Steady bottom fade.** A scrolling box always has a soft fade at its bottom edge, with room after the content.
+
+## November 26
+
+### Minor
+
+- **Fields line up.** A text field's box now reaches past its label by the padding of its own text, so the label, value and description start on one line. FieldRow lays fields side by side and stacks them on a narrow window. Surfaces pad one step more to make room.
+- **Field warning.** In development, two fields side by side outside a FieldRow now log a warning.
+- **Linter chapter.** The docs gain a Linter chapter. This work first landed and was taken back the same day, and shipped for good on December 9.
+
+### Quiet
+
+- **Number field overflow.** A number field overflows with the other boxes.
+
+## November 25
+
+### Minor
+
+- **Floating panel toolbar.** In a dialog, sheet or popover, a toolbar written before a scrolling area floats over it. The title under it moves into the toolbar once it scrolls away.
+- **Navigator titles.** A Navigator's title sits under its row, and the row shows it once it has scrolled away.
+- **Softer scroll fade.** The fade at a scroll edge follows a curve, so content behind a floating row stays faint for most of the fade.
+- **Glass toolbars in panels.** A toolbar in a glass dialog, sheet or popover is glass again.
+- **Glass notice buttons.** The buttons on a solid notice are glass.
+- **Control on a tinted surface.** A control on a tinted surface takes the surface's next solid step.
+- **Panel spacing.** Dialogs, sheets and popovers pad at their own size and space the title and description the same way. The room above a title follows its size.
+- **Dialog actions.** Panel examples put the action in a bottom toolbar and use Close instead of Cancel.
+
+### Quiet
+
+- **Notice spacing.** A notice has two distances, one inside a group and one between groups, and its action takes the notice's size.
+
 ## November 16
 
 ### Minor
