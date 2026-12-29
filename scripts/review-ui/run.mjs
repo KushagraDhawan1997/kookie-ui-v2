@@ -19,7 +19,8 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { probeHover } from "./probe.mjs";
+import { probeBreakdown, probeCommit, probeFocusReturn, probeHover } from "./probe.mjs";
+import { referenceShots } from "./refs.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // Playwright is a dev dependency of the package (its browser laws), not of the root.
@@ -35,12 +36,19 @@ let next = null;
 let json = false;
 let shots = null;
 let whole = false;
+let width = 1280;
+let height = 900;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--press") presses.push(args[++i]);
   else if (args[i] === "--next") next = args[++i];
   else if (args[i] === "--json") json = true;
   else if (args[i] === "--shots") shots = args[++i];
   else if (args[i] === "--page") whole = true;
+  // --phone checks at an iPhone width too (RULES.md 55): a page can pass at 1280 and run off a phone.
+  else if (args[i] === "--phone") { width = 390; height = 844; }
+  // --tablet checks at an iPad width (RULES.md 71): a band that fits 1280 and 390 can still run
+  // past its pane at 820, where the sidebar stays open beside a narrow content pane.
+  else if (args[i] === "--tablet") { width = 820; height = 1180; }
   else urls.push(args[i]);
 }
 if (urls.length === 0) {
@@ -54,11 +62,31 @@ const results = [];
 try {
   for (const url of urls) {
     for (const scheme of ["light", "dark"]) {
-      const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: scheme });
+      const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
       await page.goto(url, { waitUntil: "networkidle" });
-      const review = async (step) => {
+      // A copy of the page brought to the same step, for a probe that has to press something
+      // (probeCommit) without changing the screen under review.
+      const reopen = (steps) => async () => {
+        const copy = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
+        await copy.goto(url, { waitUntil: "networkidle" });
+        for (const name of presses) {
+          await (await target(name, copy)).click({ timeout: 5000 });
+          await copy.waitForTimeout(300);
+        }
+        for (let n = 0; n < steps; n++) {
+          await copy.getByRole("button", { name: next, exact: false }).last().click();
+          await copy.waitForTimeout(300);
+        }
+        return copy;
+      };
+      const review = async (step, steps = 0) => {
+        // What the side by side shows as the real app, for `reference-shots` (RULES.md 84).
+        await page.evaluate((r) => (window.__kuiReferenceShots = r), referenceShots(url));
         await page.addScriptTag({ content: check });
         await probeHover(page);
+        await probeCommit(page, { open: reopen(steps), script: check });
+        await probeFocusReturn(page, { open: reopen(steps), script: check });
+        await probeBreakdown(page, { open: reopen(steps), script: check });
         const { scopes, findings } = await page.evaluate((whole) => window.__kuiReview({ page: whole }), whole);
         const shot = shots
           ? join(shots, `${new URL(url).pathname.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home"}-${scheme}-${results.length}.png`)
@@ -68,9 +96,9 @@ try {
       };
       // A press finds the first enabled button, radio, tab or exact text with that name. Inside
       // an open dialog it looks only there, since the page behind can hold the same names.
-      const target = async (name) => {
-        const dialog = page.locator('[role="dialog"]:visible');
-        const root = (await dialog.count()) ? dialog.last() : page;
+      const target = async (name, on = page) => {
+        const dialog = on.locator('[role="dialog"]:visible');
+        const root = (await dialog.count()) ? dialog.last() : on;
         for (const candidate of [
           root.getByRole("button", { name }),
           root.getByRole("radio", { name }),
@@ -91,7 +119,7 @@ try {
         if (!(await button.isVisible().catch(() => false)) || !(await button.isEnabled())) break;
         await button.click();
         await page.waitForTimeout(300);
-        await review(`${next} ×${n + 1}`);
+        await review(`${next} ×${n + 1}`, n + 1);
       }
       await page.close();
     }

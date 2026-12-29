@@ -163,6 +163,8 @@ Controls have **no vertical padding token** (height + center, per section 4). Su
 
 **Margins only.** Padding and gap reject a negative length outright, so the word passes through as written there, where CSS rejects it visibly — the same choice the out-of-range index rule makes one value over. `inset` was left out deliberately rather than generalised into: reaching a pane's edge from normal flow is the case that exists, and a second spelling for a case nobody has asked for is entropy bought on credit.
 
+**ONE LINE, SINCE 2026-12-05 (Kushagra: "We need to start simplifying the rules", then "Actually make it stick to inner safe area", and "Keep the inner safe area, for use later").** The two-line paragraph below is history. A pane still pads its top and bottom by the step (`--kui-sf-out`) and its sides to the inner line (`--kui-sf-p`, the step plus `--kui-sf-inner-safe`), but `--kui-sf-in`, the inset parts read to reach out to the outer line, is no longer declared, so every such pull reads zero. Bands, titles, boxes, labels, words and buttons all stand on the inner line. The field box, segmented control and grouped-box overhangs are deleted; a field's value sits inside its box by the box's padding. A row's hover fill still hangs outside its words. `--kui-sf-inner-safe` keeps the inner line's value for later use; nothing reads it but the pane's own padding.
+
 **Two lines per pane (2026-11-29, Kushagra, the safe-areas thread).** A pane pads its top and bottom to an OUTER line, `--kui-sf-out`, the surface ladder's step (16/24/32/40), and its sides to an INNER line, `--kui-sf-p`, the outer line plus a text control's own inset at the pane's size (`--kui-sf-in`, `--control-px-pill-N` + `--border-width`). Words sit on the inner line. What belongs on the outer line stretches out to it by the inset, the way a field's box already did by its own: every box in a field (now including a segmented control), a grouped list's box, a panel's title and description, a Navigator's heading, a Page's header, and a toolbar written first or last in a panel, a card or a pane. A pane that pads its own way (a menu's rows, a notice, a plate, a code block, a rail, the app header) states `--kui-sf-in: initial` and keeps one line. `bleed` follows the axis: block sides bleed through `--kui-sf-out`, inline sides through `--kui-sf-p`, and `m`/`p` are written as their two axis rows. The concentric corner is unchanged: it was always written from the ladder's tokens, which are now the outer line.
 
 **A Column is a region with one edge (2026-11-30, Kushagra, the safe-areas thread).** The stretch to the outer line only means something where a part meets the pane's edges; a capped, centred column does not, so a Page header inside the docs' reading column was pulled out past prose that never reached the pane's line. `Column` caps its width at its `size` step (`--column-w-1..4`, 560/704/896/1152px, raw px through `--scale` like the overlay widths), centres in the room it is given, fills a narrower one, and resets `--kui-sf-in` for what it holds, so a title, its text and the boxes below share the column's edge. Side by side in a `Flex`, columns share the row; stacking them on a narrow pane is a `Columns` parent not yet built.
@@ -3503,6 +3505,26 @@ rows space on the density-aware layout scale.
 **LAWS.** The twins regenerate and compare in both directions, so a page that left the site leaves the package. The index equals the chapters that carry a `task`, in reading order. Every indexed file exists. Every chapter and component has a file. The folder named in the text matches the package's name and `files`. Each was sabotaged and went red.
 
 **COST.** The tarball grows from 399 kB to 605 kB gzipped. Shipping blocks too would add about 155 kB unpacked.
+
+## 58. The linter (2026-11-26) — the settled rules, where the code is written
+
+**Kushagra:** *"We also need a Kookie UI linter."* The ESLint plugin of ENGINEERING §5 was scoped to what the compiler cannot see. It is now the linter: every settled rule that one file of code can show. The decisions are in `SETTLED.md` under "The linter", and the reversal is in LOG 2026-11-26.
+
+**WHY.** A composition rule reaches an agent as prose in `AGENTS.md`, and an agent follows a lint error far more reliably than prose. The screen check reads rendered pages in this repo only. A console warning fires after the mistake runs. The linter is the one checker that reaches a consumer's editor, and an agent's loop, while the code is written.
+
+**WHAT SHIPS.** `@kushagradhawan/kookie-ui-react/eslint-plugin`, in the package, in ESLint's rule format with no type information, so Oxlint runs it too. Two sets hold the same rules: `recommended` (an error only when always wrong, a warning where a fair exception exists) and `strict` (all errors). The rules, by family: composition (`prefer-field-row`, `no-dialog-cancel`, `prefer-toolbar`, `prefer-toolbar-title`), hand-written style (`no-escape-abuse`, `no-refused-attribute`, `no-refused-prop`), missing pieces (`require-accessible-name`, `require-field-label`, `require-dialog-title`), and `require-disable-reason`.
+
+**THE MESSAGE.** Three parts: what is wrong, what to use instead, a link to the docs page. The links come from one table (`lint/docs.ts`).
+
+**THE REPAIR.** A rule fixes the code by itself only when there is exactly one right answer (a length that equals a space step moves to its prop). It offers a choice when the answer is a judgement (a length between two steps; a `Grid` of fields to `FieldRow`). It only reports when it cannot know the answer (a missing label).
+
+**ONE OWNER PER RULE.** The earliest checker that can see a break owns it. The linter owns what one file shows. A development console warning covers what only a running app shows. The screen check covers what only the rendered page shows. A rule that asks "is X missing" is silent when the tree holds a spread, `{children}` or a component of the caller's own.
+
+**THE AGENT.** `init` adds the linter to an ESLint flat config the repo already has, and with `--hook` writes a Claude Code Stop hook that lints the changed files and returns the reports, warnings included. A disable comment for a Kookie rule owes a reason after ` -- `.
+
+**LAWS.** Every message ends with a link to a page the package ships. `strict` holds exactly the rules `recommended` holds. The rules report nothing on any example or block this repo ships. Each rule has cases that must report and cases that must stay silent. `init` leaves a directory byte-identical without `--write`, never writes the hook without `--hook`, and keeps a settings file's other content.
+
+**DEFERRED.** Biome, which needs a second rule language. Checks inside CSS files, which need a second tool. The rule families not started: plain HTML where a component exists, the wrong component for the job, text habits, reaching inside Kookie, and old Womp UI names.
 
 ## Open questions / deferred
 

@@ -8,6 +8,16 @@ Write an entry when a choice was genuinely open and got closed: a reversal, a me
 
 ---
 
+## 2026-12-05 A Navigator's title goes under Back in a side pane too
+
+The 2026-11-02 review kept a side pane's title in its band beside Back, because a page's 9-step title dwarfed a 240px inspector's rows. Kushagra rejected the result on a sidebar: "WE HAVE NAVIGATOR!!! WHY IS TITLE IN SAME ROW". A side-pane screen now draws the same heading every other screen draws, at the navigator's own title size rather than a page's, so the size worry that started the old rule does not come back. The same night `NavigatorScreen` gained an optional `description`, as a Page has, so content pages (an App Store app, a podcast episode) can use Navigator.
+
+## 2026-12-05 One line: everything sits on the pane's inner line
+
+Kushagra reversed the two lines of 2026-11-29 the same night the screen loop kept finding boxes, buttons and segmented controls off by 15px from one another: "align all to the outer safe area, text, label, toolbar, etc. Keep the inner safe area too, but its causing more damage. We need to start simplifying the rules", then "Actually make it stick to inner safe area", and "Keep the inner safe area, for use later". Nothing reaches out any more. The pane still pads its sides to the inner line, now carried by `--kui-sf-inner-safe`; the inset parts read to reach out (`--kui-sf-in`) is no longer declared, so every pull to the outer line reads zero, and the field box, segmented control and grouped-box overhangs are deleted. A field's value sits inside its box by the box's own padding, no longer on the label's line. A row's hover fill still hangs outside its text, so a row's words stay on the line. The same night he set a general principle for library work: design for iOS first, then scale to desktop the way iOS apps become iPadOS apps.
+
+**Rejected: everything on the outer line.** His first word, replaced within two minutes by the inner line.
+
 ## 2026-12-05 Inside glass, layers tint; every toolbar in glass is raised glass
 
 Kushagra judged glass in light on the material test page and found the trouble was not blur but fill: a card on a ground, and a ground inside a card, each painted its own solid colour over the picture, so glass panes held opaque slabs ("I think it has to do with fill"). Inside glass a layer now tints what is under it instead: a card lifts by a light tint, a ground or plate dips by a dark one, wells and medium buttons take a well tint with their own hover and press, a notice takes its tone at a share, and lines and rails take the glass line. A ground placed straight on content takes the theme's glass with no elevation, the frosted look he picked ("it should feel more like ground, and shouldnt take elevation"). The pane blur went up four times (a trial he kept: calmer panes over text). An off mark (switch, checkbox, radio) straight on content is its own small glass, and a well on glass draws no line ("the outline seems like visually dated").
@@ -54,6 +64,12 @@ It first painted the ground behind the groups. Kushagra then pointed at macOS Sy
 **Rejected: the list scanning for groups and turning grouped on.** A child deciding for its parent.
 **Rejected: ground equal to the page in dark, as iOS does.** A Surface is a ground sitting on a page, and there is one ground colour.
 **Rejected: every dark card at step 5.** It moved every card on the page to fix a conflict that only exists on a ground.
+
+## 2026-11-26 The ESLint plugin becomes the linter
+
+The plugin was built to stay small. Its header said it "exists for what the compiler provably cannot see" and "does not grow past" two holes. Kushagra reversed that scope: "We also need a Kookie UI linter". The reason is the reader. A composition rule in `RULES.md` reaches an agent as prose, and an agent follows a lint error far more reliably than prose. The screen check reads rendered pages in this repo only, and a console warning fires only after the mistake runs. The linter is the one checker that reaches a consumer's editor while the code is written.
+
+He settled seven things, one yes each, and they are in `SETTLED.md` under "The linter": the rule families, two sets (`recommended` and `strict`), the three-part message, a reason on every disable comment, three levels of fix, one owner per rule, and ESLint's rule format with no type information. **Rejected: a separate package**, which Atlassian and Primer use. It adds an install and its version can drift from the components it describes; a subpath of the one package cannot. **Rejected: banning disable comments**, because real exceptions exist and a rule with no way out gets turned off whole. **Deferred: Biome and checks inside CSS files**, which need a second rule language and a second tool.
 
 ## 2026-11-29 Every pane has two lines, and the parent sets the gaps
 
